@@ -1,0 +1,72 @@
+<svg width="760" height="560" viewBox="0 0 760 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="760" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4fffa"/>
+      <stop offset="0.52" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#edf7f4"/>
+    </linearGradient>
+    <linearGradient id="marble" x1="176" y1="336" x2="640" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbfbf8"/>
+      <stop offset="0.48" stop-color="#e7e9e6"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="greenBottle" x1="494" y1="158" x2="642" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a7a52"/>
+      <stop offset="0.48" stop-color="#064f38"/>
+      <stop offset="1" stop-color="#033b2b"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+    <filter id="leafShadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#064e3b" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="760" height="560" rx="28" fill="url(#bg)"/>
+  <path d="M0 355C92 318 182 326 266 365C356 407 448 389 547 337C629 294 700 300 760 334V560H0V355Z" fill="white" opacity="0.82"/>
+  <ellipse cx="486" cy="474" rx="242" ry="86" fill="#dfe9e6" opacity="0.42"/>
+
+  <g filter="url(#leafShadow)">
+    <path d="M366 9C407 77 423 133 435 212" stroke="#6fbf82" stroke-width="8" stroke-linecap="round"/>
+    <path d="M330 12C365 7 390 16 406 43C374 49 350 43 330 12Z" fill="#73b84a"/>
+    <path d="M382 56C414 45 443 52 463 77C434 91 407 84 382 56Z" fill="#5cae3f"/>
+    <path d="M418 104C454 97 481 109 495 139C461 149 435 138 418 104Z" fill="#80bf57"/>
+    <path d="M438 154C475 152 500 169 510 201C475 206 451 190 438 154Z" fill="#6fb348"/>
+    <path d="M302 54C337 41 366 47 388 72C358 91 326 84 302 54Z" fill="#4f9d36"/>
+    <path d="M346 120C380 110 408 117 428 144C397 159 369 151 346 120Z" fill="#6bae44"/>
+  </g>
+
+  <g transform="translate(245 350) rotate(-12)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="360" height="152" rx="54" fill="url(#marble)"/>
+    <path d="M34 55C112 24 215 39 326 83" stroke="#d8ddd9" stroke-width="3" opacity="0.5"/>
+    <path d="M72 107C145 75 223 78 304 114" stroke="#f4f4f0" stroke-width="6" opacity="0.85"/>
+  </g>
+
+  <g transform="translate(518 138)" filter="url(#softShadow)">
+    <rect x="28" y="0" width="76" height="42" rx="9" fill="#f4f6f4"/>
+    <path d="M33 13H99" stroke="#d6ddd9" stroke-width="3"/>
+    <rect x="10" y="38" width="112" height="262" rx="40" fill="url(#greenBottle)"/>
+    <rect x="29" y="104" width="74" height="92" rx="26" fill="#f9fff9"/>
+    <path d="M66 122V178" stroke="#00845c" stroke-width="14" stroke-linecap="round"/>
+    <path d="M38 150H94" stroke="#00845c" stroke-width="14" stroke-linecap="round"/>
+    <text x="66" y="223" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#f5fff9">Apotekar</text>
+    <text x="66" y="246" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" letter-spacing="1.7" fill="#cdeee1">SUPLEMENT</text>
+  </g>
+
+  <g transform="translate(354 286) rotate(-15)" filter="url(#softShadow)">
+    <rect x="24" y="0" width="50" height="24" rx="7" fill="#f3f4f4"/>
+    <rect x="10" y="20" width="78" height="150" rx="22" fill="#ffffff"/>
+    <rect x="25" y="72" width="50" height="50" rx="14" fill="#f4f6f4"/>
+    <text x="50" y="98" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#25323b">Kolagen</text>
+    <text x="50" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" letter-spacing="1.3" fill="#64748b">APOTEKAR</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <circle cx="430" cy="487" r="43" fill="#fffdf8"/>
+    <ellipse cx="282" cy="464" rx="22" ry="15" fill="#eee4d4"/>
+    <ellipse cx="327" cy="453" rx="20" ry="14" fill="#f5ead8"/>
+    <ellipse cx="312" cy="498" rx="18" ry="12" fill="#eee4d4"/>
+    <ellipse cx="356" cy="486" rx="19" ry="13" fill="#f8edde"/>
+  </g>
+</svg>
