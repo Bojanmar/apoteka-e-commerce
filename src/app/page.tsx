@@ -154,8 +154,8 @@ function HeroSection() {
             Digitalna apoteka
           </p>
           <h1 className="mt-4 max-w-4xl text-3xl font-bold leading-[1.05] tracking-[-0.05em] text-slate-950 md:text-[34px] xl:text-[36px]">
-            Zdravstvena kupovina
-            <span className="block text-emerald-700">koja deluje mirno, jasno i stručno.</span>
+            Sve za zdravlje.
+            <span className="block text-emerald-700">Pažljivo odabrano</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-5 text-slate-500">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
