@@ -15,7 +15,7 @@ export function Footer() {
             </div>
           </div>
           <p className="mt-5 max-w-sm text-sm leading-6 text-slate-600">
-            Topla, stručna i pregledna online kupovina za proizvode za zdravlje, negu i svakodnevnu porodičnu rutinu.
+            Pregledna online kupovina apotekarskih proizvoda uz jasne informacije, sigurnu porudžbinu i podršku farmaceuta.
           </p>
         </div>
         <div>
@@ -31,7 +31,7 @@ export function Footer() {
           <p className="font-semibold text-slate-950">Kategorije</p>
           <div className="mt-4 grid gap-3 text-sm text-slate-600">
             {categories.slice(0, 4).map((category) => (
-              <Link key={category.id} href={`/proizvodi?category=${category.slug}`}>
+              <Link key={category.id} href={`/proizvodi?category=${encodeURIComponent(category.name)}`}>
                 {category.name}
               </Link>
             ))}
