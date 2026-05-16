@@ -22,6 +22,7 @@ export type Product = {
   discount?: string;
   available: boolean;
   imageTone: string;
+  image?: string;
   tags: string[];
   usage: string;
   notes: string;
@@ -45,6 +46,8 @@ export type BlogPost = {
   excerpt: string;
   readTime: string;
   date: string;
+  image?: string;
+  href?: string;
 };
 
 export type Location = {

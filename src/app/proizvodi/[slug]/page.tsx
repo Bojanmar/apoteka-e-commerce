@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Minus, Plus, ShieldAlert, ShoppingCart, Truck } from "lucide-react";
+import { Minus, Plus, ShieldAlert, Truck } from "lucide-react";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { products, relatedProducts } from "@/data/products";
@@ -24,20 +24,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <PageShell>
-      <section className="px-4 py-10 md:px-6">
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-[#f7f5ef] px-4 py-6 md:px-6">
+        <div className="mx-auto max-w-[1480px]">
           <Link href="/proizvodi" className="text-sm font-medium text-emerald-700">Nazad na proizvode</Link>
-          <div className="mt-6 grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className={`grid min-h-[430px] place-items-center rounded-[2.5rem] border border-emerald-950/10 bg-gradient-to-br ${product.imageTone} p-8`}>
+          <div className="mt-5 grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className={`grid min-h-[360px] place-items-center rounded-[18px] border border-emerald-950/10 bg-gradient-to-br ${product.imageTone} p-6`}>
               <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
             </div>
-            <div className="rounded-[2.5rem] border border-emerald-950/10 bg-white p-6 md:p-8">
+            <div className="rounded-[18px] border border-emerald-950/10 bg-white p-5 md:p-6">
               <div className="flex flex-wrap gap-2">
                 <Badge className="rounded-full bg-emerald-50 text-emerald-700 shadow-none">{product.category}</Badge>
                 <Badge variant="outline" className="rounded-full border-emerald-950/10">{product.available ? "Dostupno" : "Trenutno nedostupno"}</Badge>
               </div>
               <p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">{product.brand}</p>
-              <h1 className="mt-3 text-4xl font-semibold tracking-[-0.05em] text-slate-950 md:text-6xl">{product.name}</h1>
+              <h1 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-slate-950 md:text-4xl">{product.name}</h1>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{product.description}</p>
               <div className="mt-8 flex items-end gap-3">
                 <p className="text-3xl font-semibold text-slate-950">{formatter.format(product.price)} RSD</p>
@@ -49,10 +49,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <span className="font-semibold">1</span>
                   <button aria-label="Povećaj količinu"><Plus className="h-4 w-4" /></button>
                 </div>
-                <Button className="h-13 flex-1 rounded-full bg-emerald-700 text-white hover:bg-emerald-800" disabled={!product.available}>
-                  <ShoppingCart className="h-4 w-4" />
-                  Dodaj u korpu
-                </Button>
+                <AddToCartButton product={product} className="h-13 flex-1" />
               </div>
               <div className="mt-6 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
                 <span className="flex items-center gap-2 rounded-2xl bg-emerald-50 p-3"><Truck className="h-4 w-4 text-emerald-700" /> Dostava na adresu</span>

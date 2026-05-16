@@ -10,12 +10,12 @@ export function SearchBar({ compact = false }: SearchBarProps) {
   return (
     <form
       className={`group relative flex items-center rounded-full border border-emerald-900/10 bg-white shadow-[0_16px_60px_rgba(15,54,44,0.08)] transition focus-within:border-emerald-500 ${
-        compact ? "h-12" : "h-16 md:h-18"
+        compact ? "h-12" : "h-12 md:h-14"
       }`}
     >
       <Search className="ml-5 h-5 w-5 text-emerald-700" aria-hidden="true" />
       <Input
-        className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm shadow-none outline-none placeholder:text-slate-400 focus-visible:ring-0 md:text-base"
+        className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm shadow-none outline-none placeholder:text-slate-400 focus-visible:ring-0"
         placeholder="Pretražite vitamine, negu kože, bebi program..."
         aria-label="Pretraga proizvoda"
       />
