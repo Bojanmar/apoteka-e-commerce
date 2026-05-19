@@ -191,15 +191,13 @@ function FilterOption({
     <Link
       href={href}
       className={cn(
-        "flex items-center justify-between gap-5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
+        "grid grid-cols-[12px_minmax(0,1fr)_34px] items-start gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
         active && "font-medium text-[#6F8F72]"
       )}
     >
-      <span className="flex min-w-0 items-center gap-3">
-        <span className={cn("h-3 w-3 border border-[#D7C9B7]", active && "border-[#6F8F72] bg-[#6F8F72]")} />
-        <span className="min-w-0">{label}</span>
-      </span>
-      {count ? <span className="text-[11px] text-[#8A8177]">{count}</span> : null}
+      <span className={cn("mt-[3px] h-3 w-3 border border-[#D7C9B7]", active && "border-[#6F8F72] bg-[#6F8F72]")} />
+      <span className="min-w-0 leading-5">{label}</span>
+      {count ? <span className="pt-[2px] text-right text-[11px] leading-5 text-[#8A8177]">{count}</span> : <span />}
     </Link>
   );
 }
