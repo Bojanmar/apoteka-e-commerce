@@ -234,7 +234,7 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
 
 function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
   return (
-    <article className={cn(compact ? "group/card grid min-w-[260px] items-center gap-3 rounded-[12px] border border-[#F3F0E8] bg-[#FDFCF8] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)] grid-cols-[72px_1fr_30px]" : "grid grid-cols-[88px_1fr_auto_40px] items-center gap-5 py-5 md:grid-cols-[96px_1fr_auto_40px]")}>
+    <article className={cn(compact ? "group/card grid min-w-[260px] items-center gap-3 rounded-[12px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)] grid-cols-[72px_1fr_30px]" : "grid grid-cols-[88px_1fr_auto_40px] items-center gap-5 py-5 md:grid-cols-[96px_1fr_auto_40px]")}>
       <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[68px]" : "h-[76px]")}>
         {product.discount ? (
           <span className={cn("absolute left-1.5 top-1.5 z-10 grid h-10 w-10 place-items-center text-[12px] font-extrabold leading-none", compact ? saleBadgeClass : "rounded-full bg-[#9B6A4F] text-white")}>
@@ -298,7 +298,7 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card grid h-[82px] min-w-[132px] place-items-center rounded-xl border border-[#ECE6DD] bg-[#FDFCF8] p-2 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:bg-[#EEF1E8]/70 hover:shadow-[0_12px_28px_rgba(76,61,43,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
+                "group/card grid h-[82px] min-w-[132px] place-items-center rounded-xl border border-[#E5D8C7] bg-[#F8F2E8] p-2 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:bg-[#EEF1E8]/70 hover:shadow-[0_12px_28px_rgba(76,61,43,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
                 isActive && "border-[#6F8F72] bg-[#EEF1E8]"
               )}
             >
@@ -334,7 +334,7 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card rounded-[13px] border border-[#F3F0E8] bg-[#FDFCF8] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
+    <article className="group/card rounded-[13px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
       <div className="relative grid aspect-[1.05] place-items-center overflow-hidden bg-transparent md:aspect-[1.02]">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-11 w-11 place-items-center text-[13px] font-extrabold leading-none md:h-12 md:w-12 md:text-[14px]", saleBadgeClass)}>
@@ -370,7 +370,7 @@ function EducationSection() {
       </div>
       <div className="mt-3 space-y-3">
         {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#F3F0E8] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
             <div className="relative h-16 overflow-hidden rounded-2xl bg-slate-50">
               <Image src={post.image} alt={post.title} fill className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>

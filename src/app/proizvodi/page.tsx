@@ -69,8 +69,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <section className="bg-[#F6F1EA] px-3 py-5 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-5">
-            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <nav className="flex min-w-0 gap-7 overflow-x-auto text-[13px] uppercase tracking-[0.18em] md:gap-9">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center">
+              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[11px] uppercase tracking-[0.16em] md:gap-6 xl:gap-8">
                 {categoryFilters.map((filter) => {
                   const isAll = filter.type === "all";
                   const isFilter = filter.type === "filter";
@@ -104,7 +104,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 })}
               </nav>
 
-              <div className="flex shrink-0 items-center gap-7">
+              <div className="ml-auto flex shrink-0 items-center gap-7">
                 <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
                 <div className="hidden items-center gap-4 text-[13px] uppercase tracking-[0.18em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>

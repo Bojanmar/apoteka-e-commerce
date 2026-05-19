@@ -11,7 +11,7 @@ import { locations } from "@/data/locations";
 export default function ContactPage() {
   return (
     <PageShell>
-      <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
+      <section className="bg-[#F6F1EA] px-4 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Kontakt</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-light tracking-[-0.06em] text-[#1F2A44] md:text-[4.5rem]">
@@ -60,10 +60,10 @@ export default function ContactPage() {
             ))}
           </div>
 
-          <section className="mt-12 border-t border-[#D8D1C6] pt-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Poruka</p>
-            <div className="mt-5 max-w-3xl">
-              <h2 className="text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Posaljite upit.</h2>
+          <section className="mx-auto mt-12 max-w-4xl border-t border-[#D8D1C6] pt-6">
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Poruka</p>
+            <div className="mx-auto mt-5 max-w-3xl">
+              <h2 className="text-center text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Posaljite upit.</h2>
               <form className="mt-6 grid gap-5">
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field id="name" label="Ime i prezime" />
@@ -76,7 +76,7 @@ export default function ContactPage() {
                     className="mt-2 min-h-36 rounded-none border-x-0 border-b-0 border-t border-[#ECE6DD] bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
                   />
                 </div>
-                <Button className="h-12 w-full max-w-[260px] rounded-none bg-[#1F2A44] text-white hover:bg-[#24324A]">Posalji upit</Button>
+                <Button className="mx-auto h-12 w-full max-w-[260px] cursor-pointer rounded-none bg-[#1F2A44] text-white hover:bg-[#24324A]">Posalji upit</Button>
               </form>
             </div>
           </section>
