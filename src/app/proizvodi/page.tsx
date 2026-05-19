@@ -54,8 +54,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <PageShell>
       <section className="bg-[#FBF8F4] px-3 py-3 md:px-6 md:py-6">
         <div className="mx-auto max-w-[1480px]">
-          <div className="rounded-[20px] border border-[#ECE6DD] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F2_100%)] p-5 shadow-[0_20px_52px_rgba(76,61,43,0.05)] md:p-8">
-            <div className="max-w-4xl">
+          <div className="relative overflow-hidden rounded-[20px] border border-[#ECE6DD] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F2_100%)] p-5 shadow-[0_20px_52px_rgba(76,61,43,0.05)] md:p-8">
+            <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute right-[10%] top-8 z-0 hidden h-72 w-72 text-[#6F8F72] lg:block xl:right-[12%] xl:h-80 xl:w-80">
+              <span className="absolute left-1/2 top-0 h-full w-[34%] -translate-x-1/2 rounded-[28px] bg-current" />
+              <span className="absolute left-0 top-1/2 h-[34%] w-full -translate-y-1/2 rounded-[28px] bg-current" />
+            </div>
+
+            <div className="relative z-10 max-w-4xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Prodavnica</p>
               <h1 className="mt-3 text-4xl font-medium tracking-[-0.05em] text-[#1F2A44] md:text-[4rem] md:leading-[0.98]">
                 Proizvodi za zdravlje, negu i porodicnu rutinu.
@@ -65,11 +70,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </p>
             </div>
 
-            <div className="mt-6 border-t border-[#EEE7DC] pt-5">
+            <div className="relative z-10 mt-6 border-t border-[#EEE7DC] pt-5">
               <SearchBar variant="shop" />
             </div>
 
-            <div className="mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
+            <div className="relative z-10 mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
               <nav className="flex min-w-max items-center gap-8 border-b border-[#D9D1C5] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
               {categoryFilters.map((filter) => (
                 <Link

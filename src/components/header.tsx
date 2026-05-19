@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CreditCard, Menu, Plus, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
+import { ChevronDown, CreditCard, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
 import { useCart } from "@/lib/cart";
@@ -96,22 +96,19 @@ export function Header() {
         </Sheet>
 
         <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3 md:min-w-[190px]">
-          <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] bg-[#FDFCF8] shadow-[0_10px_24px_rgba(31,42,68,0.08)] ring-1 ring-[#ECE6DD]">
+          <span className="grid h-11 w-11 place-items-center overflow-hidden">
             <Image
               src="/logo.jpg"
               alt="Apotekar logo"
               width={42}
               height={42}
               priority
-              className="h-10 w-10 object-contain"
+              className="h-11 w-11 object-contain"
             />
-            <span className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full border border-[#FDFCF8] bg-[#EEF1E8] text-[#6F8F72] shadow-[0_4px_10px_rgba(111,143,114,0.16)]">
-              <Plus className="h-2.5 w-2.5 stroke-[2.4]" aria-hidden="true" />
-            </span>
           </span>
           <span className="hidden leading-tight sm:block">
             <span className="block text-[16px] font-bold tracking-tight text-[#1F2A44]">Apotekar</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">online apoteka</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">Vaša apoteka</span>
           </span>
         </Link>
 
@@ -165,7 +162,11 @@ export function Header() {
           )}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <span aria-hidden="true" className="relative hidden h-11 w-11 shrink-0 text-[#6F8F72] sm:block">
+            <span className="absolute left-1/2 top-1 h-9 w-3 -translate-x-1/2 rounded-[4px] bg-current opacity-90" />
+            <span className="absolute left-1 top-1/2 h-3 w-9 -translate-y-1/2 rounded-[4px] bg-current opacity-90" />
+          </span>
           <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>

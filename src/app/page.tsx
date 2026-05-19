@@ -171,7 +171,7 @@ export default function Home() {
 function HeroSection() {
   return (
     <section className="relative overflow-hidden rounded-[18px] bg-[#FDFCF8] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
-      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-8 top-8 z-0 hidden h-56 w-56 text-[#6F8F72] md:block lg:left-[44%] lg:top-4 lg:h-64 lg:w-64">
+      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-8 top-8 z-0 hidden h-56 w-56 text-[#6F8F72] md:block lg:left-[32%] lg:top-2 lg:h-64 lg:w-64">
         <span className="absolute left-1/2 top-0 h-full w-[34%] -translate-x-1/2 rounded-[24px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[34%] w-full -translate-y-1/2 rounded-[24px] bg-current" />
       </div>
