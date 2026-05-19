@@ -19,14 +19,25 @@ function toTitleCase(value: string) {
 }
 
 const categoryFilters = [
-  { label: "Svi proizvodi", href: "/proizvodi", key: "all" },
-  { label: "Akcije", href: "/proizvodi?filter=akcija", key: "akcija" },
+  { label: "Svi proizvodi", key: "all", type: "all" },
+  { label: "Akcije", key: "akcija", type: "filter" },
   ...navigableCategories.map((category) => ({
     label: toTitleCase(category.name),
-    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
     key: category.name,
+    type: "category",
   })),
 ];
+
+function productsHref(params: { category?: string; subcategory?: string; filter?: string }) {
+  const searchParams = new URLSearchParams();
+
+  if (params.category) searchParams.set("category", params.category);
+  if (params.subcategory) searchParams.set("subcategory", params.subcategory);
+  if (params.filter) searchParams.set("filter", params.filter);
+
+  const query = searchParams.toString();
+  return query ? `/proizvodi?${query}` : "/proizvodi";
+}
 
 type ProductsPageProps = {
   searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string }>;
@@ -38,17 +49,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeCategory = params?.category;
   const activeSubcategory = params?.subcategory;
   const filteredProducts = products.filter((product, index) => {
+    if (activeCategory && product.category !== activeCategory) return false;
     if (activeFilter === "akcija") return Boolean(product.discount);
     if (activeFilter === "dostupno") return product.available;
     if (activeFilter === "popularno") return index < 4 || product.tags.includes("imunitet");
     if (activeFilter === "preporuka") return index < 4 || product.brand === "Apotekar Select";
     if (activeFilter === "novo") return index >= products.length - 4;
-    if (activeCategory) {
-      return product.category === activeCategory;
-    }
     return true;
   });
-  const activeKey = activeCategory ?? activeFilter ?? "all";
 
   return (
     <PageShell>
@@ -76,19 +84,41 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
             <div className="relative z-10 mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
               <nav className="flex min-w-max items-center gap-8 border-b border-[#D9D1C5] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
-              {categoryFilters.map((filter) => (
-                <Link
-                  key={filter.href}
-                  href={filter.href}
-                  className={cn(
-                    "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium uppercase tracking-[0.08em] text-[#7A746B] transition hover:text-[#1F2A44]",
-                    "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
-                    activeKey === filter.key && "text-[#1F2A44] after:scale-x-100"
-                  )}
-                >
-                  {filter.label}
-                </Link>
-              ))}
+                {categoryFilters.map((filter) => {
+                  const isAll = filter.type === "all";
+                  const isFilter = filter.type === "filter";
+                  const active = isAll
+                    ? !activeCategory && !activeSubcategory && !activeFilter
+                    : isFilter
+                      ? activeFilter === filter.key
+                      : activeCategory === filter.key;
+                  const href = isAll
+                    ? "/proizvodi"
+                    : isFilter
+                      ? productsHref({
+                          category: activeCategory,
+                          subcategory: activeSubcategory,
+                          filter: active ? undefined : filter.key,
+                        })
+                      : productsHref({
+                          category: active ? undefined : filter.key,
+                          filter: activeFilter,
+                        });
+
+                  return (
+                    <Link
+                      key={filter.key}
+                      href={href}
+                      className={cn(
+                        "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium uppercase tracking-[0.08em] text-[#7A746B] transition hover:text-[#1F2A44]",
+                        "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
+                        active && "text-[#1F2A44] after:scale-x-100"
+                      )}
+                    >
+                      {filter.label}
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
           </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Plus,
   Tablets,
   Truck,
 } from "lucide-react";
@@ -197,15 +196,6 @@ function HeroSection() {
             />
             <Button className="mr-1 h-9 rounded-full bg-[#1F2A44] px-6 text-xs text-white transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
-          <Link
-            href="/kontakt"
-            className="pharmacy-advice-pulse mt-3 inline-flex h-10 w-fit items-center gap-2 rounded-full border border-[#DDE5D9] bg-[#FDFCF8]/92 px-4 text-[12px] font-semibold text-[#1F2A44] shadow-[0_12px_28px_rgba(76,61,43,0.08)] backdrop-blur transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#24324A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
-          >
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#EEF1E8] text-[#6F8F72]">
-              <Plus className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
-            </span>
-            Pitaj farmaceuta
-          </Link>
           <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-xs font-semibold text-slate-950">Popularno:</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (

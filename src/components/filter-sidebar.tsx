@@ -11,6 +11,17 @@ function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+function productsHref(params: { category?: string; subcategory?: string; filter?: string }) {
+  const searchParams = new URLSearchParams();
+
+  if (params.category) searchParams.set("category", params.category);
+  if (params.subcategory) searchParams.set("subcategory", params.subcategory);
+  if (params.filter) searchParams.set("filter", params.filter);
+
+  const query = searchParams.toString();
+  return query ? `/proizvodi?${query}` : "/proizvodi";
+}
+
 export function FilterSidebar({
   activeCategory,
   activeFilter,
@@ -55,7 +66,10 @@ export function FilterSidebar({
               key={category.id}
               label={toTitleCase(category.name)}
               count={category.productCount}
-              href={`/proizvodi?category=${encodeURIComponent(category.name)}`}
+              href={productsHref({
+                category: activeCategory === category.name ? undefined : category.name,
+                filter: activeFilter,
+              })}
               active={activeCategory === category.name}
             />
           ))}
@@ -74,7 +88,11 @@ export function FilterSidebar({
               <CheckboxLine
                 key={subcategory}
                 label={subcategory}
-                href={`/proizvodi?category=${encodeURIComponent(activeCategoryEntry.name)}&subcategory=${encodeURIComponent(subcategory)}`}
+                href={productsHref({
+                  category: activeCategoryEntry.name,
+                  subcategory: activeSubcategory === subcategory ? undefined : subcategory,
+                  filter: activeFilter,
+                })}
                 active={activeCategory === activeCategoryEntry.name && activeSubcategory === subcategory}
               />
             ))}
@@ -91,10 +109,26 @@ export function FilterSidebar({
         onToggle={() => toggleSection("filters")}
       >
         <div className="grid gap-2">
-          <CheckboxLine label="Na akciji" href="/proizvodi?filter=akcija" active={activeFilter === "akcija"} />
-          <CheckboxLine label="Dostupno online" href="/proizvodi?filter=dostupno" active={activeFilter === "dostupno"} />
-          <CheckboxLine label="Preporuka farmaceuta" href="/proizvodi?filter=preporuka" active={activeFilter === "preporuka"} />
-          <CheckboxLine label="Novo u ponudi" href="/proizvodi?filter=novo" active={activeFilter === "novo"} />
+          <CheckboxLine
+            label="Na akciji"
+            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija" })}
+            active={activeFilter === "akcija"}
+          />
+          <CheckboxLine
+            label="Dostupno online"
+            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno" })}
+            active={activeFilter === "dostupno"}
+          />
+          <CheckboxLine
+            label="Preporuka farmaceuta"
+            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka" })}
+            active={activeFilter === "preporuka"}
+          />
+          <CheckboxLine
+            label="Novo u ponudi"
+            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo" })}
+            active={activeFilter === "novo"}
+          />
         </div>
       </FilterSection>
     </aside>
