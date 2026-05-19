@@ -169,13 +169,13 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[386px] overflow-hidden border border-[#D7C9B7] bg-transparent px-5 shadow-[0_24px_80px_rgba(31,42,68,0.045)] md:px-7">
+    <section className="relative min-h-[386px] overflow-hidden border-b border-[#D7C9B7] bg-transparent">
       <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-10 top-10 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[34%] lg:top-6 lg:h-56 lg:w-56">
         <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
       </div>
 
-      <div className="relative z-10 grid h-full gap-8 py-7 md:py-9 lg:min-h-[386px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
+      <div className="relative z-10 grid h-full gap-8 py-8 md:py-10 lg:min-h-[386px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
         <div className="flex max-w-[620px] flex-col justify-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">
             Digitalna apoteka
@@ -196,7 +196,7 @@ function HeroSection() {
             />
             <Button className="mr-1 h-9 rounded-none bg-[#1F2A44] px-7 text-[11px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
-          <div className="mt-5 flex flex-nowrap items-center gap-3 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
+          <div className="mt-5 flex max-w-[620px] flex-nowrap items-center gap-3 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
               <Link key={chip} href="/proizvodi" className="whitespace-nowrap border-b border-[#ECE6DD] pb-1 text-[11px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -280,7 +280,7 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="mt-6 min-w-0 border border-[#D7C9B7] bg-transparent p-5">
+    <section className="mt-6 min-w-0 border-b border-[#D7C9B7] bg-transparent py-6">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Brza kupovina po kategoriji</h2>
         <Link href="/proizvodi" className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
@@ -298,7 +298,7 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card grid h-[82px] min-w-[132px] place-items-center border border-[#D7C9B7] bg-transparent p-2 text-center transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
+                "group/card grid h-[82px] min-w-[132px] place-items-center border border-[#ECE6DD] bg-transparent p-2 text-center transition duration-200 ease-out hover:border-[#6F8F72] hover:shadow-[0_14px_34px_rgba(31,42,68,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
                 isActive && "border-[#6F8F72]"
               )}
             >
@@ -316,7 +316,7 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="mt-6 border border-[#D7C9B7] bg-transparent p-5">
+    <section className="mt-6 border-b border-[#D7C9B7] bg-transparent py-7">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -334,7 +334,7 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card border border-[#D7C9B7] bg-transparent p-2 transition duration-200 ease-out hover:border-[#6F8F72]">
+    <article className="group/card border border-transparent bg-transparent p-2 transition duration-200 ease-out hover:border-[#ECE6DD] hover:shadow-[0_16px_36px_rgba(31,42,68,0.045)]">
       <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-transparent">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-9 w-9 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
