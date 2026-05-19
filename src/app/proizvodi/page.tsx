@@ -16,7 +16,6 @@ function toTitleCase(value: string) {
 }
 
 const categoryFilters = [
-  { label: "Svi proizvodi", key: "all", type: "all" },
   { label: "Akcije", key: "akcija", type: "filter" },
   ...navigableCategories.map((category) => ({
     label: toTitleCase(category.name),
@@ -33,19 +32,20 @@ const filterLabels: Record<string, string> = {
   novo: "Novo u ponudi",
 };
 
-function productsHref(params: { category?: string; subcategory?: string; filter?: string }) {
+function productsHref(params: { category?: string; subcategory?: string; filter?: string; view?: string }) {
   const searchParams = new URLSearchParams();
 
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
   if (params.filter) searchParams.set("filter", params.filter);
+  if (params.view) searchParams.set("view", params.view);
 
   const query = searchParams.toString();
   return query ? `/proizvodi?${query}` : "/proizvodi";
 }
 
 type ProductsPageProps = {
-  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string }>;
+  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string; view?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -53,6 +53,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeFilter = params?.filter;
   const activeCategory = params?.category;
   const activeSubcategory = params?.subcategory;
+  const activeView = params?.view === "4" ? "4" : "8";
+  const perPage = Number(activeView);
   const filteredProducts = products.filter((product, index) => {
     if (activeCategory && product.category !== activeCategory) return false;
     if (activeFilter === "akcija") return Boolean(product.discount);
@@ -62,7 +64,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     if (activeFilter === "novo") return index >= products.length - 4;
     return true;
   });
-  const listingTitle = activeSubcategory ?? (activeCategory ? toTitleCase(activeCategory) : activeFilter ? filterLabels[activeFilter] ?? "Proizvodi" : "Svi proizvodi");
+  const visibleProducts = filteredProducts.slice(0, perPage);
+  const listingTitle = activeSubcategory ?? (activeCategory ? toTitleCase(activeCategory) : activeFilter ? filterLabels[activeFilter] ?? "Proizvodi" : "Proizvodi");
 
   return (
     <PageShell>
@@ -72,24 +75,21 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             <div className="flex flex-col gap-5 md:flex-row md:items-center">
               <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[11px] uppercase tracking-[0.16em] md:gap-6 xl:gap-8">
                 {categoryFilters.map((filter) => {
-                  const isAll = filter.type === "all";
                   const isFilter = filter.type === "filter";
-                  const active = isAll
-                    ? !activeCategory && !activeSubcategory && !activeFilter
-                    : isFilter
+                  const active = isFilter
                       ? activeFilter === filter.key
                       : activeCategory === filter.key;
-                  const href = isAll
-                    ? "/proizvodi"
-                    : isFilter
+                  const href = isFilter
                       ? productsHref({
                           category: activeCategory,
                           subcategory: activeSubcategory,
                           filter: active ? undefined : filter.key,
+                          view: activeView,
                         })
                       : productsHref({
                           category: active ? undefined : filter.key,
                           filter: activeFilter,
+                          view: activeView,
                         });
 
                   return (
@@ -105,10 +105,18 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </nav>
 
               <div className="ml-auto flex shrink-0 items-center gap-7">
-                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} activeView={activeView} />
                 <div className="hidden items-center gap-4 text-[13px] uppercase tracking-[0.18em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>
-                  <span className="text-[#1F2A44]">{filteredProducts.length}</span>
+                  {["4", "8"].map((view) => (
+                    <Link
+                      key={view}
+                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view })}
+                      className={cn("text-[#8A8177] transition hover:text-[#1F2A44]", activeView === view && "text-[#1F2A44]")}
+                    >
+                      {view}
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
@@ -134,7 +142,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
           <div className="mt-8">
             <Suspense fallback={<LoadingSkeleton />}>
-              <ProductGrid products={filteredProducts} />
+              <ProductGrid products={visibleProducts} />
             </Suspense>
           </div>
         </div>

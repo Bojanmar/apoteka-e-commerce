@@ -1,22 +1,21 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { useState } from "react";
 import { categories } from "@/data/categories";
-import { CheckboxLine } from "@/components/form-pieces";
 import { cn } from "@/lib/utils";
 
 function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function productsHref(params: { category?: string; subcategory?: string; filter?: string }) {
+function productsHref(params: { category?: string; subcategory?: string; filter?: string; view?: string }) {
   const searchParams = new URLSearchParams();
 
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
   if (params.filter) searchParams.set("filter", params.filter);
+  if (params.view) searchParams.set("view", params.view);
 
   const query = searchParams.toString();
   return query ? `/proizvodi?${query}` : "/proizvodi";
@@ -26,111 +25,114 @@ export function FilterSidebar({
   activeCategory,
   activeFilter,
   activeSubcategory,
+  activeView,
 }: {
   activeCategory?: string;
   activeFilter?: string;
   activeSubcategory?: string;
+  activeView?: string;
 }) {
-  const [openSections, setOpenSections] = useState({
-    categories: Boolean(activeCategory),
-    subcategories: Boolean(activeCategory || activeSubcategory),
-    filters: Boolean(activeFilter),
-  });
-
-  const toggleSection = (section: keyof typeof openSections) => {
-    setOpenSections((current) => ({
-      ...current,
-      [section]: !current[section],
-    }));
-  };
-
   const visibleCategories = categories.filter((category) => category.name !== "AKCIJE");
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
+  const view = activeView === "4" ? "4" : activeView === "8" ? "8" : undefined;
 
   return (
-    <aside className="border border-[#E5D8C7] bg-[#FBF8F1] p-5 shadow-[0_18px_48px_rgba(76,61,43,0.05)]">
-      <div className="mb-5 border-b border-[#F1EADF] pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Shop filteri</p>
-        <p className="mt-2 text-sm leading-6 text-[#6D665B]">Otvorite samo deo koji vam treba i filtrirajte bez guzve u interfejsu.</p>
-      </div>
-      <FilterSection
-        index="01"
-        title="Kategorije"
-        open={openSections.categories}
-        onToggle={() => toggleSection("categories")}
-      >
-        <div className="grid gap-2">
-          <CheckboxLine label="Svi proizvodi" href="/proizvodi" active={!activeCategory && !activeFilter} />
-          {visibleCategories.map((category) => (
-            <CheckboxLine
-              key={category.id}
-              label={toTitleCase(category.name)}
-              count={category.productCount}
-              href={productsHref({
-                category: activeCategory === category.name ? undefined : category.name,
-                filter: activeFilter,
-              })}
-              active={activeCategory === category.name}
-            />
-          ))}
-        </div>
-      </FilterSection>
+    <aside className="bg-[#FBF8F1]">
+      <div className="grid gap-10">
+        <FilterSection index="01" title="Poredaj po">
+          <div className="grid gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44]">
+            <span>Preporuceno</span>
+            <span>Rastuca cena</span>
+            <span>Opadajuca cena</span>
+            <span>Novo</span>
+          </div>
+        </FilterSection>
 
-      <FilterSection
-        index="02"
-        title="Podkategorije"
-        open={openSections.subcategories}
-        onToggle={() => toggleSection("subcategories")}
-      >
-        {activeCategoryEntry?.subcategories?.length ? (
-          <div className="grid gap-2">
-            {activeCategoryEntry.subcategories.map((subcategory) => (
-              <CheckboxLine
-                key={subcategory}
-                label={subcategory}
+        <FilterSection index="02" title="Kategorije">
+          <div className="grid gap-3">
+            {visibleCategories.map((category) => (
+              <FilterOption
+                key={category.id}
+                label={toTitleCase(category.name)}
+                count={category.productCount}
                 href={productsHref({
-                  category: activeCategoryEntry.name,
-                  subcategory: activeSubcategory === subcategory ? undefined : subcategory,
+                  category: activeCategory === category.name ? undefined : category.name,
                   filter: activeFilter,
+                  view,
                 })}
-                active={activeCategory === activeCategoryEntry.name && activeSubcategory === subcategory}
+                active={activeCategory === category.name}
               />
             ))}
           </div>
-        ) : (
-          <p className="text-sm leading-6 text-[#7A746B]">Izaberite kategoriju da biste videli podkategorije.</p>
-        )}
-      </FilterSection>
+        </FilterSection>
 
-      <FilterSection
-        index="03"
-        title="Filteri"
-        open={openSections.filters}
-        onToggle={() => toggleSection("filters")}
+        <FilterSection index="03" title="Filteri">
+          <div className="grid gap-6">
+            {activeCategoryEntry?.subcategories?.length ? (
+              <div className="grid gap-3">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A8177]">Podkategorije</p>
+                {activeCategoryEntry.subcategories.map((subcategory) => (
+                  <FilterOption
+                    key={subcategory}
+                    label={subcategory}
+                    href={productsHref({
+                      category: activeCategoryEntry.name,
+                      subcategory: activeSubcategory === subcategory ? undefined : subcategory,
+                      filter: activeFilter,
+                      view,
+                    })}
+                    active={activeCategory === activeCategoryEntry.name && activeSubcategory === subcategory}
+                  />
+                ))}
+              </div>
+            ) : null}
+
+            <div className="grid gap-3">
+              <FilterOption
+                label="Na akciji"
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija", view })}
+                active={activeFilter === "akcija"}
+              />
+              <FilterOption
+                label="Dostupno online"
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno", view })}
+                active={activeFilter === "dostupno"}
+              />
+              <FilterOption
+                label="Preporuka farmaceuta"
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka", view })}
+                active={activeFilter === "preporuka"}
+              />
+              <FilterOption
+                label="Novo u ponudi"
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo", view })}
+                active={activeFilter === "novo"}
+              />
+            </div>
+          </div>
+        </FilterSection>
+
+        <FilterSection index="04" title="Prikaz">
+          <div className="flex gap-7 text-sm uppercase tracking-[0.16em] text-[#1F2A44]">
+            {["4", "8"].map((item) => (
+              <Link
+                key={item}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view: item })}
+                className={activeView === item || (!activeView && item === "8") ? "text-[#1F2A44]" : "text-[#8A8177]"}
+              >
+                {item}
+              </Link>
+            ))}
+          </div>
+        </FilterSection>
+      </div>
+
+      <Link
+        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view })}
+        className="mt-12 inline-flex h-10 w-full items-center justify-center border border-[#1F2A44] text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition hover:bg-[#1F2A44] hover:text-white"
       >
-        <div className="grid gap-2">
-          <CheckboxLine
-            label="Na akciji"
-            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija" })}
-            active={activeFilter === "akcija"}
-          />
-          <CheckboxLine
-            label="Dostupno online"
-            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno" })}
-            active={activeFilter === "dostupno"}
-          />
-          <CheckboxLine
-            label="Preporuka farmaceuta"
-            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka" })}
-            active={activeFilter === "preporuka"}
-          />
-          <CheckboxLine
-            label="Novo u ponudi"
-            href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo" })}
-            active={activeFilter === "novo"}
-          />
-        </div>
-      </FilterSection>
+        Prikazi rezultate
+      </Link>
     </aside>
   );
 }
@@ -138,31 +140,46 @@ export function FilterSidebar({
 function FilterSection({
   index,
   title,
-  open,
-  onToggle,
   children,
 }: {
   index: string;
   title: string;
-  open: boolean;
-  onToggle: () => void;
   children: ReactNode;
 }) {
   return (
-    <section className="border-t border-[#F1EADF] first:border-t-0">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 py-4 text-left"
-        aria-expanded={open}
-      >
-        <div className="flex items-center gap-3">
-          <span className="text-[11px] tracking-[0.18em] text-[#738094]">{index}</span>
-          <span className="text-base font-medium text-[#1F2A44]">{title}</span>
-        </div>
-        <ChevronDown className={cn("h-4 w-4 text-[#1F2A44] transition-transform duration-200", open && "rotate-180")} />
-      </button>
-      {open ? <div className="pb-4 pl-9 pr-1">{children}</div> : null}
+    <section className="grid gap-4 border-t border-[#D7C9B7] pt-6 first:border-t-0 first:pt-0 sm:grid-cols-[150px_1fr]">
+      <div className="text-[12px] uppercase tracking-[0.14em] text-[#1F2A44]">
+        <span>|{index}|</span> <span>{title}</span>
+      </div>
+      <div>{children}</div>
     </section>
+  );
+}
+
+function FilterOption({
+  label,
+  count,
+  href,
+  active = false,
+}: {
+  label: string;
+  count?: number;
+  href: string;
+  active?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center justify-between gap-5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
+        active && "font-medium text-[#6F8F72]"
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        <span className={cn("h-3 w-3 border border-[#D7C9B7]", active && "border-[#6F8F72] bg-[#6F8F72]")} />
+        <span className="min-w-0">{label}</span>
+      </span>
+      {count ? <span className="text-[11px] text-[#8A8177]">{count}</span> : null}
+    </Link>
   );
 }
