@@ -120,7 +120,7 @@ export function Header() {
                   type="button"
                   aria-expanded={isProductsMenuOpen}
                   className={cn(
-                    "inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                    "inline-flex cursor-pointer items-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
                     pathname?.startsWith("/proizvodi") && "text-[#6F8F72]"
                   )}
                   onClick={() => setIsProductsMenuOpen((current) => !current)}
@@ -135,7 +135,7 @@ export function Header() {
                         <Link
                           key={menuItem.href}
                           href={menuItem.href}
-                          className="grid grid-cols-[44px_1fr] items-center px-2 py-2 text-[12px] uppercase tracking-[0.12em] text-[#1F2A44] transition hover:bg-[#FBF8F4]"
+                          className="grid cursor-pointer grid-cols-[44px_1fr] items-center px-2 py-2 text-[12px] uppercase tracking-[0.12em] text-[#1F2A44] transition hover:bg-[#FBF8F4]"
                           onClick={() => setIsProductsMenuOpen(false)}
                         >
                           <span className="text-[11px] tracking-[0.18em] text-[#1F2A44]">|{String(index + 1).padStart(2, "0")}|</span>

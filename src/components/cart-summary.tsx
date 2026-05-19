@@ -51,7 +51,7 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
         <button
           type="submit"
           form="checkout-form"
-          className="inline-flex h-12 w-full items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]"
+          className="inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]"
         >
           Potvrdi porudzbinu
         </button>
