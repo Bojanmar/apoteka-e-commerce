@@ -207,7 +207,7 @@ function HeroSection() {
 
 function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
-    <section className="rounded-[16px] bg-white p-3 shadow-[0_14px_45px_rgba(15,54,44,0.08)] md:p-3.5">
+    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.05)] md:p-3.5">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">Aktuelno za vas</p>
         <Link href="/proizvodi" className="text-xs font-semibold text-slate-500 transition duration-200 ease-out hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -225,8 +225,8 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
 
 function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
   return (
-    <article className={cn("group/card grid items-center gap-3 rounded-[12px] border border-slate-100 bg-white p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_rgba(15,54,44,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_34px_rgba(15,54,44,0.10)]", compact ? "min-w-[260px] grid-cols-[72px_1fr_30px]" : "grid-cols-[82px_1fr_32px] md:grid-cols-[126px_1fr_32px]")}>
-      <div className={cn("relative grid place-items-center overflow-hidden bg-[#F1ECE3]", compact ? "h-[68px]" : "h-[76px]")}>
+    <article className={cn("group/card grid items-center gap-3 rounded-[12px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)]", compact ? "min-w-[260px] grid-cols-[72px_1fr_30px]" : "grid-cols-[82px_1fr_32px] md:grid-cols-[126px_1fr_32px]")}>
+      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[68px]" : "h-[76px]")}>
         {product.discount ? (
           <span className={cn("absolute left-1.5 top-1.5 z-10 grid h-10 w-10 place-items-center text-[12px] font-extrabold leading-none", saleBadgeClass)}>
             {formatDiscount(product.discount)}
@@ -302,7 +302,7 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="rounded-[16px] bg-white p-3 shadow-[0_14px_45px_rgba(15,54,44,0.04)] md:p-3.5">
+    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.045)] md:p-3.5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold tracking-[-0.035em] text-slate-950 md:text-xl">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-sm font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -320,8 +320,8 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card rounded-[13px] border border-slate-100 bg-white p-2 shadow-[0_10px_28px_rgba(15,54,44,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_16px_36px_rgba(15,54,44,0.10)]">
-      <div className="relative grid aspect-[1.05] place-items-center overflow-hidden bg-[#F1ECE3] md:aspect-[1.02]">
+    <article className="group/card rounded-[13px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
+      <div className="relative grid aspect-[1.05] place-items-center overflow-hidden bg-transparent md:aspect-[1.02]">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-11 w-11 place-items-center text-[13px] font-extrabold leading-none md:h-12 md:w-12 md:text-[14px]", saleBadgeClass)}>
             {formatDiscount(product.discount)}
@@ -347,7 +347,7 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
 
 function EducationSection() {
   return (
-    <section className="rounded-[16px] bg-white p-3.5 shadow-[0_16px_50px_rgba(15,54,44,0.06)]">
+    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3.5 shadow-[0_14px_38px_rgba(76,61,43,0.05)]">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold tracking-tight text-slate-950">Saveti i edukacija</h2>
         <Link href="/blog" className="text-xs font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -356,7 +356,7 @@ function EducationSection() {
       </div>
       <div className="mt-3 space-y-3">
         {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-slate-100 p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_12px_30px_rgba(15,54,44,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#E7DED1] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
             <div className="relative h-16 overflow-hidden rounded-2xl bg-slate-50">
               <Image src={post.image} alt={post.title} fill className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>

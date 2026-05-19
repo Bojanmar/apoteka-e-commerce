@@ -16,11 +16,17 @@ const navItems = [
   { label: "Kontakt", href: "/kontakt" },
 ];
 
+function toTitleCase(value: string) {
+  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 const productMenuItems = [
   { label: "Svi proizvodi", href: "/proizvodi" },
   { label: "Akcije", href: "/proizvodi?filter=akcija" },
-  ...categories.map((category) => ({
-    label: category.name,
+  ...categories
+    .filter((category) => category.name !== "AKCIJE")
+    .map((category) => ({
+    label: toTitleCase(category.name),
     href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
   })),
 ];
@@ -50,7 +56,7 @@ export function Header() {
     <header
       className={cn(
         "sticky top-0 z-50 bg-[#FBF8F1]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
-        isScrolled ? "border-b border-emerald-950/10 shadow-[0_12px_34px_rgba(15,54,44,0.08)]" : "border-b border-emerald-950/[0.06]"
+        isScrolled ? "border-b border-[#E4DCCF] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#EAE2D6]"
       )}
     >
       <div
@@ -107,7 +113,7 @@ export function Header() {
                   {item.label}
                   <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:rotate-180" />
                 </Link>
-                <div className="invisible absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl border border-emerald-950/10 bg-white p-2 opacity-0 shadow-[0_22px_60px_rgba(15,54,44,0.12)] transition duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                <div className="invisible absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl border border-[#E4DCCF] bg-[#FBF8F1] p-2 opacity-0 shadow-[0_18px_45px_rgba(76,61,43,0.08)] transition duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   {productMenuItems.map((menuItem) => (
                     <Link
                       key={menuItem.href}

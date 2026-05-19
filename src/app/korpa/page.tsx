@@ -39,7 +39,7 @@ export default function CartPage() {
 
                     return (
                       <article key={item.id} className="grid grid-cols-[96px_1fr] gap-5 border-b border-[#D8CDBB] py-6 md:grid-cols-[132px_1fr_auto] md:gap-8">
-                        <Link href={`/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-[#F1ECE3]">
+                        <Link href={`/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-transparent">
                           {product?.image ? (
                             <Image src={product.image} alt={item.name} fill sizes="132px" className="object-contain p-4 mix-blend-multiply" />
                           ) : (

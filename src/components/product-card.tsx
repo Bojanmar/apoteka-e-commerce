@@ -7,8 +7,8 @@ const formatter = new Intl.NumberFormat("sr-RS");
 
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <article className="group">
-      <Link href={`/proizvodi/${product.slug}`} className="block overflow-hidden bg-[#F1ECE3]">
+    <article className="group rounded-[13px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
+      <Link href={`/proizvodi/${product.slug}`} className="block overflow-hidden bg-transparent">
         <div className="relative aspect-[4/5]">
           <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B]">
             {product.tags[0] ?? product.category}
