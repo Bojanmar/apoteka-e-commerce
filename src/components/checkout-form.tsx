@@ -33,13 +33,23 @@ export function CheckoutForm() {
 
       <CheckoutSection icon={CreditCard} title="Placanje">
         <div className="grid gap-3">
-          <label className="flex cursor-pointer items-center justify-between border-t border-[#ECE6DD] py-4 text-sm text-[#1F2A44]">
-            <span>Placanje pouzecem</span>
-            <input type="radio" name="payment" defaultChecked className="accent-[#1F2A44]" />
+          <label className="group cursor-pointer">
+            <input type="radio" name="payment" defaultChecked className="peer sr-only" />
+            <span className="flex items-center justify-between border-t border-[#ECE6DD] py-5 text-[15px] font-medium text-[#1F2A44] transition group-hover:text-[#111827]">
+              <span>Placanje pouzecem</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#9C958A] transition peer-checked:border-[#1F2A44] peer-checked:bg-[#1F2A44]">
+                <span className="h-2 w-2 rounded-full bg-white opacity-0 transition peer-checked:opacity-100" />
+              </span>
+            </span>
           </label>
-          <label className="flex cursor-pointer items-center justify-between border-t border-[#ECE6DD] py-4 text-sm text-[#1F2A44]">
-            <span>Karticno placanje</span>
-            <input type="radio" name="payment" className="accent-[#1F2A44]" />
+          <label className="group cursor-pointer">
+            <input type="radio" name="payment" className="peer sr-only" />
+            <span className="flex items-center justify-between border-t border-[#ECE6DD] py-5 text-[15px] font-medium text-[#1F2A44] transition group-hover:text-[#111827]">
+              <span>Karticno placanje</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#9C958A] transition peer-checked:border-[#1F2A44] peer-checked:bg-[#1F2A44]">
+                <span className="h-2 w-2 rounded-full bg-white opacity-0 transition peer-checked:opacity-100" />
+              </span>
+            </span>
           </label>
         </div>
       </CheckoutSection>

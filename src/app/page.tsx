@@ -169,7 +169,7 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="overflow-hidden rounded-[18px] bg-[linear-gradient(90deg,#FDFCF8_0%,#FDFCF8_54%,#FAF6F1_71%,#F7F4EE_100%)] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
+    <section className="overflow-hidden rounded-[18px] bg-[linear-gradient(90deg,#FDFCF8_0%,#FDFCF8_44%,#FCF9F4_56%,#FAF5EE_70%,#F6F1EA_100%)] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
       <div className="grid gap-5 p-5 md:p-7 lg:min-h-[312px] lg:grid-cols-[1.28fr_0.72fr] lg:p-8">
         <div className="flex flex-col justify-center">
           <p className="w-fit rounded-full border border-[#ECE6DD] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6F8F72]">
@@ -201,7 +201,7 @@ function HeroSection() {
           </div>
         </div>
 
-        <div className="relative hidden min-h-[268px] overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_left_center,rgba(251,248,241,0.98)_0%,rgba(251,248,241,0.88)_16%,rgba(244,238,227,0.46)_34%,transparent_62%)] lg:block">
+        <div className="relative hidden min-h-[268px] overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_left_center,rgba(253,252,248,1)_0%,rgba(253,252,248,0.97)_18%,rgba(251,247,240,0.78)_34%,rgba(247,242,234,0.28)_56%,transparent_76%)] lg:block">
           <HeroPhotoScene />
         </div>
       </div>
@@ -392,9 +392,9 @@ function HeroPhotoScene() {
         fill
         priority
         sizes="(min-width: 1024px) 34vw, 100vw"
-        className="object-cover object-[76%_50%] mix-blend-multiply [mask-image:linear-gradient(to_right,rgba(0,0,0,0.16)_0%,rgba(0,0,0,0.58)_12%,black_28%,black_100%)]"
+        className="object-cover object-[76%_50%] mix-blend-multiply [mask-image:linear-gradient(to_right,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.22)_9%,rgba(0,0,0,0.58)_18%,black_34%,black_100%)]"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#FDFCF8]/82 via-[#FDFCF8]/14 to-white/0" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#FDFCF8] via-[#FDFCF8]/62 to-white/0" />
     </div>
   );
 }

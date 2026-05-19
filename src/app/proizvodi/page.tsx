@@ -18,7 +18,7 @@ function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-const pillFilters = [
+const categoryFilters = [
   { label: "Svi proizvodi", href: "/proizvodi", key: "all" },
   { label: "Akcije", href: "/proizvodi?filter=akcija", key: "akcija" },
   ...navigableCategories.map((category) => ({
@@ -69,19 +69,22 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               <SearchBar variant="shop" />
             </div>
 
-            <div className="mt-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
-              {pillFilters.map((filter) => (
+            <div className="mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
+              <nav className="flex min-w-max items-center gap-8 border-b border-[#E8E1D6] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
+              {categoryFilters.map((filter) => (
                 <Link
                   key={filter.href}
                   href={filter.href}
                   className={cn(
-                    "shrink-0 rounded-full border border-[#E7E0D5] bg-[#FCFAF6] px-4 py-2 text-[15px] font-medium text-[#4D5363] transition hover:border-[#C9D4C7] hover:bg-[#F8F4EE] hover:text-[#1F2A44]",
-                    activeKey === filter.key && "border-[#6F8F72] bg-[#6F8F72] text-white hover:bg-[#637F66] hover:text-white"
+                    "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium tracking-[0.08em] text-[#7A746B] uppercase transition hover:text-[#1F2A44]",
+                    "after:absolute after:bottom-0 after:left-0 after:h-px after:w-[72%] after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
+                    activeKey === filter.key && "text-[#1F2A44] after:scale-x-100"
                   )}
                 >
                   {filter.label}
                 </Link>
               ))}
+              </nav>
             </div>
           </div>
 

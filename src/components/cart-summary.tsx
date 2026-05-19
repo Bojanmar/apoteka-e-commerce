@@ -15,8 +15,7 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
     <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-8 shadow-[0_18px_52px_rgba(76,61,43,0.06)] lg:sticky lg:top-28">
       {checkout ? (
         <div className="border-b border-[#EEE7DC] pb-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Placanje</p>
-          <h2 className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
         </div>
       ) : (
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
@@ -27,6 +26,7 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
         <div className="flex justify-between"><span>Dostava</span><span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span></div>
       </div>
       <Separator className="my-8 bg-[#ECE6DD]" />
+      {checkout ? <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Placanje</p> : null}
       <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">
         <span className="text-[2rem] font-medium tracking-[-0.04em]">Ukupno</span>
         <span className="whitespace-nowrap text-[2.3rem] font-medium tracking-[-0.05em] tabular-nums">
