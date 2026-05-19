@@ -169,7 +169,10 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[386px] overflow-hidden border-b border-[#D7C9B7] bg-transparent">
+    <section className="relative min-h-[386px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-10 top-10 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[34%] lg:top-6 lg:h-56 lg:w-56">
         <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
@@ -187,7 +190,7 @@ function HeroSection() {
           <p className="mt-4 max-w-[540px] text-sm leading-7 text-[#6D665B] md:text-[15px]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-6 flex h-11 w-full max-w-[620px] items-center border border-[#D7C9B7] bg-transparent pl-4">
+          <form className="mt-6 flex h-11 w-full max-w-[620px] items-center border border-[#ECE6DD] bg-[#FDFCF8]/75 pl-4 shadow-[0_12px_34px_rgba(31,42,68,0.025)]">
             <Tablets className="h-4.5 w-4.5 text-[#6F8F72]" aria-hidden="true" />
             <Input
               className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
@@ -334,7 +337,7 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card border border-transparent bg-transparent p-2 transition duration-200 ease-out hover:border-[#ECE6DD] hover:shadow-[0_16px_36px_rgba(31,42,68,0.045)]">
+    <article className="group/card border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72]">
       <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-transparent">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-9 w-9 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
