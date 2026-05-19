@@ -62,7 +62,7 @@ export default function ContactPage() {
 
           <section className="mx-auto mt-12 max-w-4xl border-t border-[#D8D1C6] pt-6">
             <p className="text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Poruka</p>
-            <div className="mx-auto mt-5 max-w-3xl">
+            <div className="mx-auto mt-5 max-w-3xl border border-[#ECE6DD] bg-[#FDFCF8] px-5 py-7 shadow-[0_18px_52px_rgba(76,61,43,0.045)] md:px-8 md:py-8">
               <h2 className="text-center text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Posaljite upit.</h2>
               <form className="mt-6 grid gap-5">
                 <div className="grid gap-4 md:grid-cols-2">

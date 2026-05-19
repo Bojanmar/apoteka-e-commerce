@@ -169,47 +169,47 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[386px] overflow-hidden border border-[#ECE6DD] bg-[#FDFCF8] shadow-[0_18px_48px_rgba(31,42,68,0.035)]">
+    <section className="relative min-h-[360px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8] px-5 md:px-7">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
-      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-10 top-10 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[34%] lg:top-6 lg:h-56 lg:w-56">
+      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute left-[20%] top-8 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[28%] lg:top-7 lg:h-56 lg:w-56">
         <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
       </div>
 
-      <div className="relative z-10 grid h-full gap-8 py-8 md:py-10 lg:min-h-[386px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
-        <div className="flex max-w-[620px] flex-col justify-center">
-          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">
+      <div className="relative z-10 grid h-full gap-7 py-7 md:py-9 lg:min-h-[360px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:items-center">
+        <div className="flex max-w-[600px] flex-col justify-center">
+          <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
-          <h1 className="mt-4 text-[30px] font-light leading-[1.03] text-[#1F2A44] md:text-[44px] xl:text-[48px]">
+          <h1 className="mt-4 text-[28px] font-light leading-[1.08] text-[#1F2A44] md:text-[40px] xl:text-[42px]">
             Pouzdana online apoteka
             <span className="block text-[#1F2A44]">za svakodnevnu negu i zdravlje.</span>
           </h1>
-          <p className="mt-4 max-w-[540px] text-sm leading-7 text-[#6D665B] md:text-[15px]">
+          <p className="mt-4 max-w-[520px] text-sm leading-7 text-[#6D665B] md:text-[15px]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-6 flex h-11 w-full max-w-[620px] items-center border border-[#ECE6DD] bg-[#FDFCF8]/75 pl-4 shadow-[0_12px_34px_rgba(31,42,68,0.025)]">
-            <Tablets className="h-4.5 w-4.5 text-[#6F8F72]" aria-hidden="true" />
+          <form className="mt-6 flex h-10 w-full max-w-[560px] items-center border border-[#ECE6DD] bg-[#FDFCF8]/80 pl-4">
+            <Tablets className="h-4 w-4 text-[#6F8F72]" aria-hidden="true" />
             <Input
-              className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
               placeholder="Pretražite vitamine, negu kože, bebi program..."
               aria-label="Pretraga u hero sekciji"
             />
-            <Button className="mr-1 h-9 rounded-none bg-[#1F2A44] px-7 text-[11px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
+            <Button className="mr-1 h-8 w-28 rounded-none bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
-          <div className="mt-5 flex max-w-[620px] flex-nowrap items-center gap-3 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
-            <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
+          <div className="mt-4 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
+            <span className="mr-1 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
-              <Link key={chip} href="/proizvodi" className="whitespace-nowrap border-b border-[#ECE6DD] pb-1 text-[11px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+              <Link key={chip} href="/proizvodi" className="whitespace-nowrap border-b border-[#ECE6DD] pb-0.5 text-[10.5px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="relative hidden min-h-[300px] overflow-hidden lg:block">
+        <div className="relative hidden min-h-[280px] items-center justify-center overflow-hidden lg:flex">
           <HeroPhotoScene />
         </div>
       </div>
@@ -393,16 +393,15 @@ function EducationSection() {
 
 function HeroPhotoScene() {
   return (
-    <div className="absolute -inset-y-8 -left-16 -right-8">
+    <div className="relative h-[280px] w-full max-w-[430px]">
       <Image
         src="/images/hero-target.png"
         alt="Apotekarski proizvodi na mermernoj podlozi"
         fill
         priority
         sizes="(min-width: 1024px) 34vw, 100vw"
-        className="object-cover object-[76%_50%] mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.08)_10%,rgba(0,0,0,0.58)_25%,black_42%,black_82%,rgba(0,0,0,0.72)_92%,transparent_100%)]"
+        className="object-contain object-center mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.9)_18%,black_38%,black_78%,transparent_100%)]"
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_0%_50%,#FDFCF8_0%,rgba(253,252,248,0.94)_20%,rgba(253,252,248,0.48)_42%,transparent_66%)]" />
     </div>
   );
 }
