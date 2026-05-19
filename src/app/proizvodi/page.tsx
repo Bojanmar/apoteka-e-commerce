@@ -65,7 +65,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <PageShell>
-      <section className="bg-[#F6F1EA] px-3 py-5 md:px-6 md:py-7">
+      <section className="bg-[#FBF8F4] px-3 py-5 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
             <div className="flex flex-col gap-5 md:flex-row md:items-center">

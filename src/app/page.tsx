@@ -145,7 +145,7 @@ const advicePosts = [
 export default function Home() {
   return (
     <PageShell>
-      <div className="bg-[#F6F1EA] px-3 md:px-6">
+      <div className="bg-[#FBF8F4] px-3 md:px-6">
         <div className="mx-auto grid max-w-[1480px] gap-3 py-3 md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
           <div className="min-w-0 space-y-3">
             <HeroSection />
@@ -177,7 +177,7 @@ function HeroSection() {
 
       <div className="relative z-10 grid gap-5 py-6 md:py-8 lg:min-h-[312px] lg:grid-cols-[1.28fr_0.72fr]">
         <div className="flex flex-col justify-center">
-          <p className="w-fit rounded-full border border-[#ECE6DD] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6F8F72]">
+          <p className="w-fit rounded-full border border-[#ECE6DD] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
           <h1 className="mt-3 max-w-4xl text-[31px] font-light leading-[1.02] tracking-[-0.06em] text-[#1F2A44] md:mt-4 md:text-[48px] xl:text-[54px]">
@@ -197,7 +197,7 @@ function HeroSection() {
             <Button className="mr-1 h-9 rounded-full bg-[#1F2A44] px-6 text-xs text-white transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
           <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
-            <span className="mr-1 text-xs font-semibold text-slate-950">Popularno:</span>
+            <span className="mr-1 text-xs font-medium text-[#1F2A44]">Popularno:</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
               <Link key={chip} href="/proizvodi" className="rounded-full border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-1 text-[11px] font-medium text-[#4D5363] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#1F2A44] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
@@ -218,8 +218,8 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
     <section className="border-y border-[#D7C9B7] bg-transparent py-4">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">Aktuelno za vas</p>
-        <Link href="/proizvodi" className="text-xs font-semibold text-slate-500 transition duration-200 ease-out hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">Aktuelno za vas</p>
+        <Link href="/proizvodi" className="text-xs font-medium text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Sve
         </Link>
       </div>
@@ -244,12 +244,12 @@ function HorizontalProduct({ product, compact = false }: { product: (typeof curr
         <ProductImage product={product} className="h-[74px] max-w-[112px] p-1.5 group-hover/card:scale-[1.04]" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">{product.brand}</p>
-        <h3 className="mt-1 line-clamp-2 text-[13px] font-semibold leading-4 text-slate-950">{product.name}</h3>
+        <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72]">{product.brand}</p>
+        <h3 className="mt-1 line-clamp-2 text-[13px] font-light leading-4 text-[#1F2A44]">{product.name}</h3>
         {compact ? (
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[13px] font-bold text-slate-950">{formatter.format(product.price)} RSD</span>
-            {product.oldPrice ? <span className="text-xs text-slate-400 line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
+            <span className="text-[13px] font-medium text-[#1F2A44]">{formatter.format(product.price)} RSD</span>
+            {product.oldPrice ? <span className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
           </div>
         ) : (
           <p className="mt-1 text-sm text-[#6D665B]">{product.category}</p>
@@ -319,7 +319,7 @@ function BestSellers() {
     <section className="border-b border-[#D7C9B7] bg-transparent py-5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-medium tracking-[-0.035em] text-[#1F2A44] md:text-xl">Najprodavaniji proizvodi</h2>
-        <Link href="/proizvodi" className="shrink-0 text-sm font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+        <Link href="/proizvodi" className="shrink-0 text-sm font-medium text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Pogledajte sve
         </Link>
       </div>
@@ -344,13 +344,13 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
         <ProductImage product={product} className="h-[92px] w-full p-2 group-hover/card:scale-[1.04] md:h-[118px] md:p-3" />
       </div>
       <div className="px-1 pb-1 pt-2 md:pt-3">
-        <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">{product.brand}</p>
-        <h3 className="mt-1 line-clamp-2 min-h-8 text-[12px] font-semibold leading-4 text-slate-950 md:text-[13px]">{product.name}</h3>
-        <p className="mt-1 truncate text-[11px] text-slate-500">{product.info}</p>
+        <p className="truncate text-[10px] font-medium uppercase tracking-[0.16em] text-[#6F8F72]">{product.brand}</p>
+        <h3 className="mt-1 line-clamp-2 min-h-8 text-[12px] font-light leading-4 text-[#1F2A44] md:text-[13px]">{product.name}</h3>
+        <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.info}</p>
         <div className="mt-2 flex items-end justify-between gap-2">
           <div>
-            <p className="text-[13px] font-bold text-slate-950 md:text-sm">{formatter.format(product.price)} RSD</p>
-            {product.oldPrice ? <p className="text-xs text-slate-400 line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
+            <p className="text-[13px] font-medium text-[#1F2A44] md:text-sm">{formatter.format(product.price)} RSD</p>
+            {product.oldPrice ? <p className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
           </div>
           <AddToCartButton product={product} compact />
         </div>
@@ -364,7 +364,7 @@ function EducationSection() {
     <section className="border-y border-[#D7C9B7] bg-transparent py-4">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-medium tracking-[-0.035em] text-[#1F2A44]">Saveti i edukacija</h2>
-        <Link href="/blog" className="text-xs font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+        <Link href="/blog" className="text-xs font-medium text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Pogledajte sve
         </Link>
       </div>
@@ -379,7 +379,7 @@ function EducationSection() {
                 <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{post.category}</span>
                 <span className="text-[11px] text-slate-400">{post.readTime}</span>
               </div>
-              <h3 className="mt-2 line-clamp-2 text-[13px] font-semibold leading-4 text-slate-950">{post.title}</h3>
+              <h3 className="mt-2 line-clamp-2 text-[13px] font-light leading-4 text-[#1F2A44]">{post.title}</h3>
             </div>
           </Link>
         ))}

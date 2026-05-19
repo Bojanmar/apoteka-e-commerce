@@ -8,12 +8,12 @@ type TrustBadgeProps = {
 
 export function TrustBadge({ icon: Icon, title, description }: TrustBadgeProps) {
   return (
-    <div className="rounded-[2rem] border border-emerald-950/10 bg-white p-5">
-      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+    <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-5">
+      <span className="grid h-11 w-11 place-items-center bg-[#EEF1E8] text-[#6F8F72]">
         <Icon className="h-5 w-5" />
       </span>
-      <h3 className="mt-5 font-semibold text-slate-950">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+      <h3 className="mt-5 font-light text-[#1F2A44]">{title}</h3>
+      <p className="mt-2 text-sm leading-6 text-[#6D665B]">{description}</p>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { locations } from "@/data/locations";
 export default function ContactPage() {
   return (
     <PageShell>
-      <section className="bg-[#F6F1EA] px-4 py-8 md:px-6 md:py-10">
+      <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Kontakt</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-light tracking-[-0.06em] text-[#1F2A44] md:text-[4.5rem]">

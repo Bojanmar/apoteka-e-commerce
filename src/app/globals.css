@@ -49,6 +49,14 @@
 }
 
 :root {
+  --pharmacy-beige: #FBF8F4;
+  --pharmacy-surface: #FDFCF8;
+  --pharmacy-surface-muted: #FAF7F2;
+  --pharmacy-navy: #1F2A44;
+  --pharmacy-green: #6F8F72;
+  --pharmacy-border: #ECE6DD;
+  --pharmacy-line: #D8D1C6;
+  --pharmacy-muted: #6D665B;
   --background: #FBF8F4;
   --foreground: #1F2A44;
   --card: #FDFCF8;
@@ -123,6 +131,8 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    color: var(--pharmacy-navy);
+    font-weight: 400;
   }
   html {
     @apply font-sans;
@@ -176,12 +186,13 @@
     background-color: #FDFCF8;
   }
 
-  .bg-white\/70 {
-    background-color: rgb(253 252 248 / 0.82);
-  }
-
+  .bg-\[\#F6F1EA\],
   .bg-\[\#f7f5ef\] {
     background-color: #FBF8F4;
+  }
+
+  .bg-white\/70 {
+    background-color: rgb(253 252 248 / 0.82);
   }
 
   .bg-\[\#fbfaf6\],
@@ -189,7 +200,14 @@
     background-color: #FAF7F2;
   }
 
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-sky-50 {
+    background-color: #FAF7F2;
+  }
+
   .bg-emerald-50,
+  .bg-emerald-100,
   .hover\:bg-emerald-50:hover,
   .hover\:bg-emerald-50\/60:hover {
     background-color: #EEF1E8;
@@ -215,11 +233,24 @@
   }
 
   .text-slate-950,
+  .text-slate-800,
   .text-slate-700 {
     color: #1F2A44;
   }
 
+  .text-slate-600,
+  .text-slate-500,
+  .text-slate-400,
+  .text-slate-300 {
+    color: #6D665B;
+  }
+
+  .text-sky-700 {
+    color: #6F8F72;
+  }
+
   .border-emerald-950\/10,
+  .border-emerald-950\/20,
   .border-slate-100,
   .border-slate-200,
   .hover\:border-emerald-200:hover {

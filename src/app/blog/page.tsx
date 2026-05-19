@@ -18,9 +18,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
   return (
     <PageShell>
-      <section className="bg-[#F6F1EA] px-3 py-3 md:px-6 md:py-5">
+      <section className="bg-[#FBF8F4] px-3 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
-          <div className="rounded-[18px] border border-[#E5D8C7] bg-[#FBF8F1] p-5 shadow-[0_18px_46px_rgba(76,61,43,0.05)] md:p-6">
+          <div className="border-b border-[#D8D1C6] pb-8">
             <SectionHeading
               eyebrow="Saveti i edukacija"
               title="Stručni vodiči za informisan izbor."
@@ -32,8 +32,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                   key={filter}
                   href={filter === "Sve" ? "/blog" : `/blog?category=${encodeURIComponent(filter)}`}
                   className={cn(
-                    "rounded-full border border-emerald-950/10 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800",
-                    activeCategory === filter && "border-emerald-200 bg-emerald-700 text-white hover:bg-emerald-800 hover:text-white"
+                    "border border-[#ECE6DD] bg-[#FDFCF8] px-3.5 py-2 text-sm font-medium text-[#1F2A44] transition hover:border-[#6F8F72] hover:text-[#6F8F72]",
+                    activeCategory === filter && "border-[#6F8F72] bg-[#6F8F72] text-white hover:bg-[#6F8F72] hover:text-white"
                   )}
                 >
                   {filter}

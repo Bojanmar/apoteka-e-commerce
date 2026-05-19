@@ -80,14 +80,14 @@ export function Header() {
         )}
       >
         <Sheet>
-          <SheetTrigger className="inline-grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white transition duration-200 ease-out hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 lg:hidden" aria-label="Otvori meni">
+          <SheetTrigger className="inline-grid h-9 w-9 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:hidden" aria-label="Otvori meni">
             <Menu className="h-4.5 w-4.5" />
           </SheetTrigger>
           <SheetContent side="left" className="w-[88vw] max-w-sm bg-[#fbfaf6]">
-            <SheetTitle className="text-left">Apotekar</SheetTitle>
+            <SheetTitle className="text-left font-light text-[#1F2A44]">Apotekar</SheetTitle>
             <nav className="mt-8 grid gap-2">
               {navItems.map((item) => (
-                <Link key={item.href} href={item.href} className="rounded-2xl px-3 py-3 text-sm font-medium text-slate-700 transition duration-200 ease-out hover:bg-white hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+                <Link key={item.href} href={item.href} className="px-3 py-3 text-sm font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                   {item.label}
                 </Link>
               ))}
@@ -120,8 +120,8 @@ export function Header() {
                   type="button"
                   aria-expanded={isProductsMenuOpen}
                   className={cn(
-                    "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium text-slate-600 transition duration-200 ease-out hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35",
-                    pathname?.startsWith("/proizvodi") && "bg-emerald-50 text-emerald-800"
+                    "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                    pathname?.startsWith("/proizvodi") && "bg-[#EEF1E8] text-[#6F8F72]"
                   )}
                   onClick={() => setIsProductsMenuOpen((current) => !current)}
                 >
@@ -152,8 +152,8 @@ export function Header() {
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-600 transition duration-200 ease-out hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35",
-                  pathname === item.href && "bg-emerald-50 text-emerald-800"
+                  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                  pathname === item.href && "bg-[#EEF1E8] text-[#6F8F72]"
                 )}
               >
                 {item.label}
@@ -175,14 +175,14 @@ export function Header() {
         </div>
       </div>
 
-      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4] text-slate-500">
+      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4] text-[#1F2A44]">
         <div className="mx-auto flex h-7 max-w-[1480px] items-center gap-5 overflow-x-auto px-3 text-[10px] font-medium md:h-8 md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
           {trustItems.map((item) => {
             const Icon = item.icon;
 
             return (
               <span key={item.label} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <Icon className="h-3.5 w-3.5 text-emerald-700/80" />
+                <Icon className="h-3.5 w-3.5 text-[#6F8F72]" />
                 {item.label}
               </span>
             );

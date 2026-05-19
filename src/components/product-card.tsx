@@ -19,7 +19,7 @@ export function ProductCard({
       className={
         isListing
           ? "group"
-          : "group rounded-[13px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]"
+          : "group border border-[#ECE6DD] bg-[#FDFCF8] p-2 transition duration-200 ease-out hover:border-[#6F8F72]"
       }
     >
       <Link href={`/proizvodi/${product.slug}`} className={isListing ? "block overflow-hidden bg-[#EDE5D8]" : "block overflow-hidden bg-transparent"}>
@@ -43,7 +43,7 @@ export function ProductCard({
       <div className="flex items-start justify-between gap-4 pt-4">
         <Link href={`/proizvodi/${product.slug}`} className="min-w-0">
           <p className="text-[10px] uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
-          <h3 className="mt-2 text-sm font-normal leading-5 text-[#1F2A44] md:text-[15px]">{product.name}</h3>
+          <h3 className="mt-2 text-sm font-light leading-5 text-[#1F2A44] md:text-[15px]">{product.name}</h3>
           <p className="mt-1 line-clamp-1 text-xs leading-5 text-[#6D665B]">{product.description}</p>
           <div className="mt-3 flex items-baseline gap-2">
             <p className="text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
