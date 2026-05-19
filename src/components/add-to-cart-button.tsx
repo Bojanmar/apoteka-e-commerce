@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, ShoppingCart, X } from "lucide-react";
+import { Check, Plus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import type { Product } from "@/types";
@@ -31,15 +31,15 @@ export function AddToCartButton({
   };
 
   if (compact) {
-    const Icon = isInCart ? X : Plus;
+    const Icon = isInCart ? Check : Plus;
 
     return (
       <button
         className={cn(
           "grid h-9 w-9 shrink-0 place-items-center border transition duration-200 ease-out hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 disabled:cursor-not-allowed disabled:opacity-45",
           isInCart
-            ? "border-[#9B6A4F] bg-[#9B6A4F] text-white shadow-[0_8px_18px_rgba(91,61,45,0.16)] hover:bg-[#8A5F48]"
-            : "border-black/15 bg-transparent text-black hover:border-[#1F2A44] hover:bg-[#1F2A44] hover:text-white",
+            ? "border-[#6F8F72] bg-[#6F8F72] text-white shadow-[0_8px_18px_rgba(77,91,66,0.16)] hover:bg-[#637F66]"
+            : "border-[#D8CDBB] bg-transparent text-[#1F2A44] hover:border-[#1F2A44] hover:bg-[#1F2A44] hover:text-white",
           className
         )}
         disabled={!product.available}

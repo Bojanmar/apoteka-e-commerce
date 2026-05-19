@@ -8,9 +8,9 @@ const formatter = new Intl.NumberFormat("sr-RS");
 export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group">
-      <Link href={`/proizvodi/${product.slug}`} className="block overflow-hidden bg-[#f1f0eb]">
+      <Link href={`/proizvodi/${product.slug}`} className="block overflow-hidden bg-[#F1ECE3]">
         <div className="relative aspect-[4/5]">
-          <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-black/45">
+          <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B]">
             {product.tags[0] ?? product.category}
           </span>
           {product.image ? (
@@ -28,12 +28,12 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
       <div className="flex items-start justify-between gap-4 pt-4">
         <Link href={`/proizvodi/${product.slug}`} className="min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.24em] text-[#315c45]">{product.brand}</p>
-          <h3 className="mt-2 text-sm font-normal leading-5 text-black md:text-[15px]">{product.name}</h3>
-          <p className="mt-1 line-clamp-1 text-xs leading-5 text-black/48">{product.description}</p>
+          <p className="text-[10px] uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
+          <h3 className="mt-2 text-sm font-normal leading-5 text-[#1F2A44] md:text-[15px]">{product.name}</h3>
+          <p className="mt-1 line-clamp-1 text-xs leading-5 text-[#6D665B]">{product.description}</p>
           <div className="mt-3 flex items-baseline gap-2">
-            <p className="text-sm text-black">{formatter.format(product.price)} RSD</p>
-            {product.oldPrice ? <p className="text-xs text-black/38 line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
+            <p className="text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
+            {product.oldPrice ? <p className="text-xs text-[#8D8275] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
           </div>
         </Link>
         <AddToCartButton product={product} compact className="mt-1 shrink-0" />

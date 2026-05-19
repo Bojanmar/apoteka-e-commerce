@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -48,13 +49,13 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-white/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
+        "sticky top-0 z-50 bg-[#FBF8F1]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
         isScrolled ? "border-b border-emerald-950/10 shadow-[0_12px_34px_rgba(15,54,44,0.08)]" : "border-b border-emerald-950/[0.06]"
       )}
     >
       <div
         className={cn(
-          "relative mx-auto flex min-h-[58px] max-w-[1480px] items-center gap-3 bg-white px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[66px] md:gap-4 md:px-6 md:py-2 xl:gap-5",
+          "relative mx-auto flex min-h-[58px] max-w-[1480px] items-center gap-3 bg-[#FBF8F1] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[66px] md:gap-4 md:px-6 md:py-2 xl:gap-5",
           isScrolled && "md:min-h-[58px] md:py-1.5"
         )}
       >
@@ -75,13 +76,19 @@ export function Header() {
         </Sheet>
 
         <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 md:min-w-[168px]">
-          <span className="relative grid h-8 w-8 place-items-center rounded-[10px] bg-emerald-50">
-            <span className="absolute h-5.5 w-2.5 rounded-md bg-emerald-600" />
-            <span className="absolute h-2.5 w-5.5 rounded-md bg-emerald-600" />
+          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-[10px] border border-[#D8CDBB] bg-[#F3ECE1]">
+            <Image
+              src="/logo.jpg"
+              alt="Apotekar logo"
+              width={34}
+              height={34}
+              priority
+              className="h-8 w-8 object-contain opacity-90 saturate-0 contrast-110"
+            />
           </span>
           <span className="hidden leading-tight sm:block">
-            <span className="block text-[15px] font-bold tracking-tight text-slate-950">Apotekar</span>
-            <span className="block text-[11px] font-medium text-emerald-700/90">digitalna apoteka</span>
+            <span className="block text-[15px] font-bold tracking-tight text-[#1F2A44]">Apotekar</span>
+            <span className="block text-[11px] font-medium text-[#6F8F72]">digitalna apoteka</span>
           </span>
         </Link>
 
@@ -129,15 +136,15 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-slate-950 px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(15,23,42,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-[0_14px_30px_rgba(6,78,59,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+          <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-emerald-600 px-1 text-[11px] text-white">{count}</span>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#6F8F72] px-1 text-[11px] text-white">{count}</span>
           </Link>
         </div>
       </div>
 
-      <div className="bg-[#fbfcfa] text-slate-500">
+      <div className="border-t border-[#D8CDBB]/55 bg-[#F6F1E8] text-slate-500">
         <div className="mx-auto flex h-7 max-w-[1480px] items-center gap-5 overflow-x-auto px-3 text-[10px] font-medium md:h-8 md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
           {trustItems.map((item) => {
             const Icon = item.icon;

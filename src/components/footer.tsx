@@ -1,14 +1,17 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { categories } from "@/data/categories";
 
 export function Footer() {
   return (
-    <footer className="border-t border-emerald-950/10 bg-white">
+    <footer className="border-t border-[#D8CDBB] bg-[#FBF8F1]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr] md:px-6">
         <div>
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-700 font-semibold text-white">A</span>
+            <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl border border-[#D8CDBB] bg-[#F3ECE1]">
+              <Image src="/logo.jpg" alt="Apotekar logo" width={42} height={42} className="h-10 w-10 object-contain opacity-85 saturate-0 contrast-110" />
+            </span>
             <div>
               <p className="font-semibold text-slate-950">Apotekar Online</p>
               <p className="text-sm text-slate-500">Premium digitalna apoteka</p>
