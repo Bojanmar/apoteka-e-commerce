@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CreditCard } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/lib/cart";
 
@@ -26,7 +27,18 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
         <div className="flex justify-between"><span>Dostava</span><span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span></div>
       </div>
       <Separator className="my-8 bg-[#ECE6DD]" />
-      {checkout ? <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Placanje</p> : null}
+      {checkout ? (
+        <div className="mb-8">
+          <h3 className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">
+            <CreditCard className="h-4.5 w-4.5" />
+            Placanje
+          </h3>
+          <div className="grid gap-2 border-y border-[#ECE6DD]">
+            <PaymentOption label="Placanje pouzecem" value="pouzecem" defaultChecked />
+            <PaymentOption label="Karticno placanje" value="kartica" />
+          </div>
+        </div>
+      ) : null}
       <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">
         <span className="text-[2rem] font-medium tracking-[-0.04em]">Ukupno</span>
         <span className="whitespace-nowrap text-[2.3rem] font-medium tracking-[-0.05em] tabular-nums">
@@ -55,5 +67,26 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
         </Link>
       )}
     </div>
+  );
+}
+
+function PaymentOption({ label, value, defaultChecked = false }: { label: string; value: string; defaultChecked?: boolean }) {
+  return (
+    <label className="group cursor-pointer border-b border-[#ECE6DD] last:border-b-0">
+      <input
+        type="radio"
+        name="payment"
+        value={value}
+        form="checkout-form"
+        defaultChecked={defaultChecked}
+        className="peer sr-only"
+      />
+      <span className="flex min-h-14 items-center justify-between gap-4 py-4 text-[15px] font-medium text-[#1F2A44] transition group-hover:text-[#111827] peer-checked:[&_.radio-dot]:opacity-100 peer-checked:[&_.radio-shell]:border-[#1F2A44] peer-checked:[&_.radio-shell]:bg-[#1F2A44]">
+        <span>{label}</span>
+        <span className="radio-shell flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#9C958A] transition">
+          <span className="radio-dot h-2 w-2 rounded-full bg-white opacity-0 transition" />
+        </span>
+      </span>
+    </label>
   );
 }

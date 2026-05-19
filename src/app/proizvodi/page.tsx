@@ -70,14 +70,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
 
             <div className="mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
-              <nav className="flex min-w-max items-center gap-8 border-b border-[#E8E1D6] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
+              <nav className="flex min-w-max items-center gap-8 border-b border-[#D9D1C5] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
               {categoryFilters.map((filter) => (
                 <Link
                   key={filter.href}
                   href={filter.href}
                   className={cn(
-                    "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium tracking-[0.08em] text-[#7A746B] uppercase transition hover:text-[#1F2A44]",
-                    "after:absolute after:bottom-0 after:left-0 after:h-px after:w-[72%] after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
+                    "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium uppercase tracking-[0.08em] text-[#7A746B] transition hover:text-[#1F2A44]",
+                    "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
                     activeKey === filter.key && "text-[#1F2A44] after:scale-x-100"
                   )}
                 >
