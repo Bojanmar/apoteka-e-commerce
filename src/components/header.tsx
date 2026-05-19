@@ -75,7 +75,7 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-6",
+          "relative mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-7",
           isScrolled && "md:min-h-[56px] md:py-1"
         )}
       >
@@ -112,7 +112,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-4 lg:flex">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
           {navItems.map((item) =>
             item.label === "Proizvodi" ? (
               <div key={item.href} ref={productsMenuRef} className="relative">
@@ -162,11 +162,11 @@ export function Header() {
           )}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span aria-hidden="true" className="relative hidden h-8 w-8 shrink-0 text-[#6F8F72] opacity-80 sm:block">
-            <span className="absolute left-1/2 top-1 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
-            <span className="absolute left-1 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
-          </span>
+        <div className="ml-auto flex shrink-0 items-center gap-2.5">
+          <Link href="/kontakt" aria-label="Pitaj farmaceuta" title="Pitaj farmaceuta" className="relative hidden h-9 w-9 shrink-0 text-[#6F8F72] opacity-85 transition duration-200 ease-out hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:block">
+            <span className="absolute left-1/2 top-1.5 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
+            <span className="absolute left-1.5 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
+          </Link>
           <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>
