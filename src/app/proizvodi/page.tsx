@@ -77,22 +77,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
             <div className="grid gap-4">
-              <div className="flex items-center justify-between gap-6">
-                <p className="shrink-0 text-[11px] font-normal uppercase tracking-[0.2em] text-[#6F8F72]">Kategorije</p>
-                <div className="ml-auto flex shrink-0 items-center gap-6">
-                  <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
-                  <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
-                    <span>Prikaz</span>
-                    {["4", "8"].map((view) => (
-                      <Link
-                        key={view}
-                        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
-                        className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
-                      >
-                        {view}
-                      </Link>
-                    ))}
-                  </div>
+              <div className="flex items-center justify-end gap-6">
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
+                <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
+                  <span>Prikaz</span>
+                  {["4", "8"].map((view) => (
+                    <Link
+                      key={view}
+                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
+                      className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
+                    >
+                      {view}
+                    </Link>
+                  ))}
                 </div>
               </div>
 
