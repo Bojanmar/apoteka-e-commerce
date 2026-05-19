@@ -49,23 +49,23 @@
 }
 
 :root {
-  --background: #F6F1E8;
+  --background: #FBF8F4;
   --foreground: #1F2A44;
-  --card: #FBF8F1;
+  --card: #FDFCF8;
   --card-foreground: #1F2A44;
-  --popover: #FBF8F1;
+  --popover: #FDFCF8;
   --popover-foreground: #1F2A44;
   --primary: #24324A;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: #EEF1E8;
   --secondary-foreground: #24324A;
-  --muted: #F5EFE6;
+  --muted: #FAF7F2;
   --muted-foreground: #5F6573;
   --accent: #EEF1E8;
   --accent-foreground: #6F8F72;
   --destructive: #9B6A4F;
-  --border: #D8CDBB;
-  --input: #D8CDBB;
+  --border: #ECE6DD;
+  --input: #ECE6DD;
   --ring: #6F8F72;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -136,20 +136,20 @@
 
 @layer utilities {
   .bg-white {
-    background-color: #FBF8F1;
+    background-color: #FDFCF8;
   }
 
   .bg-white\/70 {
-    background-color: rgb(251 248 241 / 0.82);
+    background-color: rgb(253 252 248 / 0.82);
   }
 
   .bg-\[\#f7f5ef\] {
-    background-color: #F6F1E8;
+    background-color: #FBF8F4;
   }
 
   .bg-\[\#fbfaf6\],
   .bg-\[\#fbfcfa\] {
-    background-color: #F5EFE6;
+    background-color: #FAF7F2;
   }
 
   .bg-emerald-50,
@@ -186,7 +186,7 @@
   .border-slate-100,
   .border-slate-200,
   .hover\:border-emerald-200:hover {
-    border-color: #D8CDBB;
+    border-color: #ECE6DD;
   }
 
   .shadow-\[0_24px_90px_rgba\(15\,23\,42\,0\.06\)\],

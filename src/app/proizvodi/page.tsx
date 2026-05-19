@@ -53,9 +53,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <PageShell>
-      <section className="bg-[#F6F1E8] px-3 py-3 md:px-6 md:py-6">
+      <section className="bg-[#FBF8F4] px-3 py-3 md:px-6 md:py-6">
         <div className="mx-auto max-w-[1480px]">
-          <div className="rounded-[16px] border border-[#E4DCCF] bg-[#FBF8F1] p-3 shadow-[0_10px_30px_rgba(76,61,43,0.04)] md:rounded-[18px] md:p-5">
+          <div className="rounded-[16px] border border-[#F1EEE7] bg-[#FDFCF8] p-3 shadow-[0_10px_30px_rgba(76,61,43,0.04)] md:rounded-[18px] md:p-5">
             <SectionHeading
               eyebrow="Prodavnica"
               title="Proizvodi za zdravlje, negu i porodičnu rutinu."
@@ -70,7 +70,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   key={filter.href}
                   href={filter.href}
                   className={cn(
-                    "shrink-0 rounded-full border border-[#DDD3C4] bg-[#FBF8F1] px-3 py-1.5 text-sm font-medium text-[#4D5363] transition hover:border-[#BFCFBF] hover:bg-[#F3F0E8] hover:text-[#1F2A44] md:px-3.5 md:py-2",
+                    "shrink-0 rounded-full border border-[#EEE9E1] bg-[#FDFCF8] px-3 py-1.5 text-sm font-medium text-[#4D5363] transition hover:border-[#BFCFBF] hover:bg-[#F9F6F0] hover:text-[#1F2A44] md:px-3.5 md:py-2",
                     activeKey === filter.key && "border-[#6F8F72] bg-[#6F8F72] text-white hover:bg-[#637F66] hover:text-white"
                   )}
                 >
@@ -88,7 +88,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             <div className="flex items-center gap-2">
               <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
               <Select defaultValue="Preporučeno">
-                <SelectTrigger className="h-9 w-[150px] rounded-full border-[#DDD3C4] bg-[#FBF8F1] text-xs md:w-[190px] md:text-sm">
+                <SelectTrigger className="h-9 w-[150px] rounded-full border-[#EEE9E1] bg-[#FDFCF8] text-xs md:w-[190px] md:text-sm">
                   <SelectValue placeholder="Sortiranje" />
                 </SelectTrigger>
                 <SelectContent>

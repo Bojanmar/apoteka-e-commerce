@@ -37,7 +37,7 @@ export function FilterSidebar({
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
 
   return (
-    <aside className="rounded-[1.6rem] border border-[#E4DCCF] bg-[#FBF8F1] p-5 shadow-[0_12px_34px_rgba(76,61,43,0.04)]">
+    <aside className="rounded-[1.6rem] border border-[#F1EEE7] bg-[#FDFCF8] p-5 shadow-[0_12px_34px_rgba(76,61,43,0.04)]">
       <FilterSection
         index="01"
         title="Kategorije"
@@ -111,7 +111,7 @@ function FilterSection({
   children: ReactNode;
 }) {
   return (
-    <section className="border-t border-[#E9E0D3] first:border-t-0">
+    <section className="border-t border-[#F4F2E9] first:border-t-0">
       <button
         type="button"
         onClick={onToggle}

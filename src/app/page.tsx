@@ -145,7 +145,7 @@ const advicePosts = [
 export default function Home() {
   return (
     <PageShell>
-      <div className="bg-[#F6F1E8] px-3 md:px-6">
+      <div className="bg-[#FBF8F4] px-3 md:px-6">
         <div className="mx-auto grid max-w-[1480px] gap-3 py-3 md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
           <div className="min-w-0 space-y-3">
             <HeroSection />
@@ -169,10 +169,10 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="overflow-hidden rounded-[18px] bg-[#FBF8F1] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
+    <section className="overflow-hidden rounded-[18px] bg-[linear-gradient(90deg,#FDFCF8_0%,#FDFCF8_54%,#FAF6F1_71%,#F7F4EE_100%)] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
       <div className="grid gap-5 p-5 md:p-7 lg:min-h-[312px] lg:grid-cols-[1.28fr_0.72fr] lg:p-8">
         <div className="flex flex-col justify-center">
-          <p className="w-fit rounded-full border border-[#D8CDBB] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6F8F72]">
+          <p className="w-fit rounded-full border border-[#ECE6DD] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
           <h1 className="mt-3 max-w-4xl text-[28px] font-bold leading-[1.04] tracking-[-0.05em] text-[#1F2A44] md:mt-4 md:text-[38px] xl:text-[42px]">
@@ -182,7 +182,7 @@ function HeroSection() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#586173] md:text-[15px]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-5 flex h-11 max-w-[560px] items-center rounded-full border border-[#D8CDBB] bg-[#F6F1E8] pl-4 shadow-[0_14px_34px_rgba(76,61,43,0.06)]">
+          <form className="mt-5 flex h-11 max-w-[560px] items-center rounded-full border border-[#ECE6DD] bg-[#FBF8F4] pl-4 shadow-[0_14px_34px_rgba(76,61,43,0.06)]">
             <Tablets className="h-5 w-5 text-[#6F8F72]" aria-hidden="true" />
             <Input
               className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-slate-400 focus-visible:ring-0 md:text-sm"
@@ -194,14 +194,14 @@ function HeroSection() {
           <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-xs font-semibold text-slate-950">Popularno:</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
-              <Link key={chip} href="/proizvodi" className="rounded-full border border-[#D8CDBB] bg-[#FBF8F1] px-3 py-1 text-[11px] font-medium text-[#4D5363] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#1F2A44] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+              <Link key={chip} href="/proizvodi" className="rounded-full border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-1 text-[11px] font-medium text-[#4D5363] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#1F2A44] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="relative hidden min-h-[268px] overflow-hidden rounded-[14px] bg-[#F1ECE3] lg:block">
+        <div className="relative hidden min-h-[268px] overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_left_center,rgba(251,248,241,0.98)_0%,rgba(251,248,241,0.88)_16%,rgba(244,238,227,0.46)_34%,transparent_62%)] lg:block">
           <HeroPhotoScene />
         </div>
       </div>
@@ -211,14 +211,14 @@ function HeroSection() {
 
 function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
-    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.05)] md:p-3.5">
+    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-4 shadow-[0_12px_34px_rgba(76,61,43,0.05)] md:p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">Aktuelno za vas</p>
         <Link href="/proizvodi" className="text-xs font-semibold text-slate-500 transition duration-200 ease-out hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
           Sve
         </Link>
       </div>
-      <div className={cn(compact ? "flex gap-2 overflow-x-auto pb-1" : "space-y-3")}>
+      <div className={cn(compact ? "flex gap-2 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-y border-[#ECE6DD]")}>
         {currentProducts.map((product) => (
           <HorizontalProduct key={product.name} product={product} compact={compact} />
         ))}
@@ -229,10 +229,10 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
 
 function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
   return (
-    <article className={cn("group/card grid items-center gap-3 rounded-[12px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)]", compact ? "min-w-[260px] grid-cols-[72px_1fr_30px]" : "grid-cols-[82px_1fr_32px] md:grid-cols-[126px_1fr_32px]")}>
+    <article className={cn(compact ? "group/card grid min-w-[260px] items-center gap-3 rounded-[12px] border border-[#F3F0E8] bg-[#FDFCF8] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)] grid-cols-[72px_1fr_30px]" : "grid grid-cols-[88px_1fr_auto_40px] items-center gap-5 py-5 md:grid-cols-[96px_1fr_auto_40px]")}>
       <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[68px]" : "h-[76px]")}>
         {product.discount ? (
-          <span className={cn("absolute left-1.5 top-1.5 z-10 grid h-10 w-10 place-items-center text-[12px] font-extrabold leading-none", saleBadgeClass)}>
+          <span className={cn("absolute left-1.5 top-1.5 z-10 grid h-10 w-10 place-items-center text-[12px] font-extrabold leading-none", compact ? saleBadgeClass : "rounded-full bg-[#9B6A4F] text-white")}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
@@ -241,12 +241,17 @@ function HorizontalProduct({ product, compact = false }: { product: (typeof curr
       <div className="min-w-0">
         <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">{product.brand}</p>
         <h3 className="mt-1 line-clamp-2 text-[13px] font-semibold leading-4 text-slate-950">{product.name}</h3>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-[13px] font-bold text-slate-950">{formatter.format(product.price)} RSD</span>
-          {product.oldPrice ? <span className="text-xs text-slate-400 line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
-        </div>
+        {compact ? (
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-[13px] font-bold text-slate-950">{formatter.format(product.price)} RSD</span>
+            {product.oldPrice ? <span className="text-xs text-slate-400 line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
+          </div>
+        ) : (
+          <p className="mt-1 text-sm text-[#6D665B]">{product.category}</p>
+        )}
       </div>
-      <AddToCartButton product={product} compact className="h-7 w-7" />
+      {compact ? <AddToCartButton product={product} compact className="h-7 w-7" /> : <p className="text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>}
+      {!compact ? <AddToCartButton product={product} compact className="h-10 w-10" /> : null}
     </article>
   );
 }
@@ -261,7 +266,7 @@ function DeliveryCard() {
         <p className="text-sm font-medium text-emerald-100">Brza online porudžbina</p>
         <h2 className="mt-1 text-base font-semibold leading-tight tracking-[-0.03em]">Dostava i stručno savetovanje bez buke.</h2>
       </div>
-      <Link href="/kontakt" className="hidden h-9 shrink-0 items-center justify-center rounded-xl bg-[#FBF8F1] px-4 text-xs font-semibold text-[#1F2A44] transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#F6F1E8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
+      <Link href="/kontakt" className="hidden h-9 shrink-0 items-center justify-center rounded-xl bg-[#FDFCF8] px-4 text-xs font-semibold text-[#1F2A44] transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
       </Link>
     </section>
@@ -270,7 +275,7 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="min-w-0 rounded-[16px] bg-[#FBF8F1] p-4 shadow-[0_14px_45px_rgba(76,61,43,0.05)] md:p-4">
+    <section className="min-w-0 rounded-[16px] bg-[#FDFCF8] p-4 shadow-[0_14px_45px_rgba(76,61,43,0.05)] md:p-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold tracking-tight text-[#1F2A44]">Brza kupovina po kategoriji</h2>
         <Link href="/proizvodi" className="hidden text-sm font-semibold text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
@@ -288,11 +293,11 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card grid h-[82px] min-w-[132px] place-items-center rounded-xl border border-[#D8CDBB] bg-[#FBF8F1] p-2 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:bg-[#EEF1E8]/70 hover:shadow-[0_12px_28px_rgba(76,61,43,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
+                "group/card grid h-[82px] min-w-[132px] place-items-center rounded-xl border border-[#ECE6DD] bg-[#FDFCF8] p-2 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:bg-[#EEF1E8]/70 hover:shadow-[0_12px_28px_rgba(76,61,43,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
                 isActive && "border-[#6F8F72] bg-[#EEF1E8]"
               )}
             >
-              <span className={cn("grid h-8 w-8 place-items-center rounded-2xl bg-[#F6F1E8] text-[#6F8F72] shadow-sm transition duration-200 ease-out group-hover/card:scale-105", isActive && "bg-[#FBF8F1]")}>
+              <span className={cn("grid h-8 w-8 place-items-center rounded-2xl bg-[#FBF8F4] text-[#6F8F72] shadow-sm transition duration-200 ease-out group-hover/card:scale-105", isActive && "bg-[#FDFCF8]")}>
                 <Icon className="h-4.5 w-4.5 transition duration-200 ease-out group-hover/card:-translate-y-0.5" />
               </span>
               <span className="mt-1 max-w-[112px] text-balance text-[10px] font-bold leading-[12px] text-[#1F2A44]">{category.label}</span>
@@ -306,7 +311,7 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.045)] md:p-3.5">
+    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.045)] md:p-3.5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold tracking-[-0.035em] text-slate-950 md:text-xl">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-sm font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -324,7 +329,7 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card rounded-[13px] border border-[#E7DED1] bg-[#FBF8F1] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
+    <article className="group/card rounded-[13px] border border-[#F3F0E8] bg-[#FDFCF8] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
       <div className="relative grid aspect-[1.05] place-items-center overflow-hidden bg-transparent md:aspect-[1.02]">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-11 w-11 place-items-center text-[13px] font-extrabold leading-none md:h-12 md:w-12 md:text-[14px]", saleBadgeClass)}>
@@ -351,7 +356,7 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
 
 function EducationSection() {
   return (
-    <section className="rounded-[16px] border border-[#E8DFD2] bg-[#FBF8F1] p-3.5 shadow-[0_14px_38px_rgba(76,61,43,0.05)]">
+    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-3.5 shadow-[0_14px_38px_rgba(76,61,43,0.05)]">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold tracking-tight text-slate-950">Saveti i edukacija</h2>
         <Link href="/blog" className="text-xs font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -360,7 +365,7 @@ function EducationSection() {
       </div>
       <div className="mt-3 space-y-3">
         {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#E7DED1] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#F3F0E8] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
             <div className="relative h-16 overflow-hidden rounded-2xl bg-slate-50">
               <Image src={post.image} alt={post.title} fill className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>
@@ -387,9 +392,9 @@ function HeroPhotoScene() {
         fill
         priority
         sizes="(min-width: 1024px) 34vw, 100vw"
-        className="object-cover object-[76%_50%] mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.18)_7%,black_24%,black_100%)]"
+        className="object-cover object-[76%_50%] mix-blend-multiply [mask-image:linear-gradient(to_right,rgba(0,0,0,0.16)_0%,rgba(0,0,0,0.58)_12%,black_28%,black_100%)]"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/16 to-white/5" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#FDFCF8]/82 via-[#FDFCF8]/14 to-white/0" />
     </div>
   );
 }

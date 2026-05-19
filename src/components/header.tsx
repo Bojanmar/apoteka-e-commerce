@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, CreditCard, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -41,7 +41,9 @@ const trustItems = [
 export function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
   const { count } = useCart();
+  const productsMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12);
@@ -52,16 +54,28 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!productsMenuRef.current?.contains(event.target as Node)) {
+        setIsProductsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("mousedown", handlePointerDown);
+
+    return () => window.removeEventListener("mousedown", handlePointerDown);
+  }, []);
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-[#FBF8F1]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
-        isScrolled ? "border-b border-[#E4DCCF] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#EAE2D6]"
+        "sticky top-0 z-50 bg-[#FDFCF8]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
+        isScrolled ? "border-b border-[#F1EEE7] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#F5F2EB]"
       )}
     >
       <div
         className={cn(
-          "relative mx-auto flex min-h-[58px] max-w-[1480px] items-center gap-3 bg-[#FBF8F1] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[66px] md:gap-4 md:px-6 md:py-2 xl:gap-5",
+          "relative mx-auto flex min-h-[58px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[66px] md:gap-4 md:px-6 md:py-2 xl:gap-5",
           isScrolled && "md:min-h-[58px] md:py-1.5"
         )}
       >
@@ -82,14 +96,14 @@ export function Header() {
         </Sheet>
 
         <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 md:min-w-[168px]">
-          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-[10px] border border-[#D8CDBB] bg-[#F3ECE1]">
+          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-[10px]">
             <Image
               src="/logo.jpg"
               alt="Apotekar logo"
               width={34}
               height={34}
               priority
-              className="h-8 w-8 object-contain opacity-90 saturate-0 contrast-110"
+              className="h-9 w-9 object-contain"
             />
           </span>
           <span className="hidden leading-tight sm:block">
@@ -101,29 +115,36 @@ export function Header() {
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
           {navItems.map((item) =>
             item.label === "Proizvodi" ? (
-              <div key={item.href} className="group relative">
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
+              <div key={item.href} ref={productsMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={isProductsMenuOpen}
                   className={cn(
                     "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium text-slate-600 transition duration-200 ease-out hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35",
-                    pathname === item.href && "bg-emerald-50 text-emerald-800"
+                    pathname?.startsWith("/proizvodi") && "bg-emerald-50 text-emerald-800"
                   )}
+                  onClick={() => setIsProductsMenuOpen((current) => !current)}
                 >
                   {item.label}
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:rotate-180" />
-                </Link>
-                <div className="invisible absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl border border-[#E4DCCF] bg-[#FBF8F1] p-2 opacity-0 shadow-[0_18px_45px_rgba(76,61,43,0.08)] transition duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-                  {productMenuItems.map((menuItem) => (
-                    <Link
-                      key={menuItem.href}
-                      href={menuItem.href}
-                      className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800"
-                    >
-                      {menuItem.label}
-                    </Link>
-                  ))}
-                </div>
+                  <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", isProductsMenuOpen && "rotate-180")} />
+                </button>
+                {isProductsMenuOpen ? (
+                  <div className="absolute left-1/2 top-full z-50 mt-3 w-[300px] -translate-x-1/2 rounded-[1.6rem] border border-[#F1EEE7] bg-[#FDFCF8] p-4 shadow-[0_20px_48px_rgba(76,61,43,0.12)]">
+                    <div className="grid gap-2">
+                      {productMenuItems.map((menuItem, index) => (
+                        <Link
+                          key={menuItem.href}
+                          href={menuItem.href}
+                          className="grid grid-cols-[44px_1fr] items-center rounded-xl px-2 py-2 text-sm text-[#1F2A44] transition hover:bg-[#F3EEE4]"
+                          onClick={() => setIsProductsMenuOpen(false)}
+                        >
+                          <span className="text-[11px] tracking-[0.18em] text-[#1F2A44]">|{String(index + 1).padStart(2, "0")}|</span>
+                          <span className="font-medium">{menuItem.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <Link
@@ -150,7 +171,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="border-t border-[#D8CDBB]/55 bg-[#F6F1E8] text-slate-500">
+      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4] text-slate-500">
         <div className="mx-auto flex h-7 max-w-[1480px] items-center gap-5 overflow-x-auto px-3 text-[10px] font-medium md:h-8 md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
           {trustItems.map((item) => {
             const Icon = item.icon;

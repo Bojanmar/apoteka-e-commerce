@@ -19,7 +19,7 @@ export function CheckboxLine({
       <span className="flex min-w-0 items-center gap-3">
         <span
           className={cn(
-            "grid h-4 w-4 shrink-0 place-items-center rounded border border-[#D8CDBB] bg-[#FBF8F1]",
+            "grid h-4 w-4 shrink-0 place-items-center rounded border border-[#ECE6DD] bg-[#FDFCF8]",
             active && "border-[#6F8F72] bg-[#6F8F72]"
           )}
         >
@@ -36,7 +36,7 @@ export function CheckboxLine({
       <Link
         href={href}
         className={cn(
-          "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm font-normal text-[#4D5363] transition hover:bg-[#F1ECE3] hover:text-[#1F2A44]",
+          "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm font-normal text-[#4D5363] transition hover:bg-[#F8F6F1] hover:text-[#1F2A44]",
           active && "bg-[#EEF1E8] text-[#1F2A44]"
         )}
       >
@@ -48,7 +48,7 @@ export function CheckboxLine({
   return (
     <Label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-3 text-sm font-normal text-[#4D5363]">
       <span className="flex items-center gap-3">
-        <input id={id} type="checkbox" className="h-4 w-4 rounded border-[#D8CDBB] accent-[#6F8F72]" />
+        <input id={id} type="checkbox" className="h-4 w-4 rounded border-[#ECE6DD] accent-[#6F8F72]" />
         {label}
       </span>
       {count ? <span className="text-xs text-slate-400">{count}</span> : null}

@@ -17,7 +17,7 @@ export default function CartPage() {
 
   return (
     <PageShell>
-      <section className="bg-[#F6F1E8] px-5 pb-20 pt-12 md:px-10 md:pt-16">
+      <section className="bg-[#FBF8F4] px-5 pb-20 pt-12 md:px-10 md:pt-16">
         <div className="mx-auto max-w-[1680px]">
           {!items.length ? (
             <div className="pt-10">
@@ -33,12 +33,12 @@ export default function CartPage() {
                 <p className="text-[11px] uppercase tracking-[0.28em] text-[#6F8F72]">Korpa</p>
                 <h1 className="mt-4 text-5xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-7xl">Pregled porudzbine.</h1>
 
-                <div className="mt-12 border-t border-[#D8CDBB]">
+                <div className="mt-12 border-t border-[#ECE6DD]">
                   {items.map((item) => {
                     const product = products.find((entry) => entry.id === item.id);
 
                     return (
-                      <article key={item.id} className="grid grid-cols-[96px_1fr] gap-5 border-b border-[#D8CDBB] py-6 md:grid-cols-[132px_1fr_auto] md:gap-8">
+                      <article key={item.id} className="grid grid-cols-[96px_1fr] gap-5 border-b border-[#ECE6DD] py-6 md:grid-cols-[132px_1fr_auto] md:gap-8">
                         <Link href={`/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-transparent">
                           {product?.image ? (
                             <Image src={product.image} alt={item.name} fill sizes="132px" className="object-contain p-4 mix-blend-multiply" />
@@ -52,7 +52,7 @@ export default function CartPage() {
                             <h2 className="mt-2 text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44]">{item.name}</h2>
                           </Link>
                           <p className="mt-2 text-sm text-[#6D665B]">{item.category}</p>
-                          <div className="mt-5 inline-flex items-center border border-[#D8CDBB] bg-[#FBF8F1]">
+                          <div className="mt-5 inline-flex items-center border border-[#ECE6DD] bg-[#FDFCF8]">
                             <button type="button" onClick={() => decrementItem(item.id)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Smanji kolicinu">
                               <Minus className="h-3.5 w-3.5" />
                             </button>
@@ -75,7 +75,7 @@ export default function CartPage() {
                 </div>
               </section>
 
-              <aside className="h-fit border border-[#D8CDBB] bg-[#FBF8F1] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.08)] lg:sticky lg:top-28">
+              <aside className="h-fit border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.08)] lg:sticky lg:top-28">
                 <p className="text-[11px] uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</p>
                 <div className="mt-6 space-y-4 text-sm text-[#6D665B]">
                   <div className="flex justify-between gap-4">
@@ -91,7 +91,7 @@ export default function CartPage() {
                     <span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span>
                   </div>
                 </div>
-                <div className="mt-6 flex justify-between border-t border-[#D8CDBB] pt-6 text-lg text-[#1F2A44]">
+                <div className="mt-6 flex justify-between border-t border-[#ECE6DD] pt-6 text-lg text-[#1F2A44]">
                   <span>Ukupno</span>
                   <span>{formatter.format(total)} RSD</span>
                 </div>
