@@ -19,7 +19,7 @@ export function ConceptCartView() {
           Dodajte proizvode iz Concept 2 selekcije i ovde ćete videti pregled za plaćanje.
         </p>
         <Link
-          href="/proizvodi"
+          href="/concept-2/proizvodi"
           className="mt-8 inline-flex border-b border-black pb-1 text-[11px] uppercase tracking-[0.24em] text-black transition hover:border-[#315c45] hover:text-[#315c45]"
         >
           Pogledaj proizvode
@@ -38,12 +38,12 @@ export function ConceptCartView() {
           <div className="mt-12 border-t border-black/10">
             {items.map((item) => (
               <article key={item.id} className="grid grid-cols-[96px_1fr] gap-5 border-b border-black/10 py-6 md:grid-cols-[132px_1fr_auto] md:gap-8">
-                <Link href={`/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-[#efeee9]">
+                <Link href={`/concept-2/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-[#efeee9]">
                   <Image src={item.image} alt={item.name} fill sizes="132px" className="object-contain p-4 mix-blend-multiply" />
                 </Link>
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.24em] text-[#315c45]">{item.brand}</p>
-                  <Link href={`/proizvodi/${item.slug}`}>
+                  <Link href={`/concept-2/proizvodi/${item.slug}`}>
                     <h2 className="mt-2 text-lg font-light leading-tight tracking-[-0.02em]">{item.name}</h2>
                   </Link>
                   <p className="mt-2 text-sm text-black/45">{item.size}</p>
@@ -86,12 +86,12 @@ export function ConceptCartView() {
             <span>{formatter.format(subtotal)} RSD</span>
           </div>
           <Link
-            href="/placanje"
+            href="/concept-2/placanje"
             className="mt-8 inline-flex h-12 w-full items-center justify-center border border-black bg-black px-8 text-[11px] uppercase tracking-[0.22em] text-white transition hover:bg-transparent hover:text-black"
           >
             Idi na checkout
           </Link>
-          <Link href="/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-black/50 transition hover:text-black">
+          <Link href="/concept-2/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-black/50 transition hover:text-black">
             Nastavi kupovinu
           </Link>
         </aside>

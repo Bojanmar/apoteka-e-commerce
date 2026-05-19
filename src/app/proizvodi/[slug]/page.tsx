@@ -1,104 +1,87 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ConceptCartButton } from "@/components/concept-2/concept-cart-button";
-import { ConceptShell } from "@/components/concept-2/concept-shell";
-import { ConceptProductTile } from "@/components/concept-2/concept-product-tile";
-import { conceptProducts, getConceptProduct } from "@/data/concept2";
+import { Minus, Plus, ShieldAlert, Truck } from "lucide-react";
+import { AddToCartButton } from "@/components/add-to-cart-button";
+import { PageShell } from "@/components/page-shell";
+import { ProductCard } from "@/components/product-card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { products, relatedProducts } from "@/data/products";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
 export function generateStaticParams() {
-  return conceptProducts.map((product) => ({ slug: product.slug }));
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getConceptProduct(slug);
+  const product = products.find((item) => item.slug === slug);
 
   if (!product) {
     notFound();
   }
 
-  const related = conceptProducts.filter((item) => item.id !== product.id && item.category === product.category).slice(0, 4);
-
   return (
-    <ConceptShell>
-      <section className="px-5 pb-16 pt-24 md:px-10 md:pb-24 md:pt-28">
-        <div className="mx-auto max-w-[1680px]">
-          <Link href="/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
-            Nazad na proizvode
-          </Link>
-
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.18fr)_minmax(380px,0.82fr)] lg:gap-16">
-            <div className="grid gap-5 md:grid-cols-2">
-              <div className="relative aspect-[4/5] bg-[#efeee9] md:col-span-2">
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 60vw, 100vw"
-                  className="object-contain p-12 mix-blend-multiply md:p-20"
-                />
+    <PageShell>
+      <section className="bg-[#f7f5ef] px-4 py-6 md:px-6">
+        <div className="mx-auto max-w-[1480px]">
+          <Link href="/proizvodi" className="text-sm font-medium text-emerald-700">Nazad na proizvode</Link>
+          <div className="mt-5 grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className={`grid min-h-[360px] place-items-center rounded-[18px] border border-emerald-950/10 bg-gradient-to-br ${product.imageTone} p-6`}>
+              <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
+            </div>
+            <div className="rounded-[18px] border border-emerald-950/10 bg-white p-5 md:p-6">
+              <div className="flex flex-wrap gap-2">
+                <Badge className="rounded-full bg-emerald-50 text-emerald-700 shadow-none">{product.category}</Badge>
+                <Badge variant="outline" className="rounded-full border-emerald-950/10">{product.available ? "Dostupno" : "Trenutno nedostupno"}</Badge>
               </div>
-              <div className="relative aspect-[4/5] bg-[#efeee9]">
-                <Image src={product.image} alt={`${product.name} detalj pakovanja`} fill sizes="50vw" className="object-contain p-12 mix-blend-multiply" />
+              <p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">{product.brand}</p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-slate-950 md:text-4xl">{product.name}</h1>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{product.description}</p>
+              <div className="mt-8 flex items-end gap-3">
+                <p className="text-3xl font-semibold text-slate-950">{formatter.format(product.price)} RSD</p>
+                {product.oldPrice ? <p className="pb-1 text-slate-400 line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
               </div>
-              <div className="relative aspect-[4/5] bg-[#e8e6df]">
-                <Image src="/images/hero-pharmacy.jpg" alt="Wellness apotekarska rutina" fill sizes="50vw" className="object-cover" />
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <div className="flex h-13 w-36 items-center justify-between rounded-full border border-emerald-950/10 px-4">
+                  <button aria-label="Smanji količinu"><Minus className="h-4 w-4" /></button>
+                  <span className="font-semibold">1</span>
+                  <button aria-label="Povećaj količinu"><Plus className="h-4 w-4" /></button>
+                </div>
+                <AddToCartButton product={product} className="h-13 flex-1" />
+              </div>
+              <div className="mt-6 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
+                <span className="flex items-center gap-2 rounded-2xl bg-emerald-50 p-3"><Truck className="h-4 w-4 text-emerald-700" /> Dostava na adresu</span>
+                <span className="flex items-center gap-2 rounded-2xl bg-sky-50 p-3"><ShieldAlert className="h-4 w-4 text-sky-700" /> Proverite napomene</span>
               </div>
             </div>
-
-            <aside className="lg:sticky lg:top-28 lg:self-start">
-              <p className="text-[11px] uppercase tracking-[0.28em] text-[#315c45]">{product.brand}</p>
-              <h1 className="mt-4 text-4xl font-light leading-[1.02] tracking-[-0.04em] md:text-6xl">{product.name}</h1>
-              <p className="mt-5 max-w-md text-sm leading-7 text-black/58">{product.short}</p>
-              <p className="mt-8 text-xl font-normal">{formatter.format(product.price)} RSD</p>
-              <p className="mt-2 text-sm text-black/45">{product.size}</p>
-
-              <ConceptCartButton product={product} className="mt-8 w-full" />
-
-              <div className="mt-10 border-t border-black/10">
-                <DetailSection title="Opis">{product.description}</DetailSection>
-                <DetailSection title="Upotreba">{product.usage}</DetailSection>
-                <DetailSection title="Napomene">{product.notes}</DetailSection>
-                <DetailSection title="Dostava">
-                  Dostava se prikazuje u procesu plaćanja. Za proizvode koji zahtevaju poseban savet, preporučujemo konsultaciju sa farmaceutom pre poručivanja.
-                </DetailSection>
-              </div>
-            </aside>
           </div>
 
-          {related.length ? (
-            <section className="mt-20 border-t border-black/10 pt-12 md:mt-28 md:pt-16">
-              <div className="mb-10 flex items-end justify-between">
-                <h2 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">Iz iste selekcije</h2>
-                <Link href="/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
-                  Sve
-                </Link>
-              </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-4 md:gap-x-6">
-                {related.map((item) => (
-                  <ConceptProductTile key={item.id} product={item} />
-                ))}
-              </div>
-            </section>
-          ) : null}
+          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+            <InfoCard title="Opis proizvoda" text={product.description} />
+            <InfoCard title="Način upotrebe" text={product.usage} />
+            <InfoCard title="Upozorenja i napomene" text={product.notes} />
+          </div>
+
+          <Separator className="my-12" />
+          <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950">Povezani proizvodi</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedProducts.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
         </div>
       </section>
-    </ConceptShell>
+    </PageShell>
   );
 }
 
-function DetailSection({ title, children }: { title: string; children: React.ReactNode }) {
+function InfoCard({ title, text }: { title: string; text: string }) {
   return (
-    <details className="group border-b border-black/10 py-5" open={title === "Opis"}>
-      <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-[0.24em] text-black">
-        {title}
-        <span className="text-base font-light transition duration-200 group-open:rotate-45">+</span>
-      </summary>
-      <p className="pt-4 text-sm leading-7 text-black/58">{children}</p>
-    </details>
+    <section className="rounded-[2rem] border border-emerald-950/10 bg-white p-6">
+      <h2 className="font-semibold text-slate-950">{title}</h2>
+      <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
+    </section>
   );
 }

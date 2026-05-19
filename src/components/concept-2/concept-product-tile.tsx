@@ -8,7 +8,7 @@ const formatter = new Intl.NumberFormat("sr-RS");
 export function ConceptProductTile({ product, priority = false }: { product: ConceptProduct; priority?: boolean }) {
   return (
     <article className="group">
-      <Link href={`/proizvodi/${product.slug}`} className="block overflow-hidden bg-[#f1f0eb]">
+      <Link href={`/concept-2/proizvodi/${product.slug}`} className="block overflow-hidden bg-[#f1f0eb]">
         <div className="relative aspect-[4/5]">
           <Image
             src={product.image}
@@ -22,7 +22,7 @@ export function ConceptProductTile({ product, priority = false }: { product: Con
         </div>
       </Link>
       <div className="flex items-start justify-between gap-4 pt-4">
-        <Link href={`/proizvodi/${product.slug}`} className="min-w-0">
+        <Link href={`/concept-2/proizvodi/${product.slug}`} className="min-w-0">
           <p className="text-[10px] uppercase tracking-[0.24em] text-[#315c45]">{product.brand}</p>
           <h3 className="mt-2 text-sm font-normal leading-5 text-black md:text-[15px]">{product.name}</h3>
           <p className="mt-1 text-xs leading-5 text-black/48">{product.size}</p>
