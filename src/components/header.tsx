@@ -56,6 +56,7 @@ export function Header() {
   const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
   const { count } = useCart();
   const productsMenuRef = useRef<HTMLDivElement | null>(null);
+  const showCategoryNav = pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12);
@@ -187,30 +188,33 @@ export function Header() {
         </div>
       </div>
 
-      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4]">
-        <nav aria-label="Kategorije" className="mx-auto flex max-w-[1480px] items-center gap-2.5 overflow-x-auto px-3 py-2 text-[9.5px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] md:justify-center md:px-6 md:text-[10px] xl:gap-3">
-          {categoryNavItems.map((item) => {
-            const isActive = item.href === "/proizvodi" ? pathname === "/proizvodi" : false;
-            const Icon = item.icon;
+      {showCategoryNav ? (
+        <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4]">
+          <nav aria-label="Kategorije" className="mx-auto flex max-w-[1480px] items-center gap-3 overflow-x-auto px-3 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-[#1F2A44] md:justify-center md:px-6 xl:gap-3.5">
+            {categoryNavItems.map((item, index) => {
+              const Icon = item.icon;
+              const isActive = index === 0;
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "group/category inline-flex h-12 shrink-0 items-center gap-2 bg-[#FDFCF8] px-3.5 text-[#1F2A44] shadow-[0_10px_28px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:-translate-y-0.5 hover:text-[#6F8F72] hover:shadow-[0_14px_34px_rgba(31,42,68,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
-                  isActive && "bg-[#1F2A44] text-[#FDFCF8] shadow-[0_14px_34px_rgba(31,42,68,0.12)] hover:text-[#FDFCF8]"
-                )}
-              >
-                <span className={cn("grid h-7 w-7 place-items-center bg-[#EEF1E8] text-[#6F8F72] transition duration-200 ease-out group-hover/category:bg-[#FDFCF8]", isActive && "bg-[#FDFCF8]/10 text-[#FDFCF8] group-hover/category:bg-[#FDFCF8]/10")}>
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
-                <span className="whitespace-nowrap">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "group/category inline-flex h-14 shrink-0 items-center gap-2.5 border border-[#ECE6DD]/75 bg-[#FDFCF8] px-4 text-[#1F2A44] shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:-translate-y-px hover:border-[#6F8F72]/35 hover:bg-[#FDFCF8] hover:shadow-[0_12px_26px_rgba(31,42,68,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/30 md:h-[58px] md:px-4.5",
+                    isActive && "border-[#6F8F72]/45 bg-[#EEF1E8] shadow-none"
+                  )}
+                >
+                  <span className="grid h-7 w-7 place-items-center text-[#6F8F72] transition duration-200 ease-out group-hover/category:text-[#6F8F72]">
+                    <Icon className="h-3.5 w-3.5 stroke-[1.6]" />
+                  </span>
+                  <span className="whitespace-nowrap">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      ) : null}
     </header>
   );
 }

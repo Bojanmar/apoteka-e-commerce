@@ -153,7 +153,7 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[368px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8] px-5 md:px-7">
+    <section className="relative min-h-[368px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
