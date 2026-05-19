@@ -2,25 +2,19 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Baby,
-  Bandage,
-  HeartPulse,
-  ShieldCheck,
-  Sparkles,
-  Stethoscope,
   Tablets,
   Truck,
-  Waves,
 } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { categories as mainCategories } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
-const saleBadgeClass = "rounded-full bg-[#df0037] text-white shadow-[0_8px_18px_rgba(223,0,55,0.20)]";
+const saleBadgeClass = "rounded-full bg-[#9B6A4F] text-white shadow-[0_8px_18px_rgba(91,61,45,0.16)]";
 
 const currentProducts = [
   {
@@ -130,14 +124,11 @@ const bestSellers = [
 ];
 
 const categories = [
-  { label: "Vitamini i suplementi", icon: Tablets, href: "/proizvodi?category=Vitamini%20i%20suplementi" },
-  { label: "Dermokozmetika", icon: Sparkles, href: "/proizvodi?category=Dermokozmetika" },
-  { label: "Bebi program", icon: Baby, href: "/proizvodi?category=Bebi%20program" },
-  { label: "Medicinska sredstva", icon: Stethoscope, href: "/proizvodi?category=Medicinska%20sredstva" },
-  { label: "Higijena", icon: Waves, href: "/proizvodi?category=Higijena" },
-  { label: "OTC i prva pomoć", icon: Bandage, href: "/proizvodi?category=OTC%20i%20prva%20pomo%C4%87" },
-  { label: "Imunitet", icon: ShieldCheck, href: "/proizvodi?filter=popularno" },
-  { label: "Zdravlje srca", icon: HeartPulse, href: "/proizvodi?filter=popularno" },
+  ...mainCategories.map((category) => ({
+    label: category.name,
+    icon: category.icon,
+    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+  })),
   { label: "Sve kategorije", icon: ArrowRight, href: "/proizvodi" },
 ];
 
@@ -461,3 +452,4 @@ function ProductMiniature({ brand }: { brand: string }) {
     </div>
   );
 }
+

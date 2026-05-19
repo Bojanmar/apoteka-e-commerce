@@ -8,6 +8,7 @@ export type Category = {
   productCount: number;
   accent: string;
   icon: LucideIcon;
+  subcategories?: string[];
 };
 
 export type Product = {

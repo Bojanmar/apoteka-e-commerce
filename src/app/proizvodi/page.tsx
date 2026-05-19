@@ -9,17 +9,18 @@ import { ProductGrid } from "@/components/product-grid";
 import { SearchBar } from "@/components/search-bar";
 import { SectionHeading } from "@/components/section-heading";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { categories } from "@/data/categories";
 import { products } from "@/data/products";
 import { cn } from "@/lib/utils";
 
 const pillFilters = [
   { label: "Svi proizvodi", href: "/proizvodi", key: "all" },
   { label: "Akcije", href: "/proizvodi?filter=akcija", key: "akcija" },
-  { label: "Popularno", href: "/proizvodi?filter=popularno", key: "popularno" },
-  { label: "Vitamini", href: "/proizvodi?category=Vitamini%20i%20suplementi", key: "Vitamini i suplementi" },
-  { label: "Dermokozmetika", href: "/proizvodi?category=Dermokozmetika", key: "Dermokozmetika" },
-  { label: "Bebi program", href: "/proizvodi?category=Bebi%20program", key: "Bebi program" },
-  { label: "Medicinska sredstva", href: "/proizvodi?category=Medicinska%20sredstva", key: "Medicinska sredstva" },
+  ...categories.map((category) => ({
+    label: category.name,
+    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+    key: category.name,
+  })),
 ];
 
 type ProductsPageProps = {

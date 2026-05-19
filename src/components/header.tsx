@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, CreditCard, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { categories } from "@/data/categories";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
@@ -17,11 +18,10 @@ const navItems = [
 const productMenuItems = [
   { label: "Svi proizvodi", href: "/proizvodi" },
   { label: "Akcije", href: "/proizvodi?filter=akcija" },
-  { label: "Popularno", href: "/proizvodi?filter=popularno" },
-  { label: "Vitamini i suplementi", href: "/proizvodi?category=Vitamini%20i%20suplementi" },
-  { label: "Dermokozmetika", href: "/proizvodi?category=Dermokozmetika" },
-  { label: "Bebi program", href: "/proizvodi?category=Bebi%20program" },
-  { label: "Medicinska sredstva", href: "/proizvodi?category=Medicinska%20sredstva" },
+  ...categories.map((category) => ({
+    label: category.name,
+    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+  })),
 ];
 
 const trustItems = [
