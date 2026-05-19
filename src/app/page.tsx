@@ -169,13 +169,13 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-[#D7C9B7] bg-transparent">
+    <section className="relative min-h-[386px] overflow-hidden border border-[#ECE6DD] bg-[#FDFCF8] px-5 md:px-7">
       <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-10 top-10 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[34%] lg:top-6 lg:h-56 lg:w-56">
         <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
       </div>
 
-      <div className="relative z-10 grid gap-8 py-7 md:py-9 lg:min-h-[338px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
+      <div className="relative z-10 grid h-full gap-8 py-7 md:py-9 lg:min-h-[386px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
         <div className="flex max-w-[620px] flex-col justify-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">
             Digitalna apoteka
@@ -216,7 +216,7 @@ function HeroSection() {
 
 function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
-    <section className={cn("border-y border-[#D7C9B7] bg-transparent", compact ? "py-4" : "min-h-[338px] py-5")}>
+    <section className={cn("border border-[#ECE6DD] bg-[#FDFCF8]", compact ? "p-4" : "h-[386px] p-5")}>
       <div className="mb-4 flex items-center justify-between">
         <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Aktuelno za vas</p>
         <Link href="/proizvodi" className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -234,8 +234,8 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
 
 function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
   return (
-    <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[82px_1fr_auto_36px] items-center gap-4 py-5")}>
-      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[72px]")}>
+    <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[78px_1fr_auto_36px] items-center gap-4 py-4")}>
+      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[68px]")}>
         {product.discount ? (
           <span className={cn("absolute left-1 top-1 z-10 grid h-8 w-8 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
             {formatDiscount(product.discount)}
@@ -280,14 +280,14 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="min-w-0 border-b border-[#D7C9B7] bg-transparent py-7">
+    <section className="mt-6 min-w-0 border border-[#ECE6DD] bg-[#FDFCF8] p-5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Brza kupovina po kategoriji</h2>
         <Link href="/proizvodi" className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
           Sve kategorije
         </Link>
       </div>
-      <div className="mt-5 flex w-full min-w-0 gap-6 overflow-x-auto pb-2 lg:justify-between lg:overflow-visible">
+      <div className="mt-5 flex w-full min-w-0 gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible">
         {categories.map((category, index) => {
           const Icon = category.icon;
           const isActive = index === 0;
@@ -298,14 +298,14 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card flex min-w-max items-center gap-2 border-b border-transparent pb-2 text-left transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
-                isActive && "border-[#6F8F72]"
+                "group/card grid h-[82px] min-w-[132px] place-items-center border border-[#ECE6DD] bg-[#FBF8F4] p-2 text-center transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
+                isActive && "border-[#6F8F72] bg-[#EEF1E8]"
               )}
             >
-              <span className="grid h-7 w-7 place-items-center text-[#6F8F72]">
+              <span className="grid h-8 w-8 place-items-center text-[#6F8F72]">
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44]">{category.label}</span>
+              <span className="mt-1 max-w-[112px] text-balance text-[10px] font-medium uppercase leading-[12px] tracking-[0.12em] text-[#1F2A44]">{category.label}</span>
             </Link>
           );
         })}
@@ -316,7 +316,7 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="border-b border-[#D7C9B7] bg-transparent py-8">
+    <section className="mt-6 border border-[#ECE6DD] bg-[#FDFCF8] p-5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -334,7 +334,7 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card">
+    <article className="group/card border border-[#ECE6DD] bg-[#FBF8F4] p-2 transition duration-200 ease-out hover:border-[#6F8F72]">
       <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-[#FDFCF8]">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid h-9 w-9 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>

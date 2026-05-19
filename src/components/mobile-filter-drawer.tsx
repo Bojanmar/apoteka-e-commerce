@@ -7,11 +7,13 @@ import { FilterSidebar } from "@/components/filter-sidebar";
 export function MobileFilterDrawer({
   activeCategory,
   activeFilter,
+  activeSort,
   activeSubcategory,
   activeView,
 }: {
   activeCategory?: string;
   activeFilter?: string;
+  activeSort?: string;
   activeSubcategory?: string;
   activeView?: string;
 }) {
@@ -24,7 +26,7 @@ export function MobileFilterDrawer({
       <SheetContent side="right" className="w-[92vw] max-w-[560px] overflow-y-auto border-l border-[#D7C9B7] bg-[#FBF8F1] px-6 py-12 sm:px-10">
         <SheetTitle className="sr-only">Filteri proizvoda</SheetTitle>
         <div>
-          <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} activeView={activeView} />
+          <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
         </div>
       </SheetContent>
     </Sheet>

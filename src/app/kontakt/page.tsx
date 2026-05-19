@@ -13,11 +13,11 @@ export default function ContactPage() {
     <PageShell>
       <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Kontakt</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-light tracking-[-0.06em] text-[#1F2A44] md:text-[4.5rem]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Kontakt</p>
+          <h1 className="mt-3 max-w-2xl text-3xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">
             Kontakt i lokacije apoteka.
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-[#586173]">
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B] md:text-base">
             Za pitanja o porudzbini, dostupnosti proizvoda ili savet farmaceuta, posaljite nam poruku ili nas posetite u jednoj od apoteka.
           </p>
 

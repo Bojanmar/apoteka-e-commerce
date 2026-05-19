@@ -24,12 +24,13 @@ const categoryFilters = [
   })),
 ];
 
-function productsHref(params: { category?: string; subcategory?: string; filter?: string; view?: string; page?: number }) {
+function productsHref(params: { category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {
   const searchParams = new URLSearchParams();
 
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
   if (params.filter) searchParams.set("filter", params.filter);
+  if (params.sort) searchParams.set("sort", params.sort);
   if (params.view) searchParams.set("view", params.view);
   if (params.page && params.page > 1) searchParams.set("page", String(params.page));
 
@@ -38,7 +39,7 @@ function productsHref(params: { category?: string; subcategory?: string; filter?
 }
 
 type ProductsPageProps = {
-  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string; view?: string; page?: string }>;
+  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string; sort?: string; view?: string; page?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -46,6 +47,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeFilter = params?.filter;
   const activeCategory = params?.category;
   const activeSubcategory = params?.subcategory;
+  const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
   const perPage = Number(activeView);
   const requestedPage = Number(params?.page ?? "1");
@@ -58,9 +60,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     if (activeFilter === "novo") return index >= products.length - 4;
     return true;
   });
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (activeSort === "price-asc") return a.price - b.price;
+    if (activeSort === "price-desc") return b.price - a.price;
+    if (activeSort === "new") return products.indexOf(b) - products.indexOf(a);
+    return products.indexOf(a) - products.indexOf(b);
+  });
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / perPage));
   const activePage = Number.isFinite(requestedPage) ? Math.min(Math.max(1, requestedPage), totalPages) : 1;
-  const visibleProducts = filteredProducts.slice((activePage - 1) * perPage, activePage * perPage);
+  const visibleProducts = sortedProducts.slice((activePage - 1) * perPage, activePage * perPage);
   const hasPagination = totalPages > 1;
 
   return (
@@ -79,18 +87,20 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                       ? activeFilter === filter.key
                       : activeCategory === filter.key;
                   const href = isAll
-                    ? productsHref({ view: activeView })
+                    ? productsHref({ sort: activeSort, view: activeView })
                     : isFilter
                       ? productsHref({
                           category: activeCategory,
                           subcategory: activeSubcategory,
                           filter: active ? undefined : filter.key,
+                          sort: activeSort,
                           view: activeView,
                           page: 1,
                         })
                       : productsHref({
                           category: active ? undefined : filter.key,
                           filter: activeFilter,
+                          sort: activeSort,
                           view: activeView,
                           page: 1,
                         });
@@ -108,13 +118,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </nav>
 
               <div className="ml-auto flex shrink-0 items-center gap-7">
-                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} activeView={activeView} />
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
                 <div className="hidden items-center gap-4 text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>
                   {["4", "8"].map((view) => (
                     <Link
                       key={view}
-                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view, page: 1 })}
+                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
                       className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
                     >
                       {view}
@@ -136,7 +146,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
                 <Link
                   key={page}
-                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view: activeView, page })}
+                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
                   className={cn("opacity-45 transition hover:opacity-100", activePage === page && "opacity-100")}
                   aria-current={activePage === page ? "page" : undefined}
                 >

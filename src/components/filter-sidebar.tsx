@@ -9,12 +9,13 @@ function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function productsHref(params: { category?: string; subcategory?: string; filter?: string; view?: string }) {
+function productsHref(params: { category?: string; subcategory?: string; filter?: string; sort?: string; view?: string }) {
   const searchParams = new URLSearchParams();
 
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
   if (params.filter) searchParams.set("filter", params.filter);
+  if (params.sort) searchParams.set("sort", params.sort);
   if (params.view) searchParams.set("view", params.view);
 
   const query = searchParams.toString();
@@ -24,27 +25,44 @@ function productsHref(params: { category?: string; subcategory?: string; filter?
 export function FilterSidebar({
   activeCategory,
   activeFilter,
+  activeSort,
   activeSubcategory,
   activeView,
 }: {
   activeCategory?: string;
   activeFilter?: string;
+  activeSort?: string;
   activeSubcategory?: string;
   activeView?: string;
 }) {
   const visibleCategories = categories.filter((category) => category.name !== "AKCIJE");
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
   const view = activeView === "4" ? "4" : activeView === "8" ? "8" : undefined;
+  const sortOptions = [
+    { label: "Preporuceno", value: undefined },
+    { label: "Rastuca cena", value: "price-asc" },
+    { label: "Opadajuca cena", value: "price-desc" },
+    { label: "Novo", value: "new" },
+  ];
 
   return (
     <aside className="bg-[#FBF8F1]">
       <div className="grid gap-10">
         <FilterSection index="01" title="Poredaj po">
           <div className="grid gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44]">
-            <span>Preporuceno</span>
-            <span>Rastuca cena</span>
-            <span>Opadajuca cena</span>
-            <span>Novo</span>
+            {sortOptions.map((option) => {
+              const active = activeSort === option.value || (!activeSort && !option.value);
+
+              return (
+                <Link
+                  key={option.label}
+                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: option.value, view })}
+                  className={cn("transition hover:text-[#6F8F72]", active && "font-medium text-[#6F8F72]")}
+                >
+                  {option.label}
+                </Link>
+              );
+            })}
           </div>
         </FilterSection>
 
@@ -58,6 +76,7 @@ export function FilterSidebar({
                 href={productsHref({
                   category: activeCategory === category.name ? undefined : category.name,
                   filter: activeFilter,
+                  sort: activeSort,
                   view,
                 })}
                 active={activeCategory === category.name}
@@ -79,6 +98,7 @@ export function FilterSidebar({
                       category: activeCategoryEntry.name,
                       subcategory: activeSubcategory === subcategory ? undefined : subcategory,
                       filter: activeFilter,
+                      sort: activeSort,
                       view,
                     })}
                     active={activeCategory === activeCategoryEntry.name && activeSubcategory === subcategory}
@@ -90,22 +110,22 @@ export function FilterSidebar({
             <div className="grid gap-3">
               <FilterOption
                 label="Na akciji"
-                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija", view })}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija", sort: activeSort, view })}
                 active={activeFilter === "akcija"}
               />
               <FilterOption
                 label="Dostupno online"
-                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno", view })}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno", sort: activeSort, view })}
                 active={activeFilter === "dostupno"}
               />
               <FilterOption
                 label="Preporuka farmaceuta"
-                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka", view })}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka", sort: activeSort, view })}
                 active={activeFilter === "preporuka"}
               />
               <FilterOption
                 label="Novo u ponudi"
-                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo", view })}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo", sort: activeSort, view })}
                 active={activeFilter === "novo"}
               />
             </div>
@@ -117,7 +137,7 @@ export function FilterSidebar({
             {["4", "8"].map((item) => (
               <Link
                 key={item}
-                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view: item })}
+                href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: item })}
                 className={activeView === item || (!activeView && item === "8") ? "text-[#1F2A44]" : "text-[#8A8177]"}
               >
                 {item}
@@ -128,7 +148,7 @@ export function FilterSidebar({
       </div>
 
       <Link
-        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, view })}
+        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view })}
         className="mt-12 inline-flex h-10 w-full items-center justify-center border border-[#1F2A44] text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition hover:bg-[#1F2A44] hover:text-white"
       >
         Prikazi rezultate
