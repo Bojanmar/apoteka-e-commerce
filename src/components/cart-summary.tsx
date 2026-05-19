@@ -13,23 +13,23 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
   const total = subtotal + delivery;
 
   return (
-    <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-8 shadow-[0_18px_52px_rgba(76,61,43,0.06)] lg:sticky lg:top-28">
+    <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.06)] lg:sticky lg:top-24">
       {checkout ? (
-        <div className="border-b border-[#EEE7DC] pb-6">
+        <div className="border-b border-[#EEE7DC] pb-5">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
         </div>
       ) : (
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
       )}
-      <div className="mt-8 grid gap-4 text-sm text-[#6D665B]">
+      <div className="mt-6 grid gap-3 text-sm text-[#6D665B]">
         <div className="flex justify-between"><span>Proizvodi</span><span className="text-[#1F2A44]">{count}</span></div>
         <div className="flex justify-between"><span>Medjuzbir</span><span className="text-[#1F2A44]">{formatter.format(subtotal)} RSD</span></div>
         <div className="flex justify-between"><span>Dostava</span><span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span></div>
       </div>
-      <Separator className="my-8 bg-[#ECE6DD]" />
+      <Separator className="my-6 bg-[#ECE6DD]" />
       {checkout ? (
-        <div className="mb-8">
-          <h3 className="mb-4 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">
+        <div className="mb-6">
+          <h3 className="mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">
             <CreditCard className="h-4.5 w-4.5" />
             Placanje
           </h3>
@@ -40,14 +40,14 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
         </div>
       ) : null}
       <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">
-        <span className="text-[2rem] font-medium tracking-[-0.04em]">Ukupno</span>
-        <span className="whitespace-nowrap text-[2.3rem] font-medium tracking-[-0.05em] tabular-nums">
+        <span className="text-[1.8rem] font-medium tracking-[-0.04em]">Ukupno</span>
+        <span className="whitespace-nowrap text-[2.05rem] font-medium tracking-[-0.05em] tabular-nums">
           {formatter.format(total)} <span className="text-base uppercase tracking-[0.16em] text-[#586173]">RSD</span>
         </span>
       </div>
-      <p className="mt-4 text-sm leading-7 text-[#586173]">Cena je informativna za demo. Finalni trosak se potvrdjuje u koraku placanja.</p>
+      <p className="mt-4 text-sm leading-6 text-[#586173]">Cena je informativna za demo. Finalni trosak se potvrdjuje u koraku placanja.</p>
 
-      <div className="mt-8">
+      <div className="mt-6">
         <button
           type="submit"
           form="checkout-form"
@@ -62,7 +62,7 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
           Idi na checkout
         </Link>
       ) : (
-        <Link href="/proizvodi" className="mt-5 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.26em] text-[#7A746B] transition hover:text-[#1F2A44]">
+        <Link href="/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.26em] text-[#7A746B] transition hover:text-[#1F2A44]">
           Nastavi kupovinu
         </Link>
       )}
@@ -81,7 +81,7 @@ function PaymentOption({ label, value, defaultChecked = false }: { label: string
         defaultChecked={defaultChecked}
         className="peer sr-only"
       />
-      <span className="flex min-h-14 items-center justify-between gap-4 py-4 text-[15px] font-medium text-[#1F2A44] transition group-hover:text-[#111827] peer-checked:[&_.radio-dot]:opacity-100 peer-checked:[&_.radio-shell]:border-[#1F2A44] peer-checked:[&_.radio-shell]:bg-[#1F2A44]">
+      <span className="flex min-h-12 items-center justify-between gap-4 py-3 text-[15px] font-medium text-[#1F2A44] transition group-hover:text-[#111827] peer-checked:[&_.radio-dot]:opacity-100 peer-checked:[&_.radio-shell]:border-[#1F2A44] peer-checked:[&_.radio-shell]:bg-[#1F2A44]">
         <span>{label}</span>
         <span className="radio-shell flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#9C958A] transition">
           <span className="radio-dot h-2 w-2 rounded-full bg-white opacity-0 transition" />

@@ -134,6 +134,43 @@
   background: color-mix(in oklch, var(--primary) 22%, transparent);
 }
 
+@keyframes pharmacy-breathe {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: translate3d(0, 0, 0) scale(0.98) rotate(-6deg);
+  }
+  50% {
+    opacity: 0.14;
+    transform: translate3d(10px, -8px, 0) scale(1.03) rotate(-6deg);
+  }
+}
+
+@keyframes pharmacy-soft-pulse {
+  0%,
+  100% {
+    box-shadow: 0 12px 28px rgb(76 61 43 / 0.08), 0 0 0 0 rgb(111 143 114 / 0.16);
+  }
+  50% {
+    box-shadow: 0 16px 34px rgb(76 61 43 / 0.1), 0 0 0 8px rgb(111 143 114 / 0);
+  }
+}
+
+.pharmacy-hero-cross {
+  animation: pharmacy-breathe 11s ease-in-out infinite;
+}
+
+.pharmacy-advice-pulse {
+  animation: pharmacy-soft-pulse 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pharmacy-hero-cross,
+  .pharmacy-advice-pulse {
+    animation: none;
+  }
+}
+
 @layer utilities {
   .bg-white {
     background-color: #FDFCF8;

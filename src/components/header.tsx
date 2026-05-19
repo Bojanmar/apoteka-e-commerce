@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CreditCard, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
+import { ChevronDown, CreditCard, Menu, Plus, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
 import { useCart } from "@/lib/cart";
@@ -95,20 +95,23 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 md:min-w-[168px]">
-          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-[10px]">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3 md:min-w-[190px]">
+          <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] bg-[#FDFCF8] shadow-[0_10px_24px_rgba(31,42,68,0.08)] ring-1 ring-[#ECE6DD]">
             <Image
               src="/logo.jpg"
               alt="Apotekar logo"
-              width={34}
-              height={34}
+              width={42}
+              height={42}
               priority
-              className="h-9 w-9 object-contain"
+              className="h-10 w-10 object-contain"
             />
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full border border-[#FDFCF8] bg-[#EEF1E8] text-[#6F8F72] shadow-[0_4px_10px_rgba(111,143,114,0.16)]">
+              <Plus className="h-2.5 w-2.5 stroke-[2.4]" aria-hidden="true" />
+            </span>
           </span>
           <span className="hidden leading-tight sm:block">
-            <span className="block text-[15px] font-bold tracking-tight text-[#1F2A44]">Apotekar</span>
-            <span className="block text-[11px] font-medium text-[#6F8F72]">digitalna apoteka</span>
+            <span className="block text-[16px] font-bold tracking-tight text-[#1F2A44]">Apotekar</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">online apoteka</span>
           </span>
         </Link>
 
