@@ -75,8 +75,8 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative mx-auto flex min-h-[54px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1 transition-all duration-200 ease-out md:min-h-[58px] md:gap-4 md:px-6 md:py-1.5 xl:gap-5",
-          isScrolled && "md:min-h-[54px] md:py-1"
+          "relative mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-6",
+          isScrolled && "md:min-h-[56px] md:py-1"
         )}
       >
         <Sheet>
@@ -95,24 +95,24 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 md:min-w-[178px]">
-          <span className="grid h-9 w-9 place-items-center overflow-hidden">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3 md:min-w-[184px]">
+          <span className="grid h-10 w-10 place-items-center overflow-hidden">
             <Image
               src="/logo.jpg"
               alt="Apotekar logo"
-              width={36}
-              height={36}
+              width={40}
+              height={40}
               priority
-              className="h-9 w-9 object-contain"
+              className="h-10 w-10 object-contain"
             />
           </span>
-          <span className="hidden leading-tight sm:block">
-            <span className="block text-[16px] font-bold tracking-tight text-[#1F2A44]">Apotekar</span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">Vaša apoteka</span>
+          <span className="hidden leading-[1.05] sm:block">
+            <span className="block text-[15px] font-semibold text-[#1F2A44]">Apotekar</span>
+            <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72]">Vaša apoteka</span>
           </span>
         </Link>
 
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-4 lg:flex">
           {navItems.map((item) =>
             item.label === "Proizvodi" ? (
               <div key={item.href} ref={productsMenuRef} className="relative">
@@ -120,8 +120,8 @@ export function Header() {
                   type="button"
                   aria-expanded={isProductsMenuOpen}
                   className={cn(
-                    "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
-                    pathname?.startsWith("/proizvodi") && "bg-[#EEF1E8] text-[#6F8F72]"
+                    "inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                    pathname?.startsWith("/proizvodi") && "text-[#6F8F72]"
                   )}
                   onClick={() => setIsProductsMenuOpen((current) => !current)}
                 >
@@ -129,13 +129,13 @@ export function Header() {
                   <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", isProductsMenuOpen && "rotate-180")} />
                 </button>
                 {isProductsMenuOpen ? (
-                  <div className="absolute left-1/2 top-full z-50 mt-3 w-[300px] -translate-x-1/2 rounded-[1.6rem] border border-[#F1EEE7] bg-[#FDFCF8] p-4 shadow-[0_20px_48px_rgba(76,61,43,0.12)]">
+                  <div className="absolute left-1/2 top-full z-50 mt-3 w-[300px] -translate-x-1/2 border border-[#ECE6DD] bg-[#FDFCF8] p-4 shadow-[0_20px_48px_rgba(76,61,43,0.08)]">
                     <div className="grid gap-2">
                       {productMenuItems.map((menuItem, index) => (
                         <Link
                           key={menuItem.href}
                           href={menuItem.href}
-                          className="grid grid-cols-[44px_1fr] items-center rounded-xl px-2 py-2 text-sm text-[#1F2A44] transition hover:bg-[#F3EEE4]"
+                          className="grid grid-cols-[44px_1fr] items-center px-2 py-2 text-[12px] uppercase tracking-[0.12em] text-[#1F2A44] transition hover:bg-[#FBF8F4]"
                           onClick={() => setIsProductsMenuOpen(false)}
                         >
                           <span className="text-[11px] tracking-[0.18em] text-[#1F2A44]">|{String(index + 1).padStart(2, "0")}|</span>
@@ -152,8 +152,8 @@ export function Header() {
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
-                  pathname === item.href && "bg-[#EEF1E8] text-[#6F8F72]"
+                  "inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                  pathname === item.href && "text-[#6F8F72]"
                 )}
               >
                 {item.label}
@@ -163,9 +163,9 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span aria-hidden="true" className="relative hidden h-9 w-9 shrink-0 text-[#6F8F72] sm:block">
-            <span className="absolute left-1/2 top-1 h-7 w-2.5 -translate-x-1/2 rounded-[4px] bg-current opacity-90" />
-            <span className="absolute left-1 top-1/2 h-2.5 w-7 -translate-y-1/2 rounded-[4px] bg-current opacity-90" />
+          <span aria-hidden="true" className="relative hidden h-8 w-8 shrink-0 text-[#6F8F72] opacity-80 sm:block">
+            <span className="absolute left-1/2 top-1 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
+            <span className="absolute left-1 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
           </span>
           <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
             <ShoppingBag className="h-4 w-4" />

@@ -147,11 +147,11 @@
 @keyframes pharmacy-breathe {
   0%,
   100% {
-    opacity: 0.08;
+    opacity: 0.035;
     transform: translate3d(0, 0, 0) scale(0.98) rotate(-6deg);
   }
   50% {
-    opacity: 0.14;
+    opacity: 0.07;
     transform: translate3d(10px, -8px, 0) scale(1.03) rotate(-6deg);
   }
 }

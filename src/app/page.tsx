@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
-const saleBadgeClass = "rounded-full bg-[#9B6A4F] text-white shadow-[0_8px_18px_rgba(91,61,45,0.16)]";
+const saleBadgeClass = "bg-[#1F2A44] text-white";
 
 function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -146,8 +146,8 @@ export default function Home() {
   return (
     <PageShell>
       <div className="bg-[#FBF8F4] px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1480px] gap-3 py-3 md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
-          <div className="min-w-0 space-y-3">
+        <div className="mx-auto grid max-w-[1480px] gap-6 py-5 md:py-7 xl:grid-cols-[minmax(0,1.82fr)_minmax(350px,0.78fr)] xl:items-start">
+          <div className="min-w-0">
             <HeroSection />
             <div className="xl:hidden">
               <CurrentProducts compact />
@@ -156,7 +156,7 @@ export default function Home() {
             <BestSellers />
           </div>
 
-          <aside className="hidden min-w-0 space-y-3.5 xl:block xl:self-start">
+          <aside className="hidden min-w-0 space-y-6 xl:block xl:self-start">
             <CurrentProducts />
             <DeliveryCard />
             <EducationSection />
@@ -170,43 +170,43 @@ export default function Home() {
 function HeroSection() {
   return (
     <section className="relative overflow-hidden border-b border-[#D7C9B7] bg-transparent">
-      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-8 top-8 z-0 hidden h-56 w-56 text-[#6F8F72] md:block lg:left-[32%] lg:top-2 lg:h-60 lg:w-60">
-        <span className="absolute left-1/2 top-0 h-full w-[34%] -translate-x-1/2 rounded-[24px] bg-current" />
-        <span className="absolute left-0 top-1/2 h-[34%] w-full -translate-y-1/2 rounded-[24px] bg-current" />
+      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-10 top-10 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[34%] lg:top-6 lg:h-56 lg:w-56">
+        <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
+        <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
       </div>
 
-      <div className="relative z-10 grid gap-5 py-6 md:py-8 lg:min-h-[312px] lg:grid-cols-[1.28fr_0.72fr]">
-        <div className="flex flex-col justify-center">
-          <p className="w-fit rounded-full border border-[#ECE6DD] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6F8F72]">
+      <div className="relative z-10 grid gap-8 py-7 md:py-9 lg:min-h-[338px] lg:grid-cols-[minmax(0,1.08fr)_minmax(280px,0.72fr)] lg:items-center">
+        <div className="flex max-w-[620px] flex-col justify-center">
+          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
-          <h1 className="mt-3 max-w-4xl text-[31px] font-light leading-[1.02] tracking-[-0.06em] text-[#1F2A44] md:mt-4 md:text-[48px] xl:text-[54px]">
+          <h1 className="mt-4 text-[30px] font-light leading-[1.03] text-[#1F2A44] md:text-[44px] xl:text-[48px]">
             Pouzdana online apoteka
-            <span className="block font-medium text-[#6F8F72]">za svakodnevnu negu i zdravlje.</span>
+            <span className="block text-[#1F2A44]">za svakodnevnu negu i zdravlje.</span>
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#586173] md:text-[15px]">
+          <p className="mt-4 max-w-[540px] text-sm leading-7 text-[#6D665B] md:text-[15px]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-5 flex h-11 max-w-[560px] items-center rounded-full border border-[#ECE6DD] bg-[#FBF8F4] pl-4 shadow-[0_14px_34px_rgba(76,61,43,0.06)]">
-            <Tablets className="h-5 w-5 text-[#6F8F72]" aria-hidden="true" />
+          <form className="mt-6 flex h-11 w-full max-w-[620px] items-center border border-[#ECE6DD] bg-[#FDFCF8] pl-4">
+            <Tablets className="h-4.5 w-4.5 text-[#6F8F72]" aria-hidden="true" />
             <Input
-              className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-slate-400 focus-visible:ring-0 md:text-sm"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
               placeholder="Pretražite vitamine, negu kože, bebi program..."
               aria-label="Pretraga u hero sekciji"
             />
-            <Button className="mr-1 h-9 rounded-full bg-[#1F2A44] px-6 text-xs text-white transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
+            <Button className="mr-1 h-9 rounded-none bg-[#1F2A44] px-7 text-[11px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
-          <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
-            <span className="mr-1 text-xs font-medium text-[#1F2A44]">Popularno:</span>
+          <div className="mt-4 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
+            <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
-              <Link key={chip} href="/proizvodi" className="rounded-full border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-1 text-[11px] font-medium text-[#4D5363] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#1F2A44] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+              <Link key={chip} href="/proizvodi" className="whitespace-nowrap border-b border-[#ECE6DD] pb-1 text-[11px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="relative hidden min-h-[268px] overflow-hidden lg:block">
+        <div className="relative hidden min-h-[300px] overflow-hidden lg:block">
           <HeroPhotoScene />
         </div>
       </div>
@@ -216,14 +216,14 @@ function HeroSection() {
 
 function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
-    <section className="border-y border-[#D7C9B7] bg-transparent py-4">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">Aktuelno za vas</p>
-        <Link href="/proizvodi" className="text-xs font-medium text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+    <section className={cn("border-y border-[#D7C9B7] bg-transparent", compact ? "py-4" : "min-h-[338px] py-5")}>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Aktuelno za vas</p>
+        <Link href="/proizvodi" className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Sve
         </Link>
       </div>
-      <div className={cn(compact ? "flex gap-2 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-y border-[#ECE6DD]")}>
+      <div className={cn(compact ? "flex gap-3 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-y border-[#ECE6DD]")}>
         {currentProducts.map((product) => (
           <HorizontalProduct key={product.name} product={product} compact={compact} />
         ))}
@@ -234,25 +234,25 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
 
 function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
   return (
-    <article className={cn(compact ? "group/card grid min-w-[260px] items-center gap-3 rounded-[12px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 shadow-[0_8px_22px_rgba(76,61,43,0.035)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_34px_rgba(76,61,43,0.08)] grid-cols-[72px_1fr_30px]" : "grid grid-cols-[88px_1fr_auto_40px] items-center gap-5 py-5 md:grid-cols-[96px_1fr_auto_40px]")}>
-      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[68px]" : "h-[76px]")}>
+    <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[82px_1fr_auto_36px] items-center gap-4 py-5")}>
+      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[72px]")}>
         {product.discount ? (
-          <span className={cn("absolute left-1.5 top-1.5 z-10 grid h-10 w-10 place-items-center text-[12px] font-extrabold leading-none", compact ? saleBadgeClass : "rounded-full bg-[#9B6A4F] text-white")}>
+          <span className={cn("absolute left-1 top-1 z-10 grid h-8 w-8 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[74px] max-w-[112px] p-1.5 group-hover/card:scale-[1.04]" />
+        <ProductImage product={product} className="h-[78px] max-w-[118px] p-1 group-hover/card:scale-[1.035]" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72]">{product.brand}</p>
-        <h3 className="mt-1 line-clamp-2 text-[13px] font-light leading-4 text-[#1F2A44]">{product.name}</h3>
+        <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
+        <h3 className="mt-1 line-clamp-2 text-[13px] font-light leading-5 text-[#1F2A44]">{product.name}</h3>
         {compact ? (
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-[13px] font-medium text-[#1F2A44]">{formatter.format(product.price)} RSD</span>
             {product.oldPrice ? <span className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
           </div>
         ) : (
-          <p className="mt-1 text-sm text-[#6D665B]">{product.category}</p>
+          <p className="mt-1 text-xs text-[#6D665B]">{product.category}</p>
         )}
       </div>
       {compact ? <AddToCartButton product={product} compact className="h-7 w-7" /> : <p className="text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>}
@@ -263,15 +263,15 @@ function HorizontalProduct({ product, compact = false }: { product: (typeof curr
 
 function DeliveryCard() {
   return (
-    <section className="group/card flex items-center gap-4 rounded-[12px] bg-[#1F2A44] p-3.5 text-white shadow-[0_18px_50px_rgba(31,42,68,0.16)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_22px_56px_rgba(31,42,68,0.2)]">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/10">
-        <Truck className="h-6 w-6 text-[#E7E0D4]" />
+    <section className="flex items-center gap-4 bg-[#1F2A44] p-4 text-white">
+      <span className="grid h-10 w-10 shrink-0 place-items-center border border-white/20 bg-white/10">
+        <Truck className="h-5 w-5 text-[#FDFCF8]" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-emerald-100">Brza online porudžbina</p>
-        <h2 className="mt-1 text-base font-semibold leading-tight tracking-[-0.03em]">Dostava i stručno savetovanje bez buke.</h2>
+        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#FDFCF8]">Brza online porudžbina</p>
+        <h2 className="mt-1 text-sm font-light leading-5">Dostava i stručno savetovanje bez buke.</h2>
       </div>
-      <Link href="/kontakt" className="hidden h-9 shrink-0 items-center justify-center rounded-xl bg-[#FDFCF8] px-4 text-xs font-semibold text-[#1F2A44] transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
+      <Link href="/kontakt" className="hidden h-9 shrink-0 items-center justify-center bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
       </Link>
     </section>
@@ -280,14 +280,14 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="min-w-0 border-b border-[#D7C9B7] bg-transparent py-5">
+    <section className="min-w-0 border-b border-[#D7C9B7] bg-transparent py-7">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-medium tracking-[-0.035em] text-[#1F2A44] md:text-xl">Brza kupovina po kategoriji</h2>
-        <Link href="/proizvodi" className="hidden text-sm font-semibold text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
+        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Brza kupovina po kategoriji</h2>
+        <Link href="/proizvodi" className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
           Sve kategorije
         </Link>
       </div>
-      <div className="mt-4 flex w-full min-w-0 gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible">
+      <div className="mt-5 flex w-full min-w-0 gap-6 overflow-x-auto pb-2 lg:justify-between lg:overflow-visible">
         {categories.map((category, index) => {
           const Icon = category.icon;
           const isActive = index === 0;
@@ -298,14 +298,14 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card grid h-[82px] min-w-[132px] place-items-center border border-[#D7C9B7] bg-transparent p-2 text-center transition duration-200 ease-out hover:border-[#6F8F72] hover:bg-[#EEF1E8]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
-                isActive && "border-[#6F8F72] bg-[#EEF1E8]/70"
+                "group/card flex min-w-max items-center gap-2 border-b border-transparent pb-2 text-left transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                isActive && "border-[#6F8F72]"
               )}
             >
-              <span className={cn("grid h-8 w-8 place-items-center rounded-2xl bg-[#FBF8F4] text-[#6F8F72] shadow-sm transition duration-200 ease-out group-hover/card:scale-105", isActive && "bg-[#FDFCF8]")}>
-                <Icon className="h-4.5 w-4.5 transition duration-200 ease-out group-hover/card:-translate-y-0.5" />
+              <span className="grid h-7 w-7 place-items-center text-[#6F8F72]">
+                <Icon className="h-4 w-4" />
               </span>
-              <span className="mt-1 max-w-[112px] text-balance text-[10px] font-bold leading-[12px] text-[#1F2A44]">{category.label}</span>
+              <span className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44]">{category.label}</span>
             </Link>
           );
         })}
@@ -316,14 +316,14 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="border-b border-[#D7C9B7] bg-transparent py-5">
+    <section className="border-b border-[#D7C9B7] bg-transparent py-8">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-medium tracking-[-0.035em] text-[#1F2A44] md:text-xl">Najprodavaniji proizvodi</h2>
-        <Link href="/proizvodi" className="shrink-0 text-sm font-medium text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Najprodavaniji proizvodi</h2>
+        <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Pogledajte sve
         </Link>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2.5 md:mt-4 md:grid-cols-3 md:gap-3 xl:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-5">
         {bestSellers.map((product) => (
           <BestsellerCard key={product.name} product={product} />
         ))}
@@ -334,20 +334,20 @@ function BestSellers() {
 
 function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
   return (
-    <article className="group/card rounded-[13px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 shadow-[0_8px_24px_rgba(76,61,43,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_14px_32px_rgba(76,61,43,0.08)]">
-      <div className="relative grid aspect-[1.05] place-items-center overflow-hidden bg-transparent md:aspect-[1.02]">
+    <article className="group/card">
+      <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-[#FDFCF8]">
         {product.discount ? (
-          <span className={cn("absolute left-2 top-2 z-10 grid h-11 w-11 place-items-center text-[13px] font-extrabold leading-none md:h-12 md:w-12 md:text-[14px]", saleBadgeClass)}>
+          <span className={cn("absolute left-2 top-2 z-10 grid h-9 w-9 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[92px] w-full p-2 group-hover/card:scale-[1.04] md:h-[118px] md:p-3" />
+        <ProductImage product={product} className="h-[116px] w-full p-3 group-hover/card:scale-[1.03] md:h-[142px] md:p-4" />
       </div>
-      <div className="px-1 pb-1 pt-2 md:pt-3">
-        <p className="truncate text-[10px] font-medium uppercase tracking-[0.16em] text-[#6F8F72]">{product.brand}</p>
-        <h3 className="mt-1 line-clamp-2 min-h-8 text-[12px] font-light leading-4 text-[#1F2A44] md:text-[13px]">{product.name}</h3>
+      <div className="pt-3">
+        <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
+        <h3 className="mt-2 line-clamp-2 min-h-9 text-[13px] font-light leading-5 text-[#1F2A44]">{product.name}</h3>
         <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.info}</p>
-        <div className="mt-2 flex items-end justify-between gap-2">
+        <div className="mt-3 flex items-end justify-between gap-2">
           <div>
             <p className="text-[13px] font-medium text-[#1F2A44] md:text-sm">{formatter.format(product.price)} RSD</p>
             {product.oldPrice ? <p className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
@@ -361,23 +361,23 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
 
 function EducationSection() {
   return (
-    <section className="border-y border-[#D7C9B7] bg-transparent py-4">
+    <section className="border-y border-[#D7C9B7] bg-transparent py-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-medium tracking-[-0.035em] text-[#1F2A44]">Saveti i edukacija</h2>
-        <Link href="/blog" className="text-xs font-medium text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Saveti i edukacija</h2>
+        <Link href="/blog" className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Pogledajte sve
         </Link>
       </div>
-      <div className="mt-3 space-y-3">
+      <div className="mt-4 space-y-3">
         {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[70px_1fr] gap-3 rounded-[14px] border border-[#E5D8C7] bg-[#F8F2E8] p-2 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#C8D5C7] hover:shadow-[0_12px_28px_rgba(76,61,43,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
-            <div className="relative h-16 overflow-hidden rounded-2xl bg-slate-50">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[68px_1fr] gap-3 border-b border-[#ECE6DD] pb-3 transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+            <div className="relative h-16 overflow-hidden bg-[#FDFCF8]">
               <Image src={post.image} alt={post.title} fill className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>
             <div className="min-w-0 py-1">
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{post.category}</span>
-                <span className="text-[11px] text-slate-400">{post.readTime}</span>
+                <span className="bg-[#EEF1E8] px-2 py-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#6F8F72]">{post.category}</span>
+                <span className="text-[11px] text-[#6D665B]">{post.readTime}</span>
               </div>
               <h3 className="mt-2 line-clamp-2 text-[13px] font-light leading-4 text-[#1F2A44]">{post.title}</h3>
             </div>
