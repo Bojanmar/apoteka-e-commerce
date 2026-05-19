@@ -48,7 +48,7 @@ export function FilterSidebar({
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
 
   return (
-    <aside className="rounded-[1.8rem] border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_48px_rgba(76,61,43,0.05)]">
+    <aside className="border border-[#E5D8C7] bg-[#FBF8F1] p-5 shadow-[0_18px_48px_rgba(76,61,43,0.05)]">
       <div className="mb-5 border-b border-[#F1EADF] pb-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Shop filteri</p>
         <p className="mt-2 text-sm leading-6 text-[#6D665B]">Otvorite samo deo koji vam treba i filtrirajte bez guzve u interfejsu.</p>

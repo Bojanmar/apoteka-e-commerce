@@ -1,12 +1,9 @@
 import { Suspense } from "react";
-import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { FilterSidebar } from "@/components/filter-sidebar";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-grid";
-import { SearchBar } from "@/components/search-bar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
@@ -27,6 +24,14 @@ const categoryFilters = [
     type: "category",
   })),
 ];
+
+const filterLabels: Record<string, string> = {
+  akcija: "Akcije",
+  dostupno: "Dostupno online",
+  popularno: "Popularno",
+  preporuka: "Preporuka farmaceuta",
+  novo: "Novo u ponudi",
+};
 
 function productsHref(params: { category?: string; subcategory?: string; filter?: string }) {
   const searchParams = new URLSearchParams();
@@ -57,33 +62,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     if (activeFilter === "novo") return index >= products.length - 4;
     return true;
   });
+  const listingTitle = activeSubcategory ?? (activeCategory ? toTitleCase(activeCategory) : activeFilter ? filterLabels[activeFilter] ?? "Proizvodi" : "Svi proizvodi");
 
   return (
     <PageShell>
-      <section className="bg-[#FBF8F4] px-3 py-3 md:px-6 md:py-6">
+      <section className="bg-[#F6F1EA] px-3 py-5 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
-          <div className="relative overflow-hidden rounded-[20px] border border-[#ECE6DD] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F2_100%)] p-5 shadow-[0_20px_52px_rgba(76,61,43,0.05)] md:p-8">
-            <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute right-[10%] top-8 z-0 hidden h-72 w-72 text-[#6F8F72] lg:block xl:right-[12%] xl:h-80 xl:w-80">
-              <span className="absolute left-1/2 top-0 h-full w-[34%] -translate-x-1/2 rounded-[28px] bg-current" />
-              <span className="absolute left-0 top-1/2 h-[34%] w-full -translate-y-1/2 rounded-[28px] bg-current" />
-            </div>
-
-            <div className="relative z-10 max-w-4xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Prodavnica</p>
-              <h1 className="mt-3 text-4xl font-medium tracking-[-0.05em] text-[#1F2A44] md:text-[4rem] md:leading-[0.98]">
-                Proizvodi za zdravlje, negu i porodicnu rutinu.
-              </h1>
-              <p className="mt-4 max-w-3xl text-base leading-8 text-[#5A6579] md:text-[1.15rem]">
-                Filtrirajte brzo, skenirajte lako i dodajte u korpu bez nepotrebnog trenja.
-              </p>
-            </div>
-
-            <div className="relative z-10 mt-6 border-t border-[#EEE7DC] pt-5">
-              <SearchBar variant="shop" />
-            </div>
-
-            <div className="relative z-10 mt-6 overflow-x-auto border-t border-[#EEE7DC] pb-1 pt-5">
-              <nav className="flex min-w-max items-center gap-8 border-b border-[#D9D1C5] pb-3 md:min-w-0 md:flex-wrap md:gap-9">
+          <div className="border-b border-[#D7C9B7] pb-5">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+              <nav className="flex min-w-0 gap-7 overflow-x-auto text-[13px] uppercase tracking-[0.18em] md:gap-9">
                 {categoryFilters.map((filter) => {
                   const isAll = filter.type === "all";
                   const isFilter = filter.type === "filter";
@@ -109,29 +96,30 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     <Link
                       key={filter.key}
                       href={href}
-                      className={cn(
-                        "relative shrink-0 whitespace-nowrap pb-3 text-[15px] font-medium uppercase tracking-[0.08em] text-[#7A746B] transition hover:text-[#1F2A44]",
-                        "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#1F2A44] after:transition-transform",
-                        active && "text-[#1F2A44] after:scale-x-100"
-                      )}
+                      className={cn("shrink-0 text-[#8A8177] transition hover:text-[#1F2A44]", active && "text-[#1F2A44]")}
                     >
                       {filter.label}
                     </Link>
                   );
                 })}
               </nav>
-            </div>
-          </div>
 
-          <div className="mt-3 flex flex-row items-center justify-between gap-3 md:mt-5">
-            <div className="flex items-center gap-3 text-sm text-slate-500">
-              <SlidersHorizontal className="h-4 w-4 text-[#6F8F72]" />
-              Prikazano {filteredProducts.length} proizvoda
+              <div className="flex shrink-0 items-center gap-7">
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
+                <div className="hidden items-center gap-4 text-[13px] uppercase tracking-[0.18em] text-[#1F2A44] sm:flex">
+                  <span>Prikaz</span>
+                  <span className="text-[#1F2A44]">{filteredProducts.length}</span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
+
+            <h1 className="mt-12 text-center text-[13px] font-medium uppercase tracking-[0.22em] text-[#1F2A44]">
+              {listingTitle}
+            </h1>
+
+            <div className="mt-7 flex justify-end">
               <Select defaultValue="Preporuceno">
-                <SelectTrigger className="h-9 w-[150px] rounded-full border-[#EEE9E1] bg-[#FDFCF8] text-xs md:w-[190px] md:text-sm">
+                <SelectTrigger className="h-9 w-[160px] rounded-none border-[#D7C9B7] bg-transparent text-xs uppercase tracking-[0.12em] md:w-[190px]">
                   <SelectValue placeholder="Sortiranje" />
                 </SelectTrigger>
                 <SelectContent>
@@ -144,10 +132,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
           </div>
 
-          <div className="mt-3 grid gap-4 md:mt-5 lg:grid-cols-[280px_1fr] lg:gap-5">
-            <div className="hidden lg:block">
-              <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
-            </div>
+          <div className="mt-8">
             <Suspense fallback={<LoadingSkeleton />}>
               <ProductGrid products={filteredProducts} />
             </Suspense>

@@ -145,7 +145,7 @@ const advicePosts = [
 export default function Home() {
   return (
     <PageShell>
-      <div className="bg-[#FBF8F4] px-3 md:px-6">
+      <div className="bg-[#F6F1EA] px-3 md:px-6">
         <div className="mx-auto grid max-w-[1480px] gap-3 py-3 md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
           <div className="min-w-0 space-y-3">
             <HeroSection />
@@ -169,8 +169,8 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden rounded-[18px] bg-[#FDFCF8] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
-      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-8 top-8 z-0 hidden h-56 w-56 text-[#6F8F72] md:block lg:left-[32%] lg:top-2 lg:h-64 lg:w-64">
+    <section className="relative overflow-hidden rounded-[18px] bg-[#FBF8F1] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
+      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute -left-8 top-8 z-0 hidden h-56 w-56 text-[#6F8F72] md:block lg:left-[32%] lg:top-2 lg:h-60 lg:w-60">
         <span className="absolute left-1/2 top-0 h-full w-[34%] -translate-x-1/2 rounded-[24px] bg-current" />
         <span className="absolute left-0 top-1/2 h-[34%] w-full -translate-y-1/2 rounded-[24px] bg-current" />
       </div>
@@ -216,7 +216,7 @@ function HeroSection() {
 
 function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
-    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-4 shadow-[0_12px_34px_rgba(76,61,43,0.05)] md:p-4">
+    <section className="rounded-[16px] border border-[#E5D8C7] bg-[#FBF8F1] p-4 shadow-[0_12px_34px_rgba(76,61,43,0.05)] md:p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-emerald-700">Aktuelno za vas</p>
         <Link href="/proizvodi" className="text-xs font-semibold text-slate-500 transition duration-200 ease-out hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -280,7 +280,7 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="min-w-0 rounded-[16px] bg-[#FDFCF8] p-4 shadow-[0_14px_45px_rgba(76,61,43,0.05)] md:p-4">
+    <section className="min-w-0 rounded-[16px] bg-[#FBF8F1] p-4 shadow-[0_14px_45px_rgba(76,61,43,0.05)] md:p-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold tracking-tight text-[#1F2A44]">Brza kupovina po kategoriji</h2>
         <Link href="/proizvodi" className="hidden text-sm font-semibold text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
@@ -316,7 +316,7 @@ function CategoryShortcuts() {
 
 function BestSellers() {
   return (
-    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.045)] md:p-3.5">
+    <section className="rounded-[16px] border border-[#E5D8C7] bg-[#FBF8F1] p-3 shadow-[0_12px_34px_rgba(76,61,43,0.045)] md:p-3.5">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-base font-semibold tracking-[-0.035em] text-slate-950 md:text-xl">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-sm font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
@@ -361,7 +361,7 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
 
 function EducationSection() {
   return (
-    <section className="rounded-[16px] border border-[#F4F1E9] bg-[#FDFCF8] p-3.5 shadow-[0_14px_38px_rgba(76,61,43,0.05)]">
+    <section className="rounded-[16px] border border-[#E5D8C7] bg-[#FBF8F1] p-3.5 shadow-[0_14px_38px_rgba(76,61,43,0.05)]">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold tracking-tight text-slate-950">Saveti i edukacija</h2>
         <Link href="/blog" className="text-xs font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">

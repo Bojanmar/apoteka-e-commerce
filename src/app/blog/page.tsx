@@ -18,9 +18,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
   return (
     <PageShell>
-      <section className="bg-[#f7f5ef] px-4 py-6 md:px-6">
-        <div className="mx-auto max-w-[1320px]">
-          <div className="rounded-[18px] border border-emerald-950/10 bg-white p-4 md:p-6">
+      <section className="bg-[#F6F1EA] px-3 py-3 md:px-6 md:py-5">
+        <div className="mx-auto max-w-[1480px]">
+          <div className="rounded-[18px] border border-[#E5D8C7] bg-[#FBF8F1] p-5 shadow-[0_18px_46px_rgba(76,61,43,0.05)] md:p-6">
             <SectionHeading
               eyebrow="Saveti i edukacija"
               title="Stručni vodiči za informisan izbor."
