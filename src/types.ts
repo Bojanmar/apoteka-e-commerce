@@ -58,4 +58,8 @@ export type Location = {
   city: string;
   phone: string;
   hours: string;
+  email: string;
+  image: string;
+  mapEmbed: string;
+  mapsHref: string;
 };
