@@ -141,8 +141,8 @@ const advicePosts = [
 export default function Home() {
   return (
     <PageShell>
-      <div className="bg-[#f7f5ef] px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1480px] gap-3 bg-white/70 py-3 shadow-[0_24px_90px_rgba(15,23,42,0.06)] md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
+      <div className="bg-[#F6F1E8] px-3 md:px-6">
+        <div className="mx-auto grid max-w-[1480px] gap-3 py-3 md:gap-6 md:py-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(360px,1fr)]">
           <div className="min-w-0 space-y-3">
             <HeroSection />
             <div className="xl:hidden">
@@ -165,32 +165,32 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="overflow-hidden rounded-[16px] border border-[#D8CDBB] bg-[#FBF8F1] shadow-[0_16px_50px_rgba(76,61,43,0.06)] md:rounded-[18px] md:rounded-r-[8px]">
-      <div className="grid gap-3 p-4 md:gap-5 md:p-6 lg:min-h-[292px] lg:grid-cols-[1.37fr_0.63fr] lg:p-6">
+    <section className="overflow-hidden rounded-[18px] bg-[#FBF8F1] shadow-[0_18px_54px_rgba(76,61,43,0.06)]">
+      <div className="grid gap-5 p-5 md:p-7 lg:min-h-[312px] lg:grid-cols-[1.28fr_0.72fr] lg:p-8">
         <div className="flex flex-col justify-center">
-          <p className="w-fit rounded-full border border-emerald-900/10 bg-emerald-50 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-emerald-700">
+          <p className="w-fit rounded-full border border-[#D8CDBB] bg-[#EEF1E8] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
-          <h1 className="mt-3 max-w-4xl text-[28px] font-bold leading-[1.04] tracking-[-0.05em] text-slate-950 md:mt-4 md:text-[34px] xl:text-[36px]">
+          <h1 className="mt-3 max-w-4xl text-[28px] font-bold leading-[1.04] tracking-[-0.05em] text-[#1F2A44] md:mt-4 md:text-[38px] xl:text-[42px]">
             Pouzdana online apoteka
-            <span className="block text-emerald-700">za svakodnevnu negu i zdravlje.</span>
+            <span className="block text-[#6F8F72]">za svakodnevnu negu i zdravlje.</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-5 text-slate-500 md:mt-3">
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#586173] md:text-[15px]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-3 flex h-10 max-w-[520px] items-center rounded-xl border border-[#D8CDBB] bg-[#FBF8F1] pl-4 shadow-[0_16px_45px_rgba(76,61,43,0.08)] md:mt-4">
-            <Tablets className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+          <form className="mt-5 flex h-11 max-w-[560px] items-center rounded-full border border-[#D8CDBB] bg-[#F6F1E8] pl-4 shadow-[0_14px_34px_rgba(76,61,43,0.06)]">
+            <Tablets className="h-5 w-5 text-[#6F8F72]" aria-hidden="true" />
             <Input
               className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-xs shadow-none placeholder:text-slate-400 focus-visible:ring-0 md:text-sm"
               placeholder="Pretražite vitamine, negu kože, bebi program..."
               aria-label="Pretraga u hero sekciji"
             />
-            <Button className="mr-1 h-8 rounded-xl bg-emerald-700 px-5 text-xs text-white transition duration-200 ease-out hover:scale-[1.02] hover:bg-emerald-800 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-600/35">Traži</Button>
+            <Button className="mr-1 h-9 rounded-full bg-[#1F2A44] px-6 text-xs text-white transition duration-200 ease-out hover:scale-[1.02] hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
           </form>
           <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-xs font-semibold text-slate-950">Popularno:</span>
             {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
-              <Link key={chip} href="/proizvodi" className="rounded-full border border-emerald-950/10 bg-white px-3 py-1 text-[11px] font-medium text-slate-600 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-200 hover:text-emerald-800 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35">
+              <Link key={chip} href="/proizvodi" className="rounded-full border border-[#D8CDBB] bg-[#FBF8F1] px-3 py-1 text-[11px] font-medium text-[#4D5363] transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:text-[#1F2A44] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
               </Link>
             ))}
@@ -266,14 +266,14 @@ function DeliveryCard() {
 
 function CategoryShortcuts() {
   return (
-    <section className="min-w-0 rounded-[16px] bg-white p-3 shadow-[0_14px_45px_rgba(15,54,44,0.04)] md:p-3.5">
+    <section className="min-w-0 rounded-[16px] bg-[#FBF8F1] p-4 shadow-[0_14px_45px_rgba(76,61,43,0.05)] md:p-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold tracking-tight text-slate-950">Brza kupovina po kategoriji</h2>
-        <Link href="/proizvodi" className="hidden text-sm font-semibold text-emerald-700 transition duration-200 ease-out hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 sm:inline">
+        <h2 className="text-base font-semibold tracking-tight text-[#1F2A44]">Brza kupovina po kategoriji</h2>
+        <Link href="/proizvodi" className="hidden text-sm font-semibold text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
           Sve kategorije
         </Link>
       </div>
-      <div className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-9 lg:overflow-visible">
+      <div className="mt-4 flex w-full min-w-0 gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible">
         {categories.map((category, index) => {
           const Icon = category.icon;
           const isActive = index === 0;
@@ -284,14 +284,14 @@ function CategoryShortcuts() {
               href={category.href}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "group/card grid h-[66px] min-w-[78px] place-items-center rounded-xl border border-slate-100 bg-white p-1.5 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50/60 hover:shadow-[0_12px_28px_rgba(15,54,44,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 md:h-[74px] md:min-w-[84px] lg:min-w-0",
-                isActive && "border-emerald-200 bg-emerald-50/70"
+                "group/card grid h-[82px] min-w-[132px] place-items-center rounded-xl border border-[#D8CDBB] bg-[#FBF8F1] p-2 text-center transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#6F8F72] hover:bg-[#EEF1E8]/70 hover:shadow-[0_12px_28px_rgba(76,61,43,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
+                isActive && "border-[#6F8F72] bg-[#EEF1E8]"
               )}
             >
-              <span className={cn("grid h-8 w-8 place-items-center rounded-2xl bg-white text-emerald-700 shadow-sm transition duration-200 ease-out group-hover/card:scale-105", isActive && "bg-emerald-100")}>
+              <span className={cn("grid h-8 w-8 place-items-center rounded-2xl bg-[#F6F1E8] text-[#6F8F72] shadow-sm transition duration-200 ease-out group-hover/card:scale-105", isActive && "bg-[#FBF8F1]")}>
                 <Icon className="h-4.5 w-4.5 transition duration-200 ease-out group-hover/card:-translate-y-0.5" />
               </span>
-              <span className="mt-1 text-[10px] font-bold leading-[12px] text-slate-950">{category.label}</span>
+              <span className="mt-1 max-w-[112px] text-balance text-[10px] font-bold leading-[12px] text-[#1F2A44]">{category.label}</span>
             </Link>
           );
         })}

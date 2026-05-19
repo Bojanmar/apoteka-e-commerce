@@ -24,17 +24,23 @@ const pillFilters = [
 ];
 
 type ProductsPageProps = {
-  searchParams?: Promise<{ filter?: string; category?: string }>;
+  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const activeFilter = params?.filter;
   const activeCategory = params?.category;
+  const activeSubcategory = params?.subcategory;
   const filteredProducts = products.filter((product, index) => {
     if (activeFilter === "akcija") return Boolean(product.discount);
+    if (activeFilter === "dostupno") return product.available;
     if (activeFilter === "popularno") return index < 4 || product.tags.includes("imunitet");
-    if (activeCategory) return product.category === activeCategory;
+    if (activeFilter === "preporuka") return index < 4 || product.brand === "Apotekar Select";
+    if (activeFilter === "novo") return index >= products.length - 4;
+    if (activeCategory) {
+      return product.category === activeCategory;
+    }
     return true;
   });
   const activeKey = activeCategory ?? activeFilter ?? "all";
@@ -74,7 +80,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               Prikazano {filteredProducts.length} proizvoda
             </div>
             <div className="flex items-center gap-2">
-              <MobileFilterDrawer />
+              <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
               <Select defaultValue="Preporučeno">
                 <SelectTrigger className="h-9 w-[150px] rounded-full border-emerald-950/10 bg-white text-xs md:w-[190px] md:text-sm">
                   <SelectValue placeholder="Sortiranje" />
@@ -91,7 +97,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
           <div className="mt-3 grid gap-4 md:mt-5 lg:grid-cols-[280px_1fr] lg:gap-5">
             <div className="hidden lg:block">
-              <FilterSidebar />
+              <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
             </div>
             <Suspense fallback={<LoadingSkeleton />}>
               <ProductGrid products={filteredProducts} />
