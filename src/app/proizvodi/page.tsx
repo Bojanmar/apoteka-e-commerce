@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
             <div className="flex flex-col gap-5 md:flex-row md:items-center">
-              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[13px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] md:gap-6 xl:gap-8">
+              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44] md:gap-6 xl:gap-8">
                 {categoryFilters.map((filter) => {
                   const isAll = filter.type === "all";
                   const isFilter = filter.type === "filter";
@@ -109,7 +109,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
               <div className="ml-auto flex shrink-0 items-center gap-7">
                 <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} activeView={activeView} />
-                <div className="hidden items-center gap-4 text-[13px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] sm:flex">
+                <div className="hidden items-center gap-4 text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>
                   {["4", "8"].map((view) => (
                     <Link

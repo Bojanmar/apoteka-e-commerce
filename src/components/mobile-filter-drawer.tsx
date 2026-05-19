@@ -17,7 +17,7 @@ export function MobileFilterDrawer({
 }) {
   return (
     <Sheet>
-      <SheetTrigger className="inline-flex h-9 items-center justify-center gap-2 rounded-none border-0 bg-transparent px-0 text-[13px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] transition hover:text-[#6F8F72]">
+      <SheetTrigger className="inline-flex h-9 items-center justify-center gap-2 rounded-none border-0 bg-transparent px-0 text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44] transition hover:text-[#6F8F72]">
         <SlidersHorizontal className="h-4 w-4" />
         Filteri
       </SheetTrigger>
