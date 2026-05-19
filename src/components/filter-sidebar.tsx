@@ -156,7 +156,7 @@ function FilterSection({
       <div className="text-[12px] uppercase tracking-[0.14em] text-[#1F2A44]">
         <span>|{index}|</span> <span>{title}</span>
       </div>
-      <div className="pl-20 sm:pl-36">{children}</div>
+      <div className="pl-10 sm:pl-20">{children}</div>
     </section>
   );
 }
@@ -176,7 +176,7 @@ function FilterOption({
     <Link
       href={href}
       className={cn(
-        "grid grid-cols-[12px_minmax(0,1fr)_auto] items-start gap-5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
+        "grid grid-cols-[12px_minmax(0,1fr)_auto] items-start gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
         active && "font-medium text-[#6F8F72]"
       )}
     >

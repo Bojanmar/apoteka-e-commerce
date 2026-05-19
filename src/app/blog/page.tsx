@@ -32,8 +32,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                   key={filter}
                   href={filter === "Sve" ? "/blog" : `/blog?category=${encodeURIComponent(filter)}`}
                   className={cn(
-                    "border-b border-transparent pb-1 text-[12px] font-normal uppercase tracking-[0.16em] text-[#1F2A44] opacity-55 transition hover:border-[#6F8F72] hover:text-[#6F8F72] hover:opacity-100",
-                    activeCategory === filter && "border-[#6F8F72] text-[#6F8F72] opacity-100"
+                    "border-b border-transparent pb-1 text-[12px] font-normal uppercase tracking-[0.16em] text-[#1F2A44] opacity-55 transition hover:border-[#1F2A44] hover:opacity-100",
+                    activeCategory === filter && "border-[#1F2A44] opacity-100"
                   )}
                 >
                   {filter}

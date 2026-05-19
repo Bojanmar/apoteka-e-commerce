@@ -169,7 +169,7 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[386px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8]">
+    <section className="relative min-h-[386px] overflow-hidden border border-[#ECE6DD] bg-[#FDFCF8] shadow-[0_18px_48px_rgba(31,42,68,0.035)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
@@ -221,7 +221,7 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
   return (
     <section className={cn("bg-transparent", compact ? "py-4" : "h-[386px] py-5")}>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Aktuelno za vas</p>
+        <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Aktuelno za vas</p>
         <Link href="/proizvodi" className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Sve
         </Link>
