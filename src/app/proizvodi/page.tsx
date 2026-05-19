@@ -7,7 +7,6 @@ import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-grid";
 import { SearchBar } from "@/components/search-bar";
-import { SectionHeading } from "@/components/section-heading";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { categories } from "@/data/categories";
 import { products } from "@/data/products";
@@ -55,22 +54,28 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <PageShell>
       <section className="bg-[#FBF8F4] px-3 py-3 md:px-6 md:py-6">
         <div className="mx-auto max-w-[1480px]">
-          <div className="rounded-[16px] border border-[#F1EEE7] bg-[#FDFCF8] p-3 shadow-[0_10px_30px_rgba(76,61,43,0.04)] md:rounded-[18px] md:p-5">
-            <SectionHeading
-              eyebrow="Prodavnica"
-              title="Proizvodi za zdravlje, negu i porodičnu rutinu."
-              description="Filtrirajte brzo, skenirajte lako i dodajte u korpu bez nepotrebnog trenja."
-            />
-            <div className="mt-3 md:mt-4">
-              <SearchBar />
+          <div className="rounded-[20px] border border-[#ECE6DD] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F2_100%)] p-5 shadow-[0_20px_52px_rgba(76,61,43,0.05)] md:p-8">
+            <div className="max-w-4xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Prodavnica</p>
+              <h1 className="mt-3 text-4xl font-medium tracking-[-0.05em] text-[#1F2A44] md:text-[4rem] md:leading-[0.98]">
+                Proizvodi za zdravlje, negu i porodicnu rutinu.
+              </h1>
+              <p className="mt-4 max-w-3xl text-base leading-8 text-[#5A6579] md:text-[1.15rem]">
+                Filtrirajte brzo, skenirajte lako i dodajte u korpu bez nepotrebnog trenja.
+              </p>
             </div>
-            <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto pb-1 md:mt-4 md:flex-wrap md:overflow-visible md:pb-0">
+
+            <div className="mt-6 border-t border-[#EEE7DC] pt-5">
+              <SearchBar variant="shop" />
+            </div>
+
+            <div className="mt-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
               {pillFilters.map((filter) => (
                 <Link
                   key={filter.href}
                   href={filter.href}
                   className={cn(
-                    "shrink-0 rounded-full border border-[#EEE9E1] bg-[#FDFCF8] px-3 py-1.5 text-sm font-medium text-[#4D5363] transition hover:border-[#BFCFBF] hover:bg-[#F9F6F0] hover:text-[#1F2A44] md:px-3.5 md:py-2",
+                    "shrink-0 rounded-full border border-[#E7E0D5] bg-[#FCFAF6] px-4 py-2 text-[15px] font-medium text-[#4D5363] transition hover:border-[#C9D4C7] hover:bg-[#F8F4EE] hover:text-[#1F2A44]",
                     activeKey === filter.key && "border-[#6F8F72] bg-[#6F8F72] text-white hover:bg-[#637F66] hover:text-white"
                   )}
                 >
@@ -87,14 +92,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
             <div className="flex items-center gap-2">
               <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSubcategory={activeSubcategory} />
-              <Select defaultValue="Preporučeno">
+              <Select defaultValue="Preporuceno">
                 <SelectTrigger className="h-9 w-[150px] rounded-full border-[#EEE9E1] bg-[#FDFCF8] text-xs md:w-[190px] md:text-sm">
                   <SelectValue placeholder="Sortiranje" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Preporučeno">Preporučeno</SelectItem>
-                  <SelectItem value="Cena rastuće">Cena rastuće</SelectItem>
-                  <SelectItem value="Cena opadajuće">Cena opadajuće</SelectItem>
+                  <SelectItem value="Preporuceno">Preporuceno</SelectItem>
+                  <SelectItem value="Cena rastuce">Cena rastuce</SelectItem>
+                  <SelectItem value="Cena opadajuce">Cena opadajuce</SelectItem>
                   <SelectItem value="Najnovije">Najnovije</SelectItem>
                 </SelectContent>
               </Select>

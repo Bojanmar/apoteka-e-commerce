@@ -37,7 +37,11 @@ export function FilterSidebar({
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
 
   return (
-    <aside className="rounded-[1.6rem] border border-[#F1EEE7] bg-[#FDFCF8] p-5 shadow-[0_12px_34px_rgba(76,61,43,0.04)]">
+    <aside className="rounded-[1.8rem] border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_48px_rgba(76,61,43,0.05)]">
+      <div className="mb-5 border-b border-[#F1EADF] pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Shop filteri</p>
+        <p className="mt-2 text-sm leading-6 text-[#6D665B]">Otvorite samo deo koji vam treba i filtrirajte bez guzve u interfejsu.</p>
+      </div>
       <FilterSection
         index="01"
         title="Kategorije"
@@ -111,7 +115,7 @@ function FilterSection({
   children: ReactNode;
 }) {
   return (
-    <section className="border-t border-[#F4F2E9] first:border-t-0">
+    <section className="border-t border-[#F1EADF] first:border-t-0">
       <button
         type="button"
         onClick={onToggle}
@@ -119,12 +123,12 @@ function FilterSection({
         aria-expanded={open}
       >
         <div className="flex items-center gap-3">
-          <span className="text-[11px] tracking-[0.18em] text-[#1F2A44]">{index}</span>
-          <span className="text-sm font-medium text-[#1F2A44]">{title}</span>
+          <span className="text-[11px] tracking-[0.18em] text-[#738094]">{index}</span>
+          <span className="text-base font-medium text-[#1F2A44]">{title}</span>
         </div>
         <ChevronDown className={cn("h-4 w-4 text-[#1F2A44] transition-transform duration-200", open && "rotate-180")} />
       </button>
-      {open ? <div className="pb-4 pl-9">{children}</div> : null}
+      {open ? <div className="pb-4 pl-9 pr-1">{children}</div> : null}
     </section>
   );
 }

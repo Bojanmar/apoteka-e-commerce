@@ -13,16 +13,25 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
 
   return (
     <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-8 shadow-[0_18px_52px_rgba(76,61,43,0.06)] lg:sticky lg:top-28">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
+      {checkout ? (
+        <div className="border-b border-[#EEE7DC] pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Placanje</p>
+          <h2 className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
+        </div>
+      ) : (
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sazetak</h2>
+      )}
       <div className="mt-8 grid gap-4 text-sm text-[#6D665B]">
         <div className="flex justify-between"><span>Proizvodi</span><span className="text-[#1F2A44]">{count}</span></div>
         <div className="flex justify-between"><span>Medjuzbir</span><span className="text-[#1F2A44]">{formatter.format(subtotal)} RSD</span></div>
         <div className="flex justify-between"><span>Dostava</span><span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span></div>
       </div>
       <Separator className="my-8 bg-[#ECE6DD]" />
-      <div className="flex items-center justify-between text-[2rem] font-medium text-[#1F2A44]">
-        <span>Ukupno</span>
-        <span>{formatter.format(total)} RSD</span>
+      <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">
+        <span className="text-[2rem] font-medium tracking-[-0.04em]">Ukupno</span>
+        <span className="whitespace-nowrap text-[2.3rem] font-medium tracking-[-0.05em] tabular-nums">
+          {formatter.format(total)} <span className="text-base uppercase tracking-[0.16em] text-[#586173]">RSD</span>
+        </span>
       </div>
       <p className="mt-4 text-sm leading-7 text-[#586173]">Cena je informativna za demo. Finalni trosak se potvrdjuje u koraku placanja.</p>
 
