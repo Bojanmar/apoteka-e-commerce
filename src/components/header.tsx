@@ -38,6 +38,8 @@ const trustItems = [
   { label: "Sigurno plaćanje", icon: CreditCard },
 ];
 
+const categoryNavItems = productMenuItems;
+
 export function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -175,20 +177,45 @@ export function Header() {
         </div>
       </div>
 
-      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4] text-[#1F2A44]">
-        <div className="mx-auto flex h-7 max-w-[1480px] items-center gap-5 overflow-x-auto px-3 text-[10px] font-medium md:h-8 md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
-          {trustItems.map((item) => {
-            const Icon = item.icon;
+      <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4]">
+        <nav aria-label="Kategorije" className="mx-auto flex h-10 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] md:h-11 md:justify-center md:px-6 md:text-[10.5px] xl:gap-10">
+          {categoryNavItems.map((item) => {
+            const isActive = item.href === "/proizvodi" ? pathname === "/proizvodi" : false;
 
             return (
-              <span key={item.label} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <Icon className="h-3.5 w-3.5 text-[#6F8F72]" />
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "shrink-0 whitespace-nowrap transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                  isActive && "text-[#6F8F72]"
+                )}
+              >
                 {item.label}
-              </span>
+              </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
     </header>
+  );
+}
+
+export function TrustStrip() {
+  return (
+    <section className="border-y border-[#ECE6DD]/70 bg-[#FBF8F4] text-[#1F2A44]" aria-label="Poverenje i usluge">
+      <div className="mx-auto flex h-11 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[10px] font-medium md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
+        {trustItems.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <span key={item.label} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+              <Icon className="h-3.5 w-3.5 text-[#6F8F72]" />
+              {item.label}
+            </span>
+          );
+        })}
+      </div>
+    </section>
   );
 }
