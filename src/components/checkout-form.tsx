@@ -1,13 +1,12 @@
 import { CreditCard, Truck, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export function CheckoutForm() {
   return (
-    <form className="grid gap-8">
+    <form id="checkout-form" className="grid gap-8">
       <CheckoutSection icon={UserRound} title="Kontakt informacije">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Ime i prezime" placeholder="Unesite ime" />
@@ -44,8 +43,6 @@ export function CheckoutForm() {
           </label>
         </div>
       </CheckoutSection>
-
-      <Button className="h-12 rounded-none bg-[#1F2A44] text-white hover:bg-[#24324A]">Potvrdi porudzbinu</Button>
     </form>
   );
 }

@@ -21,9 +21,9 @@ export default function ContactPage() {
             Za pitanja o porudzbini, dostupnosti proizvoda ili savet farmaceuta, posaljite nam poruku ili nas posetite u jednoj od apoteka.
           </p>
 
-          <div className="mt-10 grid gap-8">
+          <div className="mt-10 grid gap-8 lg:grid-cols-2">
             {locations.map((location) => (
-              <article key={location.id} className="grid gap-6 border-t border-[#D8D1C6] pt-6 lg:grid-cols-[1.1fr_0.9fr]">
+              <article key={location.id} className="grid gap-6 border-t border-[#D8D1C6] pt-6">
                 <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
                   <div className="overflow-hidden rounded-[1.2rem] bg-[#FDFCF8]">
                     <div className="relative aspect-[4/4.2]">
@@ -51,7 +51,7 @@ export default function ContactPage() {
                   <iframe
                     title={`${location.name} Google Maps`}
                     src={location.mapEmbed}
-                    className="h-[360px] w-full border-0"
+                    className="h-[300px] w-full border-0"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                   />
