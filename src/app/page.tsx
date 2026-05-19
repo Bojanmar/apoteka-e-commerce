@@ -16,6 +16,10 @@ const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
 const saleBadgeClass = "rounded-full bg-[#9B6A4F] text-white shadow-[0_8px_18px_rgba(91,61,45,0.16)]";
 
+function toTitleCase(value: string) {
+  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 const currentProducts = [
   {
     id: "p1",
@@ -125,7 +129,7 @@ const bestSellers = [
 
 const categories = [
   ...mainCategories.map((category) => ({
-    label: category.name,
+    label: toTitleCase(category.name),
     icon: category.icon,
     href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
   })),
