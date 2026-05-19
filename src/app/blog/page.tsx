@@ -26,14 +26,14 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               title="Stručni vodiči za informisan izbor."
               description="Praktični tekstovi o suplementima, ishrani, prevenciji i svakodnevnoj nezi, zasnovani na edukativnom sadržaju apoteke."
             />
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 border-t border-[#D8D1C6] pt-4">
               {filters.map((filter) => (
                 <Link
                   key={filter}
                   href={filter === "Sve" ? "/blog" : `/blog?category=${encodeURIComponent(filter)}`}
                   className={cn(
-                    "border border-[#ECE6DD] bg-[#FDFCF8] px-3.5 py-2 text-sm font-medium text-[#1F2A44] transition hover:border-[#6F8F72] hover:text-[#6F8F72]",
-                    activeCategory === filter && "border-[#6F8F72] bg-[#6F8F72] text-white hover:bg-[#6F8F72] hover:text-white"
+                    "border-b border-transparent pb-1 text-[12px] font-normal uppercase tracking-[0.16em] text-[#1F2A44] opacity-55 transition hover:border-[#6F8F72] hover:text-[#6F8F72] hover:opacity-100",
+                    activeCategory === filter && "border-[#6F8F72] text-[#6F8F72] opacity-100"
                   )}
                 >
                   {filter}

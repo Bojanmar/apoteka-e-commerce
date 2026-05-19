@@ -76,8 +76,27 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <section className="bg-[#FBF8F4] px-3 py-5 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
-            <div className="flex flex-col gap-5 md:flex-row md:items-center">
-              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[13px] font-medium uppercase leading-tight tracking-[0.18em] text-[#1F2A44] md:gap-6 xl:gap-8">
+            <div className="grid gap-4">
+              <div className="flex items-center justify-between gap-6">
+                <p className="shrink-0 text-[11px] font-normal uppercase tracking-[0.2em] text-[#6F8F72]">Kategorije</p>
+                <div className="ml-auto flex shrink-0 items-center gap-6">
+                  <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
+                  <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
+                    <span>Prikaz</span>
+                    {["4", "8"].map((view) => (
+                      <Link
+                        key={view}
+                        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
+                        className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
+                      >
+                        {view}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <nav className="flex min-w-0 gap-5 overflow-x-auto pl-0 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 xl:gap-7 xl:pl-8">
                 {categoryFilters.map((filter) => {
                   const isAll = filter.type === "all";
                   const isFilter = filter.type === "filter";
@@ -109,29 +128,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     <Link
                       key={filter.key}
                       href={href}
-                      className={cn("shrink-0 text-[#1F2A44] opacity-55 transition hover:opacity-100", active && "opacity-100")}
+                      className={cn("shrink-0 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100", active && "text-[#6F8F72] opacity-100")}
                     >
                       {filter.label}
                     </Link>
                   );
                 })}
               </nav>
-
-              <div className="ml-auto flex shrink-0 items-center gap-7">
-                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
-                <div className="hidden items-center gap-4 text-[13px] font-medium uppercase leading-tight tracking-[0.18em] text-[#1F2A44] sm:flex">
-                  <span>Prikaz</span>
-                  {["4", "8"].map((view) => (
-                    <Link
-                      key={view}
-                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
-                      className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
-                    >
-                      {view}
-                    </Link>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
 
