@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight,
   Tablets,
   Truck,
 } from "lucide-react";
@@ -9,16 +8,11 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { categories as mainCategories } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
 const saleBadgeClass = "bg-[#1F2A44] text-white";
-
-function toTitleCase(value: string) {
-  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
 
 const currentProducts = [
   {
@@ -127,15 +121,6 @@ const bestSellers = [
   },
 ];
 
-const categories = [
-  ...mainCategories.map((category) => ({
-    label: toTitleCase(category.name),
-    icon: category.icon,
-    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-  })),
-  { label: "Sve kategorije", icon: ArrowRight, href: "/proizvodi" },
-];
-
 const advicePosts = [
   { category: "Probava", title: "Probiotici: kako izabrati pravi preparat?", readTime: "5 min", image: "/images/blog-probiotici.png" },
   { category: "Suplementi", title: "Šta je cink i koja je njegova uloga?", readTime: "4 min", image: "/images/blog-cink.jpg" },
@@ -152,7 +137,6 @@ export default function Home() {
             <div className="xl:hidden">
               <CurrentProducts compact />
             </div>
-            <CategoryShortcuts />
             <BestSellers />
           </div>
 
@@ -277,42 +261,6 @@ function DeliveryCard() {
       <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
       </Link>
-    </section>
-  );
-}
-
-function CategoryShortcuts() {
-  return (
-    <section className="mt-6 min-w-0 border-b border-[#D7C9B7] bg-transparent py-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Brza kupovina po kategoriji</h2>
-        <Link href="/proizvodi" className="hidden text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:inline">
-          Sve kategorije
-        </Link>
-      </div>
-      <div className="mt-5 flex w-full min-w-0 gap-3 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible">
-        {categories.map((category, index) => {
-          const Icon = category.icon;
-          const isActive = index === 0;
-
-          return (
-            <Link
-              key={category.label}
-              href={category.href}
-              aria-current={isActive ? "true" : undefined}
-              className={cn(
-                "group/card grid h-[82px] min-w-[132px] place-items-center border border-[#ECE6DD] bg-transparent p-2 text-center transition duration-200 ease-out hover:border-[#6F8F72] hover:shadow-[0_14px_34px_rgba(31,42,68,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:min-w-0",
-                isActive && "border-[#6F8F72]"
-              )}
-            >
-              <span className="grid h-8 w-8 place-items-center text-[#6F8F72]">
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="mt-1 max-w-[112px] text-balance text-[10px] font-medium uppercase leading-[12px] tracking-[0.12em] text-[#1F2A44]">{category.label}</span>
-            </Link>
-          );
-        })}
-      </div>
     </section>
   );
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CreditCard, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
+import { ChevronDown, CreditCard, LayoutGrid, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
 import { useCart } from "@/lib/cart";
@@ -38,7 +38,17 @@ const trustItems = [
   { label: "Sigurno plaćanje", icon: CreditCard },
 ];
 
-const categoryNavItems = productMenuItems;
+const categoryNavItems = [
+  { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
+  { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categories[0]?.icon ?? LayoutGrid },
+  ...categories
+    .filter((category) => category.name !== "AKCIJE")
+    .map((category) => ({
+      label: toTitleCase(category.name),
+      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+      icon: category.icon,
+    })),
+];
 
 export function Header() {
   const pathname = usePathname();
@@ -178,20 +188,24 @@ export function Header() {
       </div>
 
       <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4]">
-        <nav aria-label="Kategorije" className="mx-auto flex h-10 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] md:h-11 md:justify-center md:px-6 md:text-[10.5px] xl:gap-10">
+        <nav aria-label="Kategorije" className="mx-auto flex max-w-[1480px] items-center gap-2.5 overflow-x-auto px-3 py-2 text-[9.5px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] md:justify-center md:px-6 md:text-[10px] xl:gap-3">
           {categoryNavItems.map((item) => {
             const isActive = item.href === "/proizvodi" ? pathname === "/proizvodi" : false;
+            const Icon = item.icon;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "shrink-0 whitespace-nowrap transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
-                  isActive && "text-[#6F8F72]"
+                  "group/category inline-flex h-12 shrink-0 items-center gap-2 bg-[#FDFCF8] px-3.5 text-[#1F2A44] shadow-[0_10px_28px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:-translate-y-0.5 hover:text-[#6F8F72] hover:shadow-[0_14px_34px_rgba(31,42,68,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35",
+                  isActive && "bg-[#1F2A44] text-[#FDFCF8] shadow-[0_14px_34px_rgba(31,42,68,0.12)] hover:text-[#FDFCF8]"
                 )}
               >
-                {item.label}
+                <span className={cn("grid h-7 w-7 place-items-center bg-[#EEF1E8] text-[#6F8F72] transition duration-200 ease-out group-hover/category:bg-[#FDFCF8]", isActive && "bg-[#FDFCF8]/10 text-[#FDFCF8] group-hover/category:bg-[#FDFCF8]/10")}>
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="whitespace-nowrap">{item.label}</span>
               </Link>
             );
           })}
