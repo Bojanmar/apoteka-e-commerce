@@ -26,7 +26,7 @@ export default async function ConceptProductDetailPage({ params }: PageProps<"/c
     <ConceptShell>
       <section className="px-5 pb-16 pt-24 md:px-10 md:pb-24 md:pt-28">
         <div className="mx-auto max-w-[1680px]">
-          <Link href="/concept-2/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
+          <Link href="/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
             Nazad na proizvode
           </Link>
 
@@ -74,7 +74,7 @@ export default async function ConceptProductDetailPage({ params }: PageProps<"/c
             <section className="mt-20 border-t border-black/10 pt-12 md:mt-28 md:pt-16">
               <div className="mb-10 flex items-end justify-between">
                 <h2 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">Iz iste selekcije</h2>
-                <Link href="/concept-2/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
+                <Link href="/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/50 transition hover:text-black">
                   Sve
                 </Link>
               </div>

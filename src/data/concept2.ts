@@ -42,13 +42,13 @@ export type ConceptMainCategory = {
 export const conceptMainCategories: ConceptMainCategory[] = [
   {
     name: "AKCIJE",
-    href: "/concept-2/proizvodi?category=AKCIJE",
+    href: "/proizvodi?category=AKCIJE",
     description: "Odabrani proizvodi sa boljom cenom za redovnu suplement rutinu.",
     subcategories: ["Vitamini i minerali", "Imunitet", "Probiotici", "Kosa, koža i nokti", "Magnezijum-antistres i grčevi"],
   },
   {
     name: "ZDRAVLJE",
-    href: "/concept-2/proizvodi?category=ZDRAVLJE",
+    href: "/proizvodi?category=ZDRAVLJE",
     description: "Najšira selekcija dodataka ishrani i proizvoda za svakodnevnu podršku organizmu.",
     subcategories: [
       "Alergija",
@@ -75,19 +75,19 @@ export const conceptMainCategories: ConceptMainCategory[] = [
   },
   {
     name: "APOTEKA",
-    href: "/concept-2/proizvodi?category=APOTEKA",
+    href: "/proizvodi?category=APOTEKA",
     description: "Kućna apoteka, prva pomoć i preparati za sezonske potrebe.",
     subcategories: ["Bol i temperatura", "Grlo i nos", "Prva pomoć", "Higijena", "Oralna nega", "Koža i iritacije"],
   },
   {
     name: "MAME I BEBE",
-    href: "/concept-2/proizvodi?category=MAME%20I%20BEBE",
+    href: "/proizvodi?category=MAME%20I%20BEBE",
     description: "Nežna i praktična selekcija za trudnoću, bebe i svakodnevnu porodičnu rutinu.",
     subcategories: ["Bebi kozmetika", "Dojenje", "Hrana za bebe", "Trudnoća", "Vlažne maramice"],
   },
   {
     name: "MEDICINSKA OPREMA I APARATI",
-    href: "/concept-2/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI",
+    href: "/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI",
     description: "Osnovni aparati i potrošni materijal za pouzdanu kućnu kontrolu zdravlja.",
     subcategories: [
       "Aparati za merenje krvnog pritiska",
@@ -102,13 +102,13 @@ export const conceptMainCategories: ConceptMainCategory[] = [
   },
   {
     name: "KRATKI ROKOVI",
-    href: "/concept-2/proizvodi?category=KRATKI%20ROKOVI",
+    href: "/proizvodi?category=KRATKI%20ROKOVI",
     description: "Proizvodi pred istek roka sa jasnom napomenom i boljom cenom.",
     subcategories: ["Suplementi", "Dermokozmetika", "Kućna apoteka", "Mame i bebe"],
   },
   {
     name: "KALBIOTIK SB",
-    href: "/concept-2/proizvodi?category=KALBIOTIK%20SB",
+    href: "/proizvodi?category=KALBIOTIK%20SB",
     description: "Fokus selekcija probiotskih proizvoda za probavu i putovanja.",
     subcategories: ["Probiotici", "Problemi sa varenjem", "Putna apoteka", "Imunitet"],
   },
@@ -285,32 +285,32 @@ export const conceptCollections: ConceptCollection[] = [
   {
     title: "ZDRAVLJE",
     label: "Vitamini, minerali i ciljana suplementacija",
-    href: "/concept-2/proizvodi?category=ZDRAVLJE",
+    href: "/proizvodi?category=ZDRAVLJE",
     image: "/images/kolagen.webp",
   },
   {
     title: "AKCIJE",
     label: "Odabrani suplementi po boljoj ceni",
-    href: "/concept-2/proizvodi?category=AKCIJE",
+    href: "/proizvodi?category=AKCIJE",
     image: "/images/omega-3.jpg",
   },
   {
     title: "MAME I BEBE",
     label: "Bebi kozmetika, dojenje i trudnoća",
-    href: "/concept-2/proizvodi?category=MAME%20I%20BEBE",
+    href: "/proizvodi?category=MAME%20I%20BEBE",
     image: "/images/hero-pharmacy.jpg",
     align: "center",
   },
   {
     title: "MEDICINSKA OPREMA I APARATI",
     label: "Toplomeri, inhalatori, aparati i testovi",
-    href: "/concept-2/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI",
+    href: "/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI",
     image: "/images/vitamin-c-cink.jpg",
   },
   {
     title: "KALBIOTIK SB",
     label: "Fokus na probiotsku podršku",
-    href: "/concept-2/proizvodi?category=KALBIOTIK%20SB",
+    href: "/proizvodi?category=KALBIOTIK%20SB",
     image: "/images/vitamin-d3.jpg",
   },
 ];

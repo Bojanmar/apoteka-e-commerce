@@ -43,7 +43,7 @@ export default async function ConceptProductsPage({ searchParams }: ConceptProdu
               {conceptCategories.map((category) => (
                 <Link
                   key={category}
-                  href={category === "Sve" ? "/concept-2/proizvodi" : `/concept-2/proizvodi?category=${encodeURIComponent(category)}`}
+                  href={category === "Sve" ? "/proizvodi" : `/proizvodi?category=${encodeURIComponent(category)}`}
                   className={cn(
                     "shrink-0 text-black/45 transition duration-200 hover:text-black",
                     activeCategory === category && "text-black"
@@ -66,7 +66,7 @@ export default async function ConceptProductsPage({ searchParams }: ConceptProdu
                 {activeMainCategory.subcategories.map((subcategory) => (
                   <Link
                     key={subcategory}
-                    href={`/concept-2/proizvodi?category=${encodeURIComponent(activeMainCategory.name)}&subcategory=${encodeURIComponent(subcategory)}`}
+                    href={`/proizvodi?category=${encodeURIComponent(activeMainCategory.name)}&subcategory=${encodeURIComponent(subcategory)}`}
                     className={cn(
                       "flex min-h-14 items-center justify-between gap-4 border-b border-black/10 py-3 text-sm text-black/62 transition hover:text-black sm:px-4",
                       activeSubcategory === subcategory && "text-black"
@@ -96,7 +96,7 @@ export default async function ConceptProductsPage({ searchParams }: ConceptProdu
                 <p className="mt-4 max-w-xl text-sm leading-7 text-black/55">
                   Ova podkategorija je trenutno prikazana kao struktura menija. Proizvodi se mogu dodati u sledećem koraku.
                 </p>
-                <Link href="/concept-2/proizvodi" className="mt-6 inline-flex border-b border-black pb-1 text-[11px] uppercase tracking-[0.24em]">
+                <Link href="/proizvodi" className="mt-6 inline-flex border-b border-black pb-1 text-[11px] uppercase tracking-[0.24em]">
                   Prikaži sve
                 </Link>
               </div>

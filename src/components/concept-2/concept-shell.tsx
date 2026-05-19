@@ -5,11 +5,11 @@ import { ConceptCartLink } from "@/components/concept-2/concept-cart-link";
 import { ConceptCartProvider } from "@/components/concept-2/concept-cart-context";
 
 const navItems = [
-  { label: "Akcije", href: "/concept-2/proizvodi?category=AKCIJE" },
-  { label: "Zdravlje", href: "/concept-2/proizvodi?category=ZDRAVLJE" },
-  { label: "Apoteka", href: "/concept-2/proizvodi?category=APOTEKA" },
-  { label: "Mame i bebe", href: "/concept-2/proizvodi?category=MAME%20I%20BEBE" },
-  { label: "Aparati", href: "/concept-2/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI" },
+  { label: "Akcije", href: "/proizvodi?category=AKCIJE" },
+  { label: "Zdravlje", href: "/proizvodi?category=ZDRAVLJE" },
+  { label: "Apoteka", href: "/proizvodi?category=APOTEKA" },
+  { label: "Mame i bebe", href: "/proizvodi?category=MAME%20I%20BEBE" },
+  { label: "Aparati", href: "/proizvodi?category=MEDICINSKA%20OPREMA%20I%20APARATI" },
 ];
 
 export function ConceptShell({ children }: { children: ReactNode }) {
@@ -28,7 +28,7 @@ function ConceptHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-[#f8f7f3]/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-5 text-[11px] uppercase tracking-[0.22em] md:h-20 md:px-10">
-        <Link href="/concept-2" className="font-medium tracking-[0.34em] text-black">
+        <Link href="/" className="font-medium tracking-[0.34em] text-black">
           Apoteka Supplement
         </Link>
 
@@ -41,7 +41,7 @@ function ConceptHeader() {
         </nav>
 
         <div className="flex items-center gap-4 md:gap-6">
-          <Link href="/concept-2/proizvodi" className="hidden text-black/68 transition duration-200 hover:text-black sm:inline">
+          <Link href="/proizvodi" className="hidden text-black/68 transition duration-200 hover:text-black sm:inline">
             Pretraga
           </Link>
           <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />
@@ -80,7 +80,7 @@ function FooterColumn({ title, links }: { title: string; links: string[] }) {
       <p className="text-[11px] uppercase tracking-[0.28em] text-black">{title}</p>
       <div className="mt-5 grid gap-3">
         {links.map((link) => (
-          <Link key={link} href="/concept-2/proizvodi" className="transition duration-200 hover:text-black">
+          <Link key={link} href="/proizvodi" className="transition duration-200 hover:text-black">
             {link}
           </Link>
         ))}

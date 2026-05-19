@@ -51,7 +51,7 @@ export function ConceptCheckoutView() {
           >
             Pošalji upit za porudžbinu
           </button>
-          <Link href="/concept-2/korpa" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-black/50 transition hover:text-black">
+          <Link href="/korpa" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-black/50 transition hover:text-black">
             Nazad na korpu
           </Link>
         </aside>

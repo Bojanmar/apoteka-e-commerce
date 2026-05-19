@@ -29,7 +29,7 @@ export default function ConceptTwoHome() {
               <span className="block">Apoteka, mirnije</span>
             </h1>
             <Link
-              href="/concept-2/proizvodi"
+              href="/proizvodi"
               className="mt-8 inline-flex border-b border-black pb-1 text-[11px] uppercase tracking-[0.24em] text-black transition duration-200 hover:border-[#315c45] hover:text-[#315c45]"
             >
               Pogledaj proizvode
@@ -47,7 +47,7 @@ export default function ConceptTwoHome() {
                 Suplementacija u prvom planu, sa jasnim apotekarskim grupama.
               </h2>
             </div>
-            <Link href="/concept-2/proizvodi" className="hidden text-[11px] uppercase tracking-[0.24em] text-black/60 transition hover:text-black md:block">
+            <Link href="/proizvodi" className="hidden text-[11px] uppercase tracking-[0.24em] text-black/60 transition hover:text-black md:block">
               Sve kolekcije
             </Link>
           </div>
@@ -102,7 +102,7 @@ export default function ConceptTwoHome() {
               <p className="text-[11px] uppercase tracking-[0.28em] text-[#315c45]">Izdvojeni proizvodi</p>
               <h2 className="mt-3 text-3xl font-light tracking-[-0.03em] md:text-5xl">Minimalna selekcija za svakodnevnu rutinu.</h2>
             </div>
-            <Link href="/concept-2/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/60 transition hover:text-black">
+            <Link href="/proizvodi" className="text-[11px] uppercase tracking-[0.24em] text-black/60 transition hover:text-black">
               Pogledaj sve
             </Link>
           </div>
