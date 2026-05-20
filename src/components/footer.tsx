@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
 import { categories } from "@/data/categories";
 
 function toTitleCase(value: string) {
@@ -37,7 +37,6 @@ export function Footer() {
             <Link href="/korpa">Korpa</Link>
             <Link href="/placanje">Placanje</Link>
             <Link href="/blog">Zdravstveni saveti</Link>
-            <Link href="/admin">Admin panel</Link>
           </div>
         </div>
 
@@ -61,9 +60,20 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-[#F1EEE7] px-5 py-4 text-center text-[11px] leading-5 text-[#7A746B] md:px-4 md:py-5 md:text-xs">
-        Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.
-        <Link href="/admin" className="ml-3 inline-flex text-[#1F2A44] underline-offset-4 hover:underline md:hidden">
+      <div className="border-t border-[#F1EEE7] px-5 py-4 text-[11px] leading-5 text-[#7A746B] md:px-4 md:py-5 md:text-xs">
+        <div className="mx-auto flex max-w-[1480px] items-center justify-center gap-3 md:justify-between">
+          <p className="text-center md:text-left">Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
+          <Link
+            href="/admin"
+            aria-label="Admin pristup"
+            title="Admin pristup"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#ECE6DD] bg-[#FDFCF8]/80 text-[#6F8F72] transition hover:border-[#6F8F72] hover:text-[#1F2A44] md:inline-flex"
+          >
+            <LockKeyhole className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <Link href="/admin" className="mx-auto mt-3 inline-flex items-center gap-2 text-[#1F2A44] underline-offset-4 hover:underline md:hidden">
+          <LockKeyhole className="h-3.5 w-3.5 text-[#6F8F72]" />
           Admin
         </Link>
       </div>

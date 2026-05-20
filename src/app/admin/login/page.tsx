@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin-login-form";
 
 export default function AdminLoginPage() {
@@ -10,6 +12,10 @@ export default function AdminLoginPage() {
           Privremena zaštita lozinkom za Phase 1 admin. Za produkciju preporuka je Supabase Auth ili Clerk.
         </p>
         <AdminLoginForm />
+        <Link href="/" className="mt-5 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#6D665B] transition hover:text-[#1F2A44]">
+          <ArrowLeft className="h-3.5 w-3.5 text-[#6F8F72]" />
+          Nazad na sajt
+        </Link>
       </div>
     </main>
   );
