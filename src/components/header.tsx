@@ -82,7 +82,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-[#FDFCF8]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
+        "sticky top-0 z-[100] bg-[#FDFCF8]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
         isScrolled ? "border-b border-[#F1EEE7] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#F5F2EB]"
       )}
     >
@@ -142,7 +142,7 @@ export function Header() {
                   <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", isProductsMenuOpen && "rotate-180")} />
                 </button>
                 {isProductsMenuOpen ? (
-                  <div className="absolute left-1/2 top-full z-50 mt-3 w-[300px] -translate-x-1/2 border border-[#ECE6DD] bg-[#FDFCF8] p-4 shadow-[0_20px_48px_rgba(76,61,43,0.08)]">
+                  <div className="absolute left-1/2 top-full z-[9999] mt-3 w-[300px] -translate-x-1/2 border border-[#ECE6DD] bg-[#FDFCF8] p-4 shadow-[0_24px_64px_rgba(31,42,68,0.16)]">
                     <div className="grid gap-2">
                       {productMenuItems.map((menuItem, index) => (
                         <Link

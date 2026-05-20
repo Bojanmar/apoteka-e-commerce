@@ -109,7 +109,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     <Link
                       key={filter.key}
                       href={href}
-                      className={cn("shrink-0 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100", active && "text-[#6F8F72] opacity-100")}
+                      className={cn(
+                        "shrink-0 px-3 py-2 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100",
+                        active && "rounded-[14px] bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:text-white"
+                      )}
                     >
                       {filter.label}
                     </Link>
