@@ -3,6 +3,8 @@ import { AdminShell } from "@/components/admin-shell";
 import { getAdminProducts } from "@/lib/catalog";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+
 async function getDashboardStats() {
   const products = await getAdminProducts();
   const supabase = getSupabaseAdmin();

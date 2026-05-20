@@ -102,9 +102,13 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
     supabase.from("product_ecommerce_metadata").select("*"),
   ]);
 
-  if (error || metadataError || !rows) {
-    console.error("Failed to load admin products", error ?? metadataError);
+  if (error || !rows) {
+    console.error("Failed to load admin products", error);
     return [];
+  }
+
+  if (metadataError) {
+    console.error("Failed to load product ecommerce metadata", metadataError);
   }
 
   const metadataByProductId = new Map((metadataRows ?? []).map((row) => [row.product_id, row as MetadataRow]));

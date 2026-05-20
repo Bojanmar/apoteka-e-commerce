@@ -2,6 +2,8 @@ import { updateOrderStatus } from "@/app/admin/actions";
 import { AdminShell } from "@/components/admin-shell";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+
 type OrderRow = {
   id: string;
   customer_name: string;

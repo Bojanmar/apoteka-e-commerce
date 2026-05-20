@@ -1,6 +1,8 @@
 import { AdminShell } from "@/components/admin-shell";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+
 type SyncLogRow = {
   id: string;
   source: string;
