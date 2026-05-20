@@ -11,12 +11,14 @@ Možeš krenuti sa Supabase free tier kroz Vercel Marketplace, pa kasnije preći
    - opciono `supabase/seed-demo-products.sql`
 4. U Vercel Environment Variables dodaj:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SUPABASE_SECRET_KEY` ili `SUPABASE_SERVICE_ROLE_KEY`
    - `ADMIN_PASSWORD`
    - `ADMIN_AUTH_SECRET`
    - `CRON_SECRET`
 
-`SUPABASE_SERVICE_ROLE_KEY` mora ostati samo server-side env varijabla. Ne dodavati je kao public var.
+`SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` mora ostati samo server-side env varijabla. Ne dodavati je kao public var.
+Ako admin prikazuje "Supabase aktivan", ali proizvodi ostaju prazni dok ih Supabase Table Editor vidi,
+najcesci uzrok je da secret/service role key nije stvarno popunjen ili je greškom upisan anon/publishable key.
 
 ## Admin panel
 
