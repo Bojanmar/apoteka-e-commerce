@@ -201,7 +201,7 @@ export function Header() {
 export function TrustStrip() {
   return (
     <section className="border-y border-[#ECE6DD]/70 bg-[#FBF8F4] text-[#1F2A44]" aria-label="Poverenje i usluge">
-      <div className="mx-auto flex h-11 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[10px] font-medium md:justify-center md:gap-24 md:px-6 md:text-[10.5px] xl:gap-36">
+      <div className="mx-auto flex h-8 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[9.5px] font-medium md:justify-center md:gap-24 md:px-6 md:text-[10px] xl:gap-36">
         {trustItems.map((item) => {
           const Icon = item.icon;
 

@@ -9,7 +9,7 @@ function toTitleCase(value: string) {
 
 export function Footer() {
   return (
-    <footer className="mt-10 border-t border-[#F1EEE7] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
+    <footer className="border-t border-[#F1EEE7] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
       <div className="mx-auto grid max-w-[1480px] gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-6">
         <div>
           <div className="flex items-center gap-3">
