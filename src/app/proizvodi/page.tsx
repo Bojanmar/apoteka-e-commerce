@@ -116,7 +116,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                         className={cn(
                           "shrink-0 rounded-[14px] bg-[#FDFCF8]/65 px-3 py-2 text-[#1F2A44] opacity-60 shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:bg-[rgba(111,143,114,0.06)] hover:text-[#6F8F72] hover:opacity-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 md:rounded-none md:bg-transparent md:shadow-none",
                           filter.priority && !active && "opacity-85 ring-1 ring-[#6F8F72]/20 md:rounded-[14px] md:bg-[rgba(111,143,114,0.045)] md:ring-0",
-                          active && "bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:bg-[#1F2A44] hover:text-white md:rounded-[14px]"
+                          active && "bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:bg-[#1F2A44] hover:text-white md:rounded-[14px] md:bg-[#1F2A44] md:text-white md:shadow-[0_10px_24px_rgba(31,42,68,0.16)]"
                         )}
                       >
                         {filter.label}
