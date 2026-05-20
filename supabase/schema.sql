@@ -1,5 +1,4 @@
 create extension if not exists "pgcrypto";
-create extension if not exists "pg_trgm";
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -197,15 +196,6 @@ create index if not exists products_is_active_idx on products(is_active);
 create index if not exists products_phabis_id_idx on products(phabis_id);
 create index if not exists products_sku_idx on products(sku);
 create index if not exists products_updated_at_idx on products(updated_at desc);
-create index if not exists products_search_trgm_idx on products using gin (
-  lower(
-    coalesce(name, '') || ' ' ||
-    coalesce(sku, '') || ' ' ||
-    coalesce(barcode, '') || ' ' ||
-    coalesce(manufacturer, '') || ' ' ||
-    coalesce(category, '')
-  ) gin_trgm_ops
-);
 create index if not exists product_metadata_featured_idx on product_ecommerce_metadata(is_featured, featured_section);
 create index if not exists product_metadata_hidden_idx on product_ecommerce_metadata(is_hidden);
 create index if not exists product_metadata_sale_idx on product_ecommerce_metadata(is_on_sale, sale_start_date, sale_end_date);
