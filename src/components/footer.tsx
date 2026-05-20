@@ -10,7 +10,7 @@ function toTitleCase(value: string) {
 export function Footer() {
   return (
     <footer className="border-t border-[#F1EEE7] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
-      <div className="mx-auto grid max-w-[1480px] gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-6">
+      <div className="mx-auto grid max-w-[1480px] gap-6 px-4 py-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:px-6 md:py-12">
         <div>
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl">
@@ -21,12 +21,16 @@ export function Footer() {
               <p className="text-sm text-[#6D665B]">Premium digitalna apoteka</p>
             </div>
           </div>
-          <p className="mt-5 max-w-sm text-sm leading-7 text-[#586173]">
+          <p className="mt-5 hidden max-w-sm text-sm leading-7 text-[#586173] md:block">
             Pregledna online kupovina apotekarskih proizvoda uz jasne informacije, sigurnu porudzbinu i podrsku farmaceuta.
           </p>
+          <div className="mt-5 grid gap-3 text-sm text-[#586173] md:hidden">
+            <span className="flex gap-2"><Phone className="h-4 w-4 text-[#6F8F72]" /> 023 815 105</span>
+            <span className="flex gap-2"><Mail className="h-4 w-4 text-[#6F8F72]" /> kalitea.online@gmail.com</span>
+          </div>
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <p className="font-semibold text-[#1F2A44]">Kupovina</p>
           <div className="mt-4 grid gap-3 text-sm text-[#586173]">
             <Link href="/proizvodi">Svi proizvodi</Link>
@@ -36,7 +40,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <p className="font-semibold text-[#1F2A44]">Kategorije</p>
           <div className="mt-4 grid gap-3 text-sm text-[#586173]">
             {categories.slice(0, 4).map((category) => (
@@ -47,7 +51,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <p className="font-semibold text-[#1F2A44]">Kontakt</p>
           <div className="mt-4 grid gap-3 text-sm text-[#586173]">
             <span className="flex gap-2"><MapPin className="h-4 w-4 text-[#6F8F72]" /> Kosut Lajosa 14a, Nova Crnja</span>
@@ -56,7 +60,7 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-[#F1EEE7] px-4 py-5 text-center text-xs text-[#7A746B]">
+      <div className="border-t border-[#F1EEE7] px-4 py-3 text-center text-xs text-[#7A746B] md:py-5">
         Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.
       </div>
     </footer>

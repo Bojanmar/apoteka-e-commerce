@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
@@ -77,48 +78,53 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 xl:gap-7">
-                {categoryFilters.map((filter) => {
-                  const isAll = filter.type === "all";
-                  const isFilter = filter.type === "filter";
-                  const active = isAll
-                    ? !activeCategory && !activeSubcategory && !activeFilter
-                    : isFilter
-                      ? activeFilter === filter.key
-                      : activeCategory === filter.key;
-                  const href = isAll
-                    ? productsHref({ sort: activeSort, view: activeView })
-                    : isFilter
-                      ? productsHref({
-                          category: activeCategory,
-                          subcategory: activeSubcategory,
-                          filter: active ? undefined : filter.key,
-                          sort: activeSort,
-                          view: activeView,
-                          page: 1,
-                        })
-                      : productsHref({
-                          category: active ? undefined : filter.key,
-                          filter: activeFilter,
-                          sort: activeSort,
-                          view: activeView,
-                          page: 1,
-                        });
+              <div className="relative min-w-0 flex-1">
+                <nav className="flex min-w-0 gap-5 overflow-x-auto pr-10 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 md:pr-0 xl:gap-7">
+                  {categoryFilters.map((filter) => {
+                    const isAll = filter.type === "all";
+                    const isFilter = filter.type === "filter";
+                    const active = isAll
+                      ? !activeCategory && !activeSubcategory && !activeFilter
+                      : isFilter
+                        ? activeFilter === filter.key
+                        : activeCategory === filter.key;
+                    const href = isAll
+                      ? productsHref({ sort: activeSort, view: activeView })
+                      : isFilter
+                        ? productsHref({
+                            category: activeCategory,
+                            subcategory: activeSubcategory,
+                            filter: active ? undefined : filter.key,
+                            sort: activeSort,
+                            view: activeView,
+                            page: 1,
+                          })
+                        : productsHref({
+                            category: active ? undefined : filter.key,
+                            filter: activeFilter,
+                            sort: activeSort,
+                            view: activeView,
+                            page: 1,
+                          });
 
-                  return (
-                    <Link
-                      key={filter.key}
-                      href={href}
-                      className={cn(
-                        "shrink-0 px-3 py-2 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100",
-                        active && "rounded-[14px] bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:text-white"
-                      )}
-                    >
-                      {filter.label}
-                    </Link>
-                  );
-                })}
-              </nav>
+                    return (
+                      <Link
+                        key={filter.key}
+                        href={href}
+                        className={cn(
+                          "shrink-0 px-3 py-2 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100",
+                          active && "rounded-[14px] bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:text-white"
+                        )}
+                      >
+                        {filter.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-[#FBF8F4] via-[#FBF8F4] to-transparent pl-7 pr-1 md:hidden">
+                  <ChevronRight className="h-4 w-4 text-[#6F8F72]" />
+                </div>
+              </div>
 
               <div className="flex shrink-0 items-center justify-end gap-6">
                 <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />

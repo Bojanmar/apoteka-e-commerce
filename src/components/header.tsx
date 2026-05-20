@@ -97,7 +97,7 @@ export function Header() {
           <SheetTrigger className="inline-grid h-9 w-9 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 lg:hidden" aria-label="Otvori meni">
             <Menu className="h-4.5 w-4.5" />
           </SheetTrigger>
-          <SheetContent side="left" className="w-[88vw] max-w-sm bg-[#fbfaf6]">
+          <SheetContent side="left" className="z-[200] w-[88vw] max-w-sm overflow-y-auto bg-[#fbfaf6]">
             <SheetTitle className="text-left font-light text-[#1F2A44]">Apotekar</SheetTitle>
             <nav className="mt-8 grid gap-2">
               {navItems.map((item) => (
@@ -106,6 +106,21 @@ export function Header() {
                 </Link>
               ))}
             </nav>
+            <div className="mt-8 border-t border-[#ECE6DD] pt-5 lg:hidden">
+              <p className="px-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[#6F8F72]">Kategorije</p>
+              <nav className="mt-3 grid gap-1">
+                {categoryNavItems.map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link key={item.href} href={item.href} className="grid grid-cols-[32px_1fr] items-center gap-3 px-3 py-3 text-sm font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+                      <Icon className="h-4 w-4 text-[#6F8F72]" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
           </SheetContent>
         </Sheet>
 
@@ -190,7 +205,7 @@ export function Header() {
       </div>
 
       {showCategoryNav ? (
-        <div className="border-t border-[#ECE6DD]/55">
+        <div className="hidden border-t border-[#ECE6DD]/55 md:block">
           <CategorySegmentedNav items={categoryNavItems} />
         </div>
       ) : null}
