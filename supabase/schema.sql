@@ -1,4 +1,5 @@
 create extension if not exists "pgcrypto";
+create extension if not exists "pg_trgm";
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -108,10 +109,170 @@ create table if not exists homepage_section_items (
   unique(section_id, product_id)
 );
 
+create or replace function set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists products_set_updated_at on products;
+create trigger products_set_updated_at
+before update on products
+for each row execute function set_updated_at();
+
+drop trigger if exists product_ecommerce_metadata_set_updated_at on product_ecommerce_metadata;
+create trigger product_ecommerce_metadata_set_updated_at
+before update on product_ecommerce_metadata
+for each row execute function set_updated_at();
+
+drop trigger if exists orders_set_updated_at on orders;
+create trigger orders_set_updated_at
+before update on orders
+for each row execute function set_updated_at();
+
+drop trigger if exists homepage_sections_set_updated_at on homepage_sections;
+create trigger homepage_sections_set_updated_at
+before update on homepage_sections
+for each row execute function set_updated_at();
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'products_price_non_negative') then
+    alter table products add constraint products_price_non_negative check (price >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'products_stock_non_negative') then
+    alter table products add constraint products_stock_non_negative check (stock >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'product_metadata_sale_price_non_negative') then
+    alter table product_ecommerce_metadata add constraint product_metadata_sale_price_non_negative check (sale_price is null or sale_price >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'product_metadata_sale_dates_order') then
+    alter table product_ecommerce_metadata add constraint product_metadata_sale_dates_order check (
+      sale_start_date is null or sale_end_date is null or sale_start_date <= sale_end_date
+    );
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'orders_amounts_non_negative') then
+    alter table orders add constraint orders_amounts_non_negative check (
+      delivery_price >= 0 and subtotal >= 0 and total >= 0
+    );
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'orders_status_allowed') then
+    alter table orders add constraint orders_status_allowed check (
+      status in ('new', 'confirmed', 'processing', 'packed', 'ready', 'sent', 'shipped', 'completed', 'cancelled')
+    );
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'orders_payment_method_allowed') then
+    alter table orders add constraint orders_payment_method_allowed check (
+      payment_method in ('pouzecem', 'kartica')
+    );
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'order_items_price_quantity_positive') then
+    alter table order_items add constraint order_items_price_quantity_positive check (
+      price_snapshot >= 0 and quantity > 0
+    );
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'sync_logs_status_allowed') then
+    alter table sync_logs add constraint sync_logs_status_allowed check (
+      status in ('started', 'success', 'partial_success', 'failed')
+    );
+  end if;
+end;
+$$;
+
 create index if not exists products_category_idx on products(category);
 create index if not exists products_barcode_idx on products(barcode);
 create index if not exists products_is_active_idx on products(is_active);
+create index if not exists products_phabis_id_idx on products(phabis_id);
+create index if not exists products_sku_idx on products(sku);
+create index if not exists products_updated_at_idx on products(updated_at desc);
+create index if not exists products_search_trgm_idx on products using gin (
+  lower(
+    coalesce(name, '') || ' ' ||
+    coalesce(sku, '') || ' ' ||
+    coalesce(barcode, '') || ' ' ||
+    coalesce(manufacturer, '') || ' ' ||
+    coalesce(category, '')
+  ) gin_trgm_ops
+);
 create index if not exists product_metadata_featured_idx on product_ecommerce_metadata(is_featured, featured_section);
+create index if not exists product_metadata_hidden_idx on product_ecommerce_metadata(is_hidden);
+create index if not exists product_metadata_sale_idx on product_ecommerce_metadata(is_on_sale, sale_start_date, sale_end_date);
 create index if not exists orders_status_idx on orders(status);
 create index if not exists orders_created_at_idx on orders(created_at desc);
+create index if not exists order_items_order_id_idx on order_items(order_id);
+create index if not exists homepage_section_items_section_sort_idx on homepage_section_items(section_id, sort_order);
 create index if not exists sync_logs_started_at_idx on sync_logs(started_at desc);
+
+alter table products enable row level security;
+alter table product_ecommerce_metadata enable row level security;
+alter table orders enable row level security;
+alter table order_items enable row level security;
+alter table sync_logs enable row level security;
+alter table homepage_sections enable row level security;
+alter table homepage_section_items enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on products, product_ecommerce_metadata, homepage_sections, homepage_section_items to anon, authenticated;
+
+drop policy if exists "Public can read active products" on products;
+create policy "Public can read active products"
+on products for select
+to anon, authenticated
+using (is_active = true);
+
+drop policy if exists "Public can read visible product metadata" on product_ecommerce_metadata;
+create policy "Public can read visible product metadata"
+on product_ecommerce_metadata for select
+to anon, authenticated
+using (
+  is_hidden = false
+  and exists (
+    select 1
+    from products
+    where products.id = product_ecommerce_metadata.product_id
+      and products.is_active = true
+  )
+);
+
+drop policy if exists "Public can read active homepage sections" on homepage_sections;
+create policy "Public can read active homepage sections"
+on homepage_sections for select
+to anon, authenticated
+using (is_active = true);
+
+drop policy if exists "Public can read active homepage items" on homepage_section_items;
+create policy "Public can read active homepage items"
+on homepage_section_items for select
+to anon, authenticated
+using (
+  exists (
+    select 1
+    from homepage_sections
+    where homepage_sections.id = homepage_section_items.section_id
+      and homepage_sections.is_active = true
+  )
+  and exists (
+    select 1
+    from products
+    where products.id = homepage_section_items.product_id
+      and products.is_active = true
+  )
+);
+
+drop policy if exists "Public can read product images" on storage.objects;
+create policy "Public can read product images"
+on storage.objects for select
+to anon, authenticated
+using (bucket_id = 'product-images');

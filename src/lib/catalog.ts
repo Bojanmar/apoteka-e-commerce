@@ -44,10 +44,42 @@ export type AdminProduct = ProductRow & {
 
 export type AdminProductsResult = {
   products: AdminProduct[];
+  total: number;
+  categories: string[];
+  page: number;
+  pageSize: number;
   status: ReturnType<typeof getSupabaseAdminStatus>;
   postgresStatus: ReturnType<typeof getPostgresStatus>;
   error: string | null;
   metadataError: string | null;
+};
+
+export type AdminProductsQuery = {
+  query?: string;
+  category?: string;
+  stock?: string;
+  ecommerce?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+type AdminProductJoinedRow = ProductRow & {
+  total_count: number | string;
+  metadata_product_id: string | null;
+  custom_title: string | null;
+  custom_description: string | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  custom_image_url: string | null;
+  badge: string | null;
+  is_featured: boolean | null;
+  featured_section: string | null;
+  sort_order: number | null;
+  is_hidden: boolean | null;
+  is_on_sale: boolean | null;
+  sale_price: number | null;
+  sale_start_date: string | null;
+  sale_end_date: string | null;
 };
 
 function isSaleActive(metadata?: MetadataRow) {
@@ -90,6 +122,22 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
   return result.products;
 }
 
+function normalizeAdminQuery(options?: AdminProductsQuery) {
+  const defaultPageSize = options ? 25 : 1000;
+  const pageSize = Math.min(Math.max(Number(options?.pageSize ?? defaultPageSize) || defaultPageSize, 1), 1000);
+  const page = Math.max(Number(options?.page ?? 1) || 1, 1);
+
+  return {
+    query: (options?.query ?? "").trim().toLowerCase(),
+    category: options?.category ?? "all",
+    stock: options?.stock ?? "all",
+    ecommerce: options?.ecommerce ?? "all",
+    page,
+    pageSize,
+    offset: (page - 1) * pageSize,
+  };
+}
+
 function getMockAdminProducts(): AdminProduct[] {
   return mockProducts.map((product) => ({
     id: product.id,
@@ -107,6 +155,74 @@ function getMockAdminProducts(): AdminProduct[] {
     is_active: product.available,
     last_synced_at: null,
   }));
+}
+
+function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQuery) {
+  const filters = normalizeAdminQuery(options);
+  const filtered = products.filter((product) => {
+    const searchable = [product.name, product.sku, product.barcode, product.manufacturer, product.category]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const matchesQuery = filters.query ? searchable.includes(filters.query) : true;
+    const matchesCategory = filters.category === "all" ? true : product.category === filters.category;
+    const matchesStock =
+      filters.stock === "all" ||
+      (filters.stock === "in-stock" && product.stock > 0 && product.is_active) ||
+      (filters.stock === "out-of-stock" && product.stock <= 0) ||
+      (filters.stock === "inactive" && !product.is_active);
+    const matchesEcommerce =
+      filters.ecommerce === "all" ||
+      (filters.ecommerce === "featured" && product.metadata?.is_featured) ||
+      (filters.ecommerce === "hidden" && product.metadata?.is_hidden) ||
+      (filters.ecommerce === "sale" && product.metadata?.is_on_sale);
+
+    return matchesQuery && matchesCategory && matchesStock && matchesEcommerce;
+  });
+
+  return {
+    filtered,
+    paged: filtered.slice(filters.offset, filters.offset + filters.pageSize),
+    filters,
+  };
+}
+
+function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
+  return {
+    id: row.id,
+    phabis_id: row.phabis_id,
+    sku: row.sku,
+    barcode: row.barcode,
+    slug: row.slug,
+    name: row.name,
+    description: row.description,
+    category: row.category,
+    manufacturer: row.manufacturer,
+    price: row.price,
+    stock: row.stock,
+    image_url: row.image_url,
+    is_active: row.is_active,
+    last_synced_at: row.last_synced_at,
+    metadata: row.metadata_product_id
+      ? {
+          product_id: row.metadata_product_id,
+          custom_title: row.custom_title,
+          custom_description: row.custom_description,
+          seo_title: row.seo_title,
+          seo_description: row.seo_description,
+          custom_image_url: row.custom_image_url,
+          badge: row.badge,
+          is_featured: Boolean(row.is_featured),
+          featured_section: row.featured_section,
+          sort_order: row.sort_order,
+          is_hidden: Boolean(row.is_hidden),
+          is_on_sale: Boolean(row.is_on_sale),
+          sale_price: row.sale_price,
+          sale_start_date: row.sale_start_date,
+          sale_end_date: row.sale_end_date,
+        }
+      : undefined,
+  };
 }
 
 async function fetchSupabaseTable<T>(table: string, query = "select=*") {
@@ -134,24 +250,70 @@ async function fetchSupabaseTable<T>(table: string, query = "select=*") {
   return { data: (await response.json()) as T[], error: null };
 }
 
-export async function getAdminProductsResult(): Promise<AdminProductsResult> {
+export async function getAdminProductsResult(options?: AdminProductsQuery): Promise<AdminProductsResult> {
   const status = getSupabaseAdminStatus();
   const postgresStatus = getPostgresStatus();
   const sql = getPostgresClient();
+  const filters = normalizeAdminQuery(options);
 
   if (sql) {
     try {
-      const [rows, metadataRows] = await Promise.all([
-        sql<ProductRow[]>`select * from products order by name asc`,
-        sql<MetadataRow[]>`select * from product_ecommerce_metadata`,
+      const [rows, categoryRows] = await Promise.all([
+        sql<AdminProductJoinedRow[]>`
+          select
+            count(*) over() as total_count,
+            p.*,
+            m.product_id as metadata_product_id,
+            m.custom_title,
+            m.custom_description,
+            m.seo_title,
+            m.seo_description,
+            m.custom_image_url,
+            m.badge,
+            m.is_featured,
+            m.featured_section,
+            m.sort_order,
+            m.is_hidden,
+            m.is_on_sale,
+            m.sale_price,
+            m.sale_start_date,
+            m.sale_end_date
+          from products p
+          left join product_ecommerce_metadata m on m.product_id = p.id
+          where
+            (${filters.query} = '' or lower(
+              coalesce(p.name, '') || ' ' ||
+              coalesce(p.sku, '') || ' ' ||
+              coalesce(p.barcode, '') || ' ' ||
+              coalesce(p.manufacturer, '') || ' ' ||
+              coalesce(p.category, '')
+            ) like ${`%${filters.query}%`})
+            and (${filters.category} = 'all' or p.category = ${filters.category})
+            and (
+              ${filters.stock} = 'all'
+              or (${filters.stock} = 'in-stock' and p.stock > 0 and p.is_active = true)
+              or (${filters.stock} = 'out-of-stock' and p.stock <= 0)
+              or (${filters.stock} = 'inactive' and p.is_active = false)
+            )
+            and (
+              ${filters.ecommerce} = 'all'
+              or (${filters.ecommerce} = 'featured' and coalesce(m.is_featured, false) = true)
+              or (${filters.ecommerce} = 'hidden' and coalesce(m.is_hidden, false) = true)
+              or (${filters.ecommerce} = 'sale' and coalesce(m.is_on_sale, false) = true)
+            )
+          order by p.name asc
+          limit ${filters.pageSize}
+          offset ${filters.offset}
+        `,
+        sql<{ category: string }[]>`select distinct category from products where category is not null order by category asc`,
       ]);
-      const metadataByProductId = new Map(metadataRows.map((row) => [row.product_id, row as MetadataRow]));
 
       return {
-        products: rows.map((row) => ({
-          ...row,
-          metadata: metadataByProductId.get(row.id),
-        })),
+        products: rows.map(mapJoinedAdminProduct),
+        total: rows.length ? Number(rows[0].total_count) : 0,
+        categories: categoryRows.map((row) => row.category),
+        page: filters.page,
+        pageSize: filters.pageSize,
         status,
         postgresStatus,
         error: null,
@@ -161,6 +323,10 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
       console.error("Failed to load admin products through Postgres", error);
       return {
         products: [],
+        total: 0,
+        categories: [],
+        page: filters.page,
+        pageSize: filters.pageSize,
         status,
         postgresStatus,
         error: `Postgres error: ${error instanceof Error ? error.message : String(error)}`,
@@ -170,8 +336,14 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
   }
 
   if (!isSupabaseConfigured()) {
+    const products = getMockAdminProducts();
+    const { paged, filtered } = filterAdminProducts(products, options);
     return {
-      products: getMockAdminProducts(),
+      products: paged,
+      total: filtered.length,
+      categories: Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value)))).sort(),
+      page: filters.page,
+      pageSize: filters.pageSize,
       status,
       postgresStatus,
       error: "Supabase admin key nije konfigurisan, prikazuje se mock fallback.",
@@ -179,9 +351,10 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
     };
   }
 
-  const [productsResponse, metadataResponse] = await Promise.all([
+  const [productsResponse, metadataResponse, categoriesResponse] = await Promise.all([
     fetchSupabaseTable<ProductRow>("products", "select=*&order=name.asc"),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
+    fetchSupabaseTable<{ category: string }>("products", "select=category&category=not.is.null"),
   ]);
 
   const rows = productsResponse.data;
@@ -191,6 +364,10 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
     console.error("Failed to load admin products", productsResponse.error);
     return {
       products: [],
+      total: 0,
+      categories: [],
+      page: filters.page,
+      pageSize: filters.pageSize,
       status,
       postgresStatus,
       error: productsResponse.error || "Supabase products upit nije vratio podatke.",
@@ -203,12 +380,18 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
   }
 
   const metadataByProductId = new Map((metadataRows ?? []).map((row) => [row.product_id, row as MetadataRow]));
+  const allProducts = rows.map((row) => ({
+    ...row,
+    metadata: metadataByProductId.get(row.id),
+  }));
+  const { paged, filtered } = filterAdminProducts(allProducts, options);
 
   return {
-    products: rows.map((row) => ({
-      ...row,
-      metadata: metadataByProductId.get(row.id),
-    })),
+    products: paged,
+    total: filtered.length,
+    categories: Array.from(new Set((categoriesResponse.data ?? []).map((row) => row.category).filter(Boolean))).sort(),
+    page: filters.page,
+    pageSize: filters.pageSize,
     status,
     postgresStatus,
     error: null,

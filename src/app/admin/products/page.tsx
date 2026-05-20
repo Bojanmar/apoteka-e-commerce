@@ -11,6 +11,7 @@ type AdminProductsSearchParams = Promise<{
   category?: string;
   stock?: string;
   ecommerce?: string;
+  page?: string;
 }>;
 
 function normalize(value: string | null | undefined) {
@@ -18,32 +19,32 @@ function normalize(value: string | null | undefined) {
 }
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: AdminProductsSearchParams }) {
-  const { products, status, postgresStatus, error, metadataError } = await getAdminProductsResult();
   const filters = await searchParams;
   const query = normalize(filters.q);
   const category = filters.category ?? "all";
   const stock = filters.stock ?? "all";
   const ecommerce = filters.ecommerce ?? "all";
-
-  const categories = Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value)))).sort();
-  const filteredProducts = products.filter((product) => {
-    const matchesQuery = query
-      ? [product.name, product.sku, product.barcode, product.manufacturer, product.category].some((value) => normalize(value).includes(query))
-      : true;
-    const matchesCategory = category === "all" ? true : product.category === category;
-    const matchesStock =
-      stock === "all" ||
-      (stock === "in-stock" && product.stock > 0 && product.is_active) ||
-      (stock === "out-of-stock" && product.stock <= 0) ||
-      (stock === "inactive" && !product.is_active);
-    const matchesEcommerce =
-      ecommerce === "all" ||
-      (ecommerce === "featured" && product.metadata?.is_featured) ||
-      (ecommerce === "hidden" && product.metadata?.is_hidden) ||
-      (ecommerce === "sale" && product.metadata?.is_on_sale);
-
-    return matchesQuery && matchesCategory && matchesStock && matchesEcommerce;
+  const page = Math.max(Number(filters.page ?? 1) || 1, 1);
+  const pageSize = 25;
+  const { products, total, categories, status, postgresStatus, error, metadataError } = await getAdminProductsResult({
+    query,
+    category,
+    stock,
+    ecommerce,
+    page,
+    pageSize,
   });
+  const totalPages = Math.max(Math.ceil(total / pageSize), 1);
+  const makePageHref = (nextPage: number) => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set("q", filters.q);
+    if (category !== "all") params.set("category", category);
+    if (stock !== "all") params.set("stock", stock);
+    if (ecommerce !== "all") params.set("ecommerce", ecommerce);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const suffix = params.toString();
+    return suffix ? `/admin/products?${suffix}` : "/admin/products";
+  };
 
   return (
     <AdminShell>
@@ -120,7 +121,8 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
 
       <div className="mt-4 border border-[#ECE6DD] bg-[#FDFCF8] p-4 text-xs leading-6 text-[#6D665B]">
         <p>
-          Prikazano <strong className="text-[#1F2A44]">{filteredProducts.length}</strong> od <strong className="text-[#1F2A44]">{products.length}</strong> proizvoda.
+          Prikazano <strong className="text-[#1F2A44]">{products.length}</strong> od <strong className="text-[#1F2A44]">{total}</strong> proizvoda.
+          <span className="ml-3">Strana {page} / {totalPages}</span>
         </p>
       </div>
 
@@ -136,7 +138,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             </tr>
           </thead>
           <tbody className="divide-y divide-[#ECE6DD]">
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <tr key={product.id} className="align-top">
                 <td className="px-4 py-4">
                   <div className="flex gap-4">
@@ -203,7 +205,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 </td>
               </tr>
             ))}
-            {!filteredProducts.length ? (
+            {!products.length ? (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-sm text-[#6D665B]">
                   Nema proizvoda za izabrane filtere.
@@ -213,6 +215,25 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 ? (
+        <nav className="mt-5 flex items-center justify-end gap-2 text-[10px] uppercase tracking-[0.18em]" aria-label="Paginacija admin proizvoda">
+          <Link
+            href={makePageHref(Math.max(page - 1, 1))}
+            aria-disabled={page <= 1}
+            className={`grid h-10 place-items-center border border-[#ECE6DD] px-4 ${page <= 1 ? "pointer-events-none opacity-40" : "text-[#1F2A44]"}`}
+          >
+            Prethodna
+          </Link>
+          <Link
+            href={makePageHref(Math.min(page + 1, totalPages))}
+            aria-disabled={page >= totalPages}
+            className={`grid h-10 place-items-center border border-[#ECE6DD] px-4 ${page >= totalPages ? "pointer-events-none opacity-40" : "text-[#1F2A44]"}`}
+          >
+            Sledeca
+          </Link>
+        </nav>
+      ) : null}
     </AdminShell>
   );
 }
