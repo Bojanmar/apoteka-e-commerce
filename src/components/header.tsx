@@ -190,7 +190,7 @@ export function Header() {
 
       {showCategoryNav ? (
         <div className="border-t border-[#ECE6DD]/55 bg-[#FBF8F4]">
-          <nav aria-label="Kategorije" className="mx-auto flex max-w-[1480px] items-center gap-3 overflow-x-auto px-3 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-[#1F2A44] md:justify-center md:px-6 xl:gap-3.5">
+          <nav aria-label="Kategorije" className="mx-auto grid w-full max-w-[1480px] grid-cols-2 gap-3 px-4 py-3 text-[11.5px] font-medium leading-tight tracking-[0.04em] text-[#1F2A44] sm:grid-cols-4 md:px-6 lg:grid-cols-8 xl:text-xs">
             {categoryNavItems.map((item, index) => {
               const Icon = item.icon;
               const isActive = index === 0;
@@ -201,14 +201,14 @@ export function Header() {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "group/category inline-flex h-14 shrink-0 items-center gap-2.5 border border-[#ECE6DD]/75 bg-[#FDFCF8] px-4 text-[#1F2A44] shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:-translate-y-px hover:border-[#6F8F72]/35 hover:bg-[#FDFCF8] hover:shadow-[0_12px_26px_rgba(31,42,68,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/30 md:h-[58px] md:px-4.5",
-                    isActive && "border-[#6F8F72]/45 bg-[#EEF1E8] shadow-none"
+                    "group/category flex h-[72px] min-w-0 items-center justify-center gap-3 rounded-[22px] border border-[rgba(111,143,114,0.12)] bg-[#FDFCF8] px-3 text-center text-[#1F2A44] shadow-[0_8px_24px_rgba(31,42,68,0.06)] transition duration-[220ms] ease-out hover:-translate-y-0.5 hover:bg-[#FDFCF8] hover:shadow-[0_12px_30px_rgba(31,42,68,0.08)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/30",
+                    isActive && "border-[rgba(111,143,114,0.35)] bg-[linear-gradient(180deg,rgba(111,143,114,0.10),rgba(111,143,114,0.05))] shadow-[0_10px_28px_rgba(111,143,114,0.16),inset_0_1px_0_rgba(253,252,248,0.72)]"
                   )}
                 >
-                  <span className="grid h-7 w-7 place-items-center text-[#6F8F72] transition duration-200 ease-out group-hover/category:text-[#6F8F72]">
-                    <Icon className="h-3.5 w-3.5 stroke-[1.6]" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgba(111,143,114,0.10)] text-[#6F8F72] transition duration-[220ms] ease-out group-hover/category:bg-[rgba(111,143,114,0.14)]">
+                    <Icon className="h-3.5 w-3.5 stroke-[1.5]" />
                   </span>
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <span className="min-w-0 text-balance">{item.label}</span>
                 </Link>
               );
             })}
