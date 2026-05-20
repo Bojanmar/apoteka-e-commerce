@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const { products, status, error, metadataError } = await getAdminProductsResult();
+  const { products, status, postgresStatus, error, metadataError } = await getAdminProductsResult();
 
   return (
     <AdminShell>
@@ -23,6 +23,7 @@ export default async function AdminProductsPage() {
           <p className="font-medium text-[#1F2A44]">Supabase dijagnostika</p>
           <p>Host: {status.host ?? "-"}</p>
           <p>Admin key: {status.hasAdminKey ? `postavljen (${status.keySource})` : "nije postavljen"}</p>
+          <p>Postgres URL: {postgresStatus.hasUrl ? `postavljen (${postgresStatus.host})` : "nije postavljen"}</p>
           {error ? <p className="text-[#8A4B3B]">Products error: {error}</p> : null}
           {metadataError ? <p className="text-[#8A4B3B]">Metadata error: {metadataError}</p> : null}
           {!error && !products.length ? (

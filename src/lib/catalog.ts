@@ -1,5 +1,6 @@
 import type { Product } from "@/types";
 import { products as mockProducts } from "@/data/products";
+import { getPostgresClient, getPostgresStatus } from "@/lib/postgres";
 import { getSupabaseAdminKey, getSupabaseAdminStatus, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 type ProductRow = {
@@ -44,6 +45,7 @@ export type AdminProduct = ProductRow & {
 export type AdminProductsResult = {
   products: AdminProduct[];
   status: ReturnType<typeof getSupabaseAdminStatus>;
+  postgresStatus: ReturnType<typeof getPostgresStatus>;
   error: string | null;
   metadataError: string | null;
 };
@@ -134,10 +136,44 @@ async function fetchSupabaseTable<T>(table: string, query = "select=*") {
 
 export async function getAdminProductsResult(): Promise<AdminProductsResult> {
   const status = getSupabaseAdminStatus();
+  const postgresStatus = getPostgresStatus();
+  const sql = getPostgresClient();
+
+  if (sql) {
+    try {
+      const [rows, metadataRows] = await Promise.all([
+        sql<ProductRow[]>`select * from products order by name asc`,
+        sql<MetadataRow[]>`select * from product_ecommerce_metadata`,
+      ]);
+      const metadataByProductId = new Map(metadataRows.map((row) => [row.product_id, row as MetadataRow]));
+
+      return {
+        products: rows.map((row) => ({
+          ...row,
+          metadata: metadataByProductId.get(row.id),
+        })),
+        status,
+        postgresStatus,
+        error: null,
+        metadataError: null,
+      };
+    } catch (error) {
+      console.error("Failed to load admin products through Postgres", error);
+      return {
+        products: [],
+        status,
+        postgresStatus,
+        error: `Postgres error: ${error instanceof Error ? error.message : String(error)}`,
+        metadataError: null,
+      };
+    }
+  }
+
   if (!isSupabaseConfigured()) {
     return {
       products: getMockAdminProducts(),
       status,
+      postgresStatus,
       error: "Supabase admin key nije konfigurisan, prikazuje se mock fallback.",
       metadataError: null,
     };
@@ -156,6 +192,7 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
     return {
       products: [],
       status,
+      postgresStatus,
       error: productsResponse.error || "Supabase products upit nije vratio podatke.",
       metadataError: metadataResponse.error,
     };
@@ -173,6 +210,7 @@ export async function getAdminProductsResult(): Promise<AdminProductsResult> {
       metadata: metadataByProductId.get(row.id),
     })),
     status,
+    postgresStatus,
     error: null,
     metadataError: metadataResponse.error,
   };
