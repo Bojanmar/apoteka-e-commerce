@@ -37,6 +37,7 @@ export function Footer() {
             <Link href="/korpa">Korpa</Link>
             <Link href="/placanje">Placanje</Link>
             <Link href="/blog">Zdravstveni saveti</Link>
+            <Link href="/admin">Admin panel</Link>
           </div>
         </div>
 
@@ -62,6 +63,9 @@ export function Footer() {
       </div>
       <div className="border-t border-[#F1EEE7] px-5 py-4 text-center text-[11px] leading-5 text-[#7A746B] md:px-4 md:py-5 md:text-xs">
         Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.
+        <Link href="/admin" className="ml-3 inline-flex text-[#1F2A44] underline-offset-4 hover:underline md:hidden">
+          Admin
+        </Link>
       </div>
     </footer>
   );
