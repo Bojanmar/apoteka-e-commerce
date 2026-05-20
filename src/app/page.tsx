@@ -140,10 +140,14 @@ export default function Home() {
             <BestSellers />
           </div>
 
-          <aside className="hidden min-w-0 space-y-6 xl:block xl:self-start">
+          <aside className="hidden min-w-0 xl:block xl:self-start">
             <CurrentProducts />
-            <DeliveryCard />
-            <EducationSection />
+            <div className="mt-6">
+              <DeliveryCard />
+            </div>
+            <div className="mt-12">
+              <EducationSection />
+            </div>
           </aside>
         </div>
       </div>
@@ -312,7 +316,7 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
 
 function EducationSection() {
   return (
-    <section className="border-y border-[#D7C9B7] bg-transparent py-5">
+    <section className="flex min-h-[384px] flex-col justify-center border-y border-[#D7C9B7] bg-transparent py-5">
       <div className="flex items-center justify-between">
         <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Saveti i edukacija</h2>
         <Link href="/blog" className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
