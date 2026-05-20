@@ -25,7 +25,7 @@ export function Footer() {
             Pregledna online kupovina apotekarskih proizvoda uz jasne informacije, sigurnu porudzbinu i podrsku farmaceuta.
           </p>
           <div className="mt-6 grid gap-0 overflow-hidden rounded-[18px] border border-[#ECE6DD]/85 bg-[#FDFCF8]/72 text-sm text-[#586173] shadow-[0_12px_30px_rgba(31,42,68,0.035)] md:hidden">
-            <span className="flex items-center gap-3 border-b border-[#ECE6DD]/80 px-4 py-3"><Phone className="h-4 w-4 text-[#6F8F72]" /> 023 815 105</span>
+            <span className="flex items-center gap-3 border-b border-[#ECE6DD]/80 px-4 py-3"><Phone className="h-4 w-4 text-[#6F8F72]" /> +381 23 815 105</span>
             <span className="flex items-center gap-3 px-4 py-3"><Mail className="h-4 w-4 text-[#6F8F72]" /> kalitea.online@gmail.com</span>
           </div>
         </div>
@@ -54,8 +54,8 @@ export function Footer() {
         <div className="hidden md:block">
           <p className="font-semibold text-[#1F2A44]">Kontakt</p>
           <div className="mt-4 grid gap-3 text-sm text-[#586173]">
-            <span className="flex gap-2"><MapPin className="h-4 w-4 text-[#6F8F72]" /> Kosut Lajosa 14a, Nova Crnja</span>
-            <span className="flex gap-2"><Phone className="h-4 w-4 text-[#6F8F72]" /> 023 815 105</span>
+            <span className="flex gap-2"><MapPin className="h-4 w-4 text-[#6F8F72]" /> Košut Lajoša 14a, Nova Crnja</span>
+            <span className="flex gap-2"><Phone className="h-4 w-4 text-[#6F8F72]" /> +381 23 815 105</span>
             <span className="flex gap-2"><Mail className="h-4 w-4 text-[#6F8F72]" /> kalitea.online@gmail.com</span>
           </div>
         </div>

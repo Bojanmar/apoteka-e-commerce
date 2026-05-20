@@ -37,9 +37,9 @@ export default function ContactPage() {
                     </div>
                     <div className="grid gap-4 text-sm text-[#586173]">
                       <span className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.address}, {location.city}</span>
-                      <span className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.phone}</span>
-                      <span className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.email}</span>
-                      <span className="flex gap-3"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.hours}</span>
+                      {location.phone ? <span className="flex gap-3"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.phone}</span> : null}
+                      {location.email ? <span className="flex gap-3"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.email}</span> : null}
+                      {location.hours ? <span className="flex gap-3"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#6F8F72]" /> {location.hours}</span> : null}
                     </div>
                     <Link href={location.mapsHref} className="inline-flex h-11 items-center justify-center border border-[#1F2A44] px-6 text-sm font-medium text-[#1F2A44] transition hover:bg-[#1F2A44] hover:text-white">
                       Otvori Google Maps

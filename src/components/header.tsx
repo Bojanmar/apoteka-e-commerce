@@ -21,11 +21,16 @@ function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+function categoryByName(name: string) {
+  return categories.find((category) => category.name === name);
+}
+
 const productMenuItems = [
-  { label: "Svi proizvodi", href: "/proizvodi" },
   { label: "Akcije", href: "/proizvodi?filter=akcija" },
+  { label: "Kratki rokovi", href: "/proizvodi?category=KRATKI%20ROKOVI" },
+  { label: "Svi proizvodi", href: "/proizvodi" },
   ...categories
-    .filter((category) => category.name !== "AKCIJE")
+    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI")
     .map((category) => ({
     label: toTitleCase(category.name),
     href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
@@ -40,10 +45,11 @@ const trustItems = [
 ];
 
 const categoryNavItems = [
+  { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid, priority: true },
+  { label: "Kratki rokovi", href: "/proizvodi?category=KRATKI%20ROKOVI", icon: categoryByName("KRATKI ROKOVI")?.icon ?? LayoutGrid, priority: true },
   { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
-  { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categories[0]?.icon ?? LayoutGrid },
   ...categories
-    .filter((category) => category.name !== "AKCIJE")
+    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI")
     .map((category) => ({
       label: toTitleCase(category.name),
       href: `/proizvodi?category=${encodeURIComponent(category.name)}`,

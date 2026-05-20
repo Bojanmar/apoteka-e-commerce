@@ -7,6 +7,7 @@ export type CategorySegmentItem = {
   href: string;
   icon: LucideIcon;
   active?: boolean;
+  priority?: boolean;
 };
 
 export function CategorySegmentedNav({ items }: { items: CategorySegmentItem[] }) {
@@ -24,6 +25,7 @@ export function CategorySegmentedNav({ items }: { items: CategorySegmentItem[] }
               className={cn(
                 "group/category relative flex min-h-[62px] min-w-0 items-center justify-center gap-2.5 rounded-[14px] px-3 text-center text-[#1F2A44] transition-all duration-200 ease-out hover:bg-[rgba(111,143,114,0.06)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/30 lg:min-h-[64px] lg:rounded-none lg:px-4",
                 index > 0 && "lg:border-l lg:border-[rgba(31,42,68,0.08)]",
+                item.priority && !item.active && "bg-[rgba(111,143,114,0.045)] after:absolute after:bottom-2 after:left-1/2 after:h-px after:w-8 after:-translate-x-1/2 after:bg-[#6F8F72]/45 lg:rounded-[14px]",
                 item.active && "bg-[#1F2A44] text-white shadow-[0_10px_28px_rgba(31,42,68,0.22)] hover:bg-[#1F2A44] hover:shadow-[0_12px_32px_rgba(31,42,68,0.26)] lg:rounded-[14px] lg:border-l-0"
               )}
             >
