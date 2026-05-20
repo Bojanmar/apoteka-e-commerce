@@ -131,7 +131,7 @@ export default function Home() {
   return (
     <PageShell>
       <div className="bg-[#FBF8F4] px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1480px] gap-5 py-5 md:py-7 xl:grid-cols-[minmax(0,1.82fr)_minmax(350px,0.78fr)] xl:items-start">
+        <div className="mx-auto grid max-w-[1480px] gap-6 py-6 md:gap-5 md:py-7 xl:grid-cols-[minmax(0,1.82fr)_minmax(350px,0.78fr)] xl:items-start">
           <div className="min-w-0">
             <HeroSection />
             <div className="xl:hidden">
@@ -157,7 +157,7 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[368px] overflow-hidden border-b border-[#D7C9B7] bg-[#FDFCF8]">
+    <section className="relative min-h-[368px] overflow-hidden border-b border-[#D7C9B7] bg-[radial-gradient(circle_at_85%_10%,rgba(111,143,114,0.06),transparent_42%),radial-gradient(circle_at_15%_80%,rgba(31,42,68,0.035),transparent_38%),#FBF8F4] md:bg-[#FDFCF8]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
@@ -166,26 +166,26 @@ function HeroSection() {
         <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
       </div>
 
-      <div className="relative z-10 grid h-full gap-7 py-7 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:items-center">
+      <div className="relative z-10 grid h-full gap-7 py-8 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:items-center">
         <div className="flex max-w-[560px] flex-col justify-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6F8F72]">
             Digitalna apoteka
           </p>
-          <h1 className="mt-4 text-[28px] font-light leading-[1.12] text-[#1F2A44] md:text-[39px] xl:text-[41px]">
+          <h1 className="mt-4 text-[26px] font-light leading-[1.08] text-[#1F2A44] md:text-[39px] md:leading-[1.12] xl:text-[41px]">
             Pouzdana online apoteka
             <span className="block text-[#1F2A44]">za svakodnevnu negu i zdravlje.</span>
           </h1>
           <p className="mt-4 max-w-[520px] text-sm leading-6 text-[#6D665B]">
             Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
           </p>
-          <form className="mt-6 flex min-h-12 w-full max-w-[560px] items-center rounded-[6px] border border-[#ECE6DD] bg-[#FDFCF8]/85 py-1 pl-4">
+          <form className="mt-6 flex min-h-[54px] w-full max-w-[560px] items-center rounded-[12px] border border-[#ECE6DD]/90 bg-[#FDFCF8]/80 py-1.5 pl-4 shadow-[0_10px_28px_rgba(31,42,68,0.035)] transition duration-200 ease-out focus-within:border-[#1F2A44]/35 focus-within:shadow-[0_14px_34px_rgba(111,143,114,0.12)] motion-reduce:transition-none md:min-h-12 md:rounded-[6px] md:py-1 md:shadow-none">
             <Tablets className="h-4 w-4 text-[#6F8F72]" aria-hidden="true" />
             <Input
               className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
               placeholder="Pretražite vitamine, negu kože, bebi program..."
               aria-label="Pretraga u hero sekciji"
             />
-            <Button className="mr-1.5 h-9 w-[116px] rounded-[4px] bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">Traži</Button>
+            <Button className="mr-1.5 h-10 w-[104px] rounded-[9px] bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 motion-reduce:transition-none motion-reduce:active:scale-100 md:h-9 md:w-[116px] md:rounded-[4px]">Traži</Button>
           </form>
           <div className="mt-4 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>

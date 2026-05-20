@@ -74,12 +74,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <PageShell>
-      <section className="bg-[#FBF8F4] px-3 py-5 md:px-6 md:py-7">
+      <section className="bg-[#FBF8F4] px-3 py-6 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
-          <div className="border-b border-[#D7C9B7] pb-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+          <div className="border-b border-[#D7C9B7] pb-5 md:pb-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 flex-1">
-                <nav className="flex min-w-0 gap-5 overflow-x-auto pr-10 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 md:pr-0 xl:gap-7">
+                <nav className="flex min-w-0 gap-2.5 overflow-x-auto pr-10 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 md:pr-0 xl:gap-7">
                   {categoryFilters.map((filter) => {
                     const isAll = filter.type === "all";
                     const isFilter = filter.type === "filter";
@@ -112,8 +112,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                         key={filter.key}
                         href={href}
                         className={cn(
-                          "shrink-0 px-3 py-2 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100",
-                          active && "rounded-[14px] bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:text-white"
+                          "shrink-0 rounded-[14px] bg-[#FDFCF8]/65 px-3 py-2 text-[#1F2A44] opacity-60 shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:bg-[rgba(111,143,114,0.06)] hover:text-[#6F8F72] hover:opacity-100 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 md:rounded-none md:bg-transparent md:shadow-none",
+                          active && "bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:bg-[#1F2A44] hover:text-white md:rounded-[14px]"
                         )}
                       >
                         {filter.label}
@@ -144,7 +144,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-7 md:mt-8">
             <Suspense fallback={<LoadingSkeleton />}>
               <ProductGrid products={visibleProducts} />
             </Suspense>

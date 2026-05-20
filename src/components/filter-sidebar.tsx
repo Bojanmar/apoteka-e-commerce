@@ -47,9 +47,9 @@ export function FilterSidebar({
 
   return (
     <aside className="bg-[#FBF8F1]">
-      <div className="grid gap-10">
+      <div className="grid gap-9 sm:gap-10">
         <FilterSection index="01" title="Poredaj po">
-          <div className="grid gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44]">
+          <div className="grid gap-3.5 text-[13px] uppercase leading-6 tracking-[0.08em] text-[#1F2A44]">
             {sortOptions.map((option) => {
               const active = activeSort === option.value || (!activeSort && !option.value);
 
@@ -57,7 +57,7 @@ export function FilterSidebar({
                 <Link
                   key={option.label}
                   href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: option.value, view })}
-                  className={cn("transition hover:text-[#6F8F72]", active && "font-medium text-[#6F8F72]")}
+                  className={cn("rounded-[10px] px-2 py-1 transition duration-200 ease-out hover:bg-[#FDFCF8]/80 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100", active && "font-medium text-[#6F8F72]")}
                 >
                   {option.label}
                 </Link>
@@ -134,7 +134,7 @@ export function FilterSidebar({
 
       <Link
         href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view })}
-        className="mt-12 inline-flex h-10 w-full items-center justify-center border border-[#1F2A44] text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition hover:bg-[#1F2A44] hover:text-white"
+        className="mt-11 inline-flex h-11 w-full items-center justify-center rounded-[12px] border border-[#1F2A44] bg-[#FDFCF8]/55 text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#1F2A44] hover:text-white active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:mt-12 sm:rounded-none"
       >
         Prikazi rezultate
       </Link>
@@ -152,11 +152,11 @@ function FilterSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-t border-[#D7C9B7] pt-6 first:border-t-0 first:pt-0">
-      <div className="text-[12px] uppercase tracking-[0.14em] text-[#1F2A44]">
+    <section className="grid gap-5 border-t border-[#D7C9B7]/75 pt-7 first:border-t-0 first:pt-0 sm:gap-4 sm:pt-6">
+      <div className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#1F2A44]">
         <span>|{index}|</span> <span>{title}</span>
       </div>
-      <div className="pl-10 sm:pl-20">{children}</div>
+      <div className="pl-6 sm:pl-20">{children}</div>
     </section>
   );
 }
@@ -176,12 +176,12 @@ function FilterOption({
     <Link
       href={href}
       className={cn(
-        "grid grid-cols-[12px_minmax(0,1fr)_auto] items-start gap-4 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition hover:text-[#6F8F72]",
+        "grid grid-cols-[14px_minmax(0,1fr)_auto] items-start gap-4 rounded-[12px] px-2 py-1.5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FDFCF8]/75 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
         active && "font-medium text-[#6F8F72]"
       )}
     >
-      <span className={cn("mt-[3px] h-3 w-3 border border-[#D7C9B7]", active && "border-[#6F8F72] bg-[#6F8F72]")} />
-      <span className="min-w-0 break-words leading-5">{label}</span>
+      <span className={cn("mt-[4px] h-3.5 w-3.5 border border-[#D7C9B7] bg-[#FDFCF8]/70", active && "border-[#6F8F72] bg-[#6F8F72]")} />
+      <span className="min-w-0 break-words leading-[1.45]">{label}</span>
       {count ? <span className="pt-[2px] text-right text-[11px] leading-5 text-[#8A8177]">{count}</span> : <span />}
     </Link>
   );

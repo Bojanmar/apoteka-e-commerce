@@ -9,11 +9,11 @@ function toTitleCase(value: string) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#F1EEE7] bg-[linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
-      <div className="mx-auto grid max-w-[1480px] gap-6 px-4 py-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:px-6 md:py-12">
+    <footer className="border-t border-[#F1EEE7] bg-[radial-gradient(circle_at_85%_0%,rgba(111,143,114,0.055),transparent_34%),linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
+      <div className="mx-auto grid max-w-[1480px] gap-6 px-4 py-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:px-6 md:py-12">
         <div>
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl">
+            <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl bg-[#FDFCF8]/70 shadow-[0_10px_24px_rgba(31,42,68,0.04)] md:bg-transparent md:shadow-none">
               <Image src="/logo.jpg" alt="Apotekar logo" width={42} height={42} className="h-10 w-10 object-contain" />
             </span>
             <div>
@@ -24,9 +24,9 @@ export function Footer() {
           <p className="mt-5 hidden max-w-sm text-sm leading-7 text-[#586173] md:block">
             Pregledna online kupovina apotekarskih proizvoda uz jasne informacije, sigurnu porudzbinu i podrsku farmaceuta.
           </p>
-          <div className="mt-5 grid gap-3 text-sm text-[#586173] md:hidden">
-            <span className="flex gap-2"><Phone className="h-4 w-4 text-[#6F8F72]" /> 023 815 105</span>
-            <span className="flex gap-2"><Mail className="h-4 w-4 text-[#6F8F72]" /> kalitea.online@gmail.com</span>
+          <div className="mt-6 grid gap-0 overflow-hidden rounded-[18px] border border-[#ECE6DD]/85 bg-[#FDFCF8]/72 text-sm text-[#586173] shadow-[0_12px_30px_rgba(31,42,68,0.035)] md:hidden">
+            <span className="flex items-center gap-3 border-b border-[#ECE6DD]/80 px-4 py-3"><Phone className="h-4 w-4 text-[#6F8F72]" /> 023 815 105</span>
+            <span className="flex items-center gap-3 px-4 py-3"><Mail className="h-4 w-4 text-[#6F8F72]" /> kalitea.online@gmail.com</span>
           </div>
         </div>
 
@@ -60,7 +60,7 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-[#F1EEE7] px-4 py-3 text-center text-xs text-[#7A746B] md:py-5">
+      <div className="border-t border-[#F1EEE7] px-5 py-4 text-center text-[11px] leading-5 text-[#7A746B] md:px-4 md:py-5 md:text-xs">
         Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.
       </div>
     </footer>
