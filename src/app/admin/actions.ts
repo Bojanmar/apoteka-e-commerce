@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { clearAdminSession, isPasswordValid, setAdminSession } from "@/lib/admin-auth";
+import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export async function loginAdmin(_previousState: { error?: string } | undefined, formData: FormData) {
@@ -21,27 +22,106 @@ export async function logoutAdmin() {
 }
 
 export async function updateProductMetadata(formData: FormData) {
+  const sql = getPostgresClient();
   const supabase = getSupabaseAdmin();
   const productId = String(formData.get("productId") ?? "");
 
-  if (!supabase || !productId) return;
+  if (!productId) return;
+
+  const payload = {
+    productId,
+    customTitle: String(formData.get("customTitle") ?? "") || null,
+    customDescription: String(formData.get("customDescription") ?? "") || null,
+    seoTitle: String(formData.get("seoTitle") ?? "") || null,
+    seoDescription: String(formData.get("seoDescription") ?? "") || null,
+    customImageUrl: String(formData.get("customImageUrl") ?? "") || null,
+    badge: String(formData.get("badge") ?? "") || null,
+    isFeatured: formData.get("isFeatured") === "on",
+    featuredSection: String(formData.get("featuredSection") ?? "") || null,
+    sortOrder: Number(formData.get("sortOrder") ?? 0),
+    isHidden: formData.get("isHidden") === "on",
+    isOnSale: formData.get("isOnSale") === "on",
+    salePrice: formData.get("salePrice") ? Number(formData.get("salePrice")) : null,
+    saleStartDate: String(formData.get("saleStartDate") ?? "") || null,
+    saleEndDate: String(formData.get("saleEndDate") ?? "") || null,
+  };
+
+  if (sql) {
+    await sql`
+      insert into product_ecommerce_metadata (
+        product_id,
+        custom_title,
+        custom_description,
+        seo_title,
+        seo_description,
+        custom_image_url,
+        badge,
+        is_featured,
+        featured_section,
+        sort_order,
+        is_hidden,
+        is_on_sale,
+        sale_price,
+        sale_start_date,
+        sale_end_date,
+        updated_at
+      )
+      values (
+        ${payload.productId},
+        ${payload.customTitle},
+        ${payload.customDescription},
+        ${payload.seoTitle},
+        ${payload.seoDescription},
+        ${payload.customImageUrl},
+        ${payload.badge},
+        ${payload.isFeatured},
+        ${payload.featuredSection},
+        ${payload.sortOrder},
+        ${payload.isHidden},
+        ${payload.isOnSale},
+        ${payload.salePrice},
+        ${payload.saleStartDate},
+        ${payload.saleEndDate},
+        now()
+      )
+      on conflict (product_id) do update set
+        custom_title = excluded.custom_title,
+        custom_description = excluded.custom_description,
+        seo_title = excluded.seo_title,
+        seo_description = excluded.seo_description,
+        custom_image_url = excluded.custom_image_url,
+        badge = excluded.badge,
+        is_featured = excluded.is_featured,
+        featured_section = excluded.featured_section,
+        sort_order = excluded.sort_order,
+        is_hidden = excluded.is_hidden,
+        is_on_sale = excluded.is_on_sale,
+        sale_price = excluded.sale_price,
+        sale_start_date = excluded.sale_start_date,
+        sale_end_date = excluded.sale_end_date,
+        updated_at = now()
+    `;
+    redirect("/admin/products");
+  }
+
+  if (!supabase) return;
 
   await supabase.from("product_ecommerce_metadata").upsert({
-    product_id: productId,
-    custom_title: String(formData.get("customTitle") ?? "") || null,
-    custom_description: String(formData.get("customDescription") ?? "") || null,
-    seo_title: String(formData.get("seoTitle") ?? "") || null,
-    seo_description: String(formData.get("seoDescription") ?? "") || null,
-    custom_image_url: String(formData.get("customImageUrl") ?? "") || null,
-    badge: String(formData.get("badge") ?? "") || null,
-    is_featured: formData.get("isFeatured") === "on",
-    featured_section: String(formData.get("featuredSection") ?? "") || null,
-    sort_order: Number(formData.get("sortOrder") ?? 0),
-    is_hidden: formData.get("isHidden") === "on",
-    is_on_sale: formData.get("isOnSale") === "on",
-    sale_price: formData.get("salePrice") ? Number(formData.get("salePrice")) : null,
-    sale_start_date: String(formData.get("saleStartDate") ?? "") || null,
-    sale_end_date: String(formData.get("saleEndDate") ?? "") || null,
+    product_id: payload.productId,
+    custom_title: payload.customTitle,
+    custom_description: payload.customDescription,
+    seo_title: payload.seoTitle,
+    seo_description: payload.seoDescription,
+    custom_image_url: payload.customImageUrl,
+    badge: payload.badge,
+    is_featured: payload.isFeatured,
+    featured_section: payload.featuredSection,
+    sort_order: payload.sortOrder,
+    is_hidden: payload.isHidden,
+    is_on_sale: payload.isOnSale,
+    sale_price: payload.salePrice,
+    sale_start_date: payload.saleStartDate,
+    sale_end_date: payload.saleEndDate,
     updated_at: new Date().toISOString(),
   });
 

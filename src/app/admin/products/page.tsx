@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { updateProductMetadata } from "@/app/admin/actions";
 import { AdminShell } from "@/components/admin-shell";
 import { getAdminProductsResult } from "@/lib/catalog";
@@ -5,8 +6,44 @@ import { isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminProductsPage() {
+type AdminProductsSearchParams = Promise<{
+  q?: string;
+  category?: string;
+  stock?: string;
+  ecommerce?: string;
+}>;
+
+function normalize(value: string | null | undefined) {
+  return (value ?? "").trim().toLowerCase();
+}
+
+export default async function AdminProductsPage({ searchParams }: { searchParams: AdminProductsSearchParams }) {
   const { products, status, postgresStatus, error, metadataError } = await getAdminProductsResult();
+  const filters = await searchParams;
+  const query = normalize(filters.q);
+  const category = filters.category ?? "all";
+  const stock = filters.stock ?? "all";
+  const ecommerce = filters.ecommerce ?? "all";
+
+  const categories = Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value)))).sort();
+  const filteredProducts = products.filter((product) => {
+    const matchesQuery = query
+      ? [product.name, product.sku, product.barcode, product.manufacturer, product.category].some((value) => normalize(value).includes(query))
+      : true;
+    const matchesCategory = category === "all" ? true : product.category === category;
+    const matchesStock =
+      stock === "all" ||
+      (stock === "in-stock" && product.stock > 0 && product.is_active) ||
+      (stock === "out-of-stock" && product.stock <= 0) ||
+      (stock === "inactive" && !product.is_active);
+    const matchesEcommerce =
+      ecommerce === "all" ||
+      (ecommerce === "featured" && product.metadata?.is_featured) ||
+      (ecommerce === "hidden" && product.metadata?.is_hidden) ||
+      (ecommerce === "sale" && product.metadata?.is_on_sale);
+
+    return matchesQuery && matchesCategory && matchesStock && matchesEcommerce;
+  });
 
   return (
     <AdminShell>
@@ -28,14 +65,71 @@ export default async function AdminProductsPage() {
           {metadataError ? <p className="text-[#8A4B3B]">Metadata error: {metadataError}</p> : null}
           {!error && !products.length ? (
             <p className="text-[#8A4B3B]">
-              Upit je uspeo, ali je vratio 0 proizvoda. Proveri da Vercel env pokazuje na isti Supabase projekat u kome vidiš `products` tabelu.
+              Upit je uspeo, ali je vratio 0 proizvoda. Proveri da Vercel env pokazuje na isti Supabase projekat u kome vidis products tabelu.
             </p>
           ) : null}
         </div>
       ) : null}
 
+      <div className="mt-8 grid gap-4 border border-[#ECE6DD] bg-[#FDFCF8] p-4 lg:grid-cols-[1.35fr_0.8fr_0.8fr_0.8fr_auto]">
+        <form id="admin-product-filters" className="contents">
+          <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
+            Pretraga
+            <input
+              name="q"
+              defaultValue={filters.q ?? ""}
+              placeholder="Naziv, SKU, barkod, brend..."
+              className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]"
+            />
+          </label>
+          <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
+            Kategorija
+            <select name="category" defaultValue={category} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
+              <option value="all">Sve kategorije</option>
+              {categories.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
+            Stanje
+            <select name="stock" defaultValue={stock} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
+              <option value="all">Sve</option>
+              <option value="in-stock">Na stanju</option>
+              <option value="out-of-stock">Nema na stanju</option>
+              <option value="inactive">Neaktivni</option>
+            </select>
+          </label>
+          <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
+            Ecommerce
+            <select name="ecommerce" defaultValue={ecommerce} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
+              <option value="all">Sve</option>
+              <option value="featured">Featured</option>
+              <option value="hidden">Sakriveni</option>
+              <option value="sale">Na akciji</option>
+            </select>
+          </label>
+          <div className="flex items-end gap-2">
+            <button className="h-11 bg-[#1F2A44] px-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">Filtriraj</button>
+            <Link href="/admin/products" className="grid h-11 place-items-center border border-[#ECE6DD] px-4 text-[10px] uppercase tracking-[0.16em] text-[#6D665B]">
+              Reset
+            </Link>
+          </div>
+        </form>
+      </div>
+
+      <div className="mt-4 grid gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-4 text-xs leading-6 text-[#6D665B] md:grid-cols-[1fr_1fr]">
+        <p>
+          Prikazano <strong className="text-[#1F2A44]">{filteredProducts.length}</strong> od <strong className="text-[#1F2A44]">{products.length}</strong> proizvoda.
+        </p>
+        <p>
+          Brze izmene menjaju samo ecommerce sloj: naslov za sajt, badge, akcijsku cenu, featured/hidden status,
+          sekciju na naslovnoj i redosled. Phabis kasnije ostaje master za cenu, stanje, naziv, SKU i barkod.
+        </p>
+      </div>
+
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">
-        <table className="w-full min-w-[980px] text-left text-sm">
+        <table className="w-full min-w-[1120px] text-left text-sm">
           <thead className="border-b border-[#ECE6DD] text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
             <tr>
               <th className="px-4 py-4">Proizvod</th>
@@ -46,12 +140,29 @@ export default async function AdminProductsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#ECE6DD]">
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <tr key={product.id} className="align-top">
                 <td className="px-4 py-4">
-                  <p className="font-medium text-[#1F2A44]">{product.name}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#6D665B]">{product.category}</p>
-                  <p className="mt-2 max-w-xs text-xs leading-5 text-[#6D665B]">{product.description}</p>
+                  <div className="flex gap-4">
+                    <div className="relative h-20 w-20 shrink-0 border border-[#ECE6DD] bg-[#F3EDE3]">
+                      {product.metadata?.custom_image_url || product.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={product.metadata?.custom_image_url || product.image_url || ""}
+                          alt={product.name}
+                          className="h-full w-full object-contain p-2"
+                        />
+                      ) : (
+                        <span className="grid h-full place-items-center text-[10px] uppercase tracking-[0.16em] text-[#6D665B]">Nema slike</span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-medium text-[#1F2A44]">{product.metadata?.custom_title || product.name}</p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#6D665B]">{product.category}</p>
+                      <p className="mt-2 max-w-xs text-xs leading-5 text-[#6D665B]">{product.description}</p>
+                      {product.metadata?.custom_image_url ? <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#6F8F72]">Custom image override</p> : null}
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-4 text-xs leading-6 text-[#6D665B]">
                   <p>SKU: {product.sku ?? "-"}</p>
@@ -69,7 +180,7 @@ export default async function AdminProductsPage() {
                   <p>Akcija: {product.metadata?.is_on_sale ? `${product.metadata.sale_price ?? "-"} RSD` : "Ne"}</p>
                 </td>
                 <td className="px-4 py-4">
-                  <form action={updateProductMetadata} className="grid min-w-[260px] gap-2">
+                  <form action={updateProductMetadata} className="grid min-w-[280px] gap-2">
                     <input type="hidden" name="productId" value={product.id} />
                     <input name="customTitle" defaultValue={product.metadata?.custom_title ?? ""} placeholder="Custom title" className="h-9 border border-[#ECE6DD] bg-transparent px-3 text-xs outline-none focus:border-[#1F2A44]" />
                     <input name="badge" defaultValue={product.metadata?.badge ?? ""} placeholder="Badge" className="h-9 border border-[#ECE6DD] bg-transparent px-3 text-xs outline-none focus:border-[#1F2A44]" />
@@ -81,17 +192,24 @@ export default async function AdminProductsPage() {
                     </div>
                     <input name="featuredSection" defaultValue={product.metadata?.featured_section ?? ""} placeholder="Sekcija: aktuelno/najprodavaniji" className="h-9 border border-[#ECE6DD] bg-transparent px-3 text-xs outline-none focus:border-[#1F2A44]" />
                     <input name="sortOrder" defaultValue={product.metadata?.sort_order ?? 0} placeholder="Sort order" className="h-9 border border-[#ECE6DD] bg-transparent px-3 text-xs outline-none focus:border-[#1F2A44]" />
+                    <input name="customImageUrl" defaultValue={product.metadata?.custom_image_url ?? ""} placeholder="Custom image URL" className="h-9 border border-[#ECE6DD] bg-transparent px-3 text-xs outline-none focus:border-[#1F2A44]" />
                     <input type="hidden" name="customDescription" value={product.metadata?.custom_description ?? ""} />
                     <input type="hidden" name="seoTitle" value={product.metadata?.seo_title ?? ""} />
                     <input type="hidden" name="seoDescription" value={product.metadata?.seo_description ?? ""} />
-                    <input type="hidden" name="customImageUrl" value={product.metadata?.custom_image_url ?? ""} />
-                    <button disabled={!isSupabaseConfigured()} className="mt-1 h-9 bg-[#1F2A44] text-[10px] font-semibold uppercase tracking-[0.18em] text-white disabled:opacity-40">
-                      Sačuvaj
+                    <button disabled={!postgresStatus.hasUrl && !isSupabaseConfigured()} className="mt-1 h-9 bg-[#1F2A44] text-[10px] font-semibold uppercase tracking-[0.18em] text-white disabled:opacity-40">
+                      Sacuvaj
                     </button>
                   </form>
                 </td>
               </tr>
             ))}
+            {!filteredProducts.length ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-[#6D665B]">
+                  Nema proizvoda za izabrane filtere.
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </div>
