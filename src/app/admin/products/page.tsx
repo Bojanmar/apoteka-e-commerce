@@ -1,12 +1,12 @@
 import { updateProductMetadata } from "@/app/admin/actions";
 import { AdminShell } from "@/components/admin-shell";
-import { getAdminProducts } from "@/lib/catalog";
+import { getAdminProductsResult } from "@/lib/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProductsPage() {
-  const products = await getAdminProducts();
+  const { products, status, error, metadataError } = await getAdminProductsResult();
 
   return (
     <AdminShell>
@@ -17,6 +17,21 @@ export default async function AdminProductsPage() {
         </div>
         <p className="text-sm text-[#6D665B]">{isSupabaseConfigured() ? "Supabase aktivan" : "Mock fallback prikaz"}</p>
       </div>
+
+      {error || metadataError || !products.length ? (
+        <div className="mt-6 border border-[#D7C9B7] bg-[#FDFCF8] p-4 text-sm leading-7 text-[#6D665B]">
+          <p className="font-medium text-[#1F2A44]">Supabase dijagnostika</p>
+          <p>Host: {status.host ?? "-"}</p>
+          <p>Admin key: {status.hasAdminKey ? `postavljen (${status.keySource})` : "nije postavljen"}</p>
+          {error ? <p className="text-[#8A4B3B]">Products error: {error}</p> : null}
+          {metadataError ? <p className="text-[#8A4B3B]">Metadata error: {metadataError}</p> : null}
+          {!error && !products.length ? (
+            <p className="text-[#8A4B3B]">
+              Upit je uspeo, ali je vratio 0 proizvoda. Proveri da Vercel env pokazuje na isti Supabase projekat u kome vidiš `products` tabelu.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">
         <table className="w-full min-w-[980px] text-left text-sm">

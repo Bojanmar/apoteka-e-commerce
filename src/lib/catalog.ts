@@ -1,6 +1,6 @@
 import type { Product } from "@/types";
 import { products as mockProducts } from "@/data/products";
-import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
+import { getSupabaseAdminKey, getSupabaseAdminStatus, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 type ProductRow = {
   id: string;
@@ -41,6 +41,13 @@ export type AdminProduct = ProductRow & {
   metadata?: MetadataRow;
 };
 
+export type AdminProductsResult = {
+  products: AdminProduct[];
+  status: ReturnType<typeof getSupabaseAdminStatus>;
+  error: string | null;
+  metadataError: string | null;
+};
+
 function isSaleActive(metadata?: MetadataRow) {
   if (!metadata?.is_on_sale || !metadata.sale_price) return false;
   const now = Date.now();
@@ -77,46 +84,98 @@ function mapRowToProduct(row: AdminProduct): Product {
 }
 
 export async function getAdminProducts(): Promise<AdminProduct[]> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return mockProducts.map((product) => ({
-      id: product.id,
-      phabis_id: null,
-      sku: product.id,
-      barcode: null,
-      slug: product.slug,
-      name: product.name,
-      description: product.description,
-      category: product.category,
-      manufacturer: product.brand,
-      price: product.price,
-      stock: product.available ? 10 : 0,
-      image_url: product.image ?? null,
-      is_active: product.available,
-      last_synced_at: null,
-    }));
+  const result = await getAdminProductsResult();
+  return result.products;
+}
+
+function getMockAdminProducts(): AdminProduct[] {
+  return mockProducts.map((product) => ({
+    id: product.id,
+    phabis_id: null,
+    sku: product.id,
+    barcode: null,
+    slug: product.slug,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    manufacturer: product.brand,
+    price: product.price,
+    stock: product.available ? 10 : 0,
+    image_url: product.image ?? null,
+    is_active: product.available,
+    last_synced_at: null,
+  }));
+}
+
+async function fetchSupabaseTable<T>(table: string, query = "select=*") {
+  const status = getSupabaseAdminStatus();
+  const key = getSupabaseAdminKey();
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+
+  if (!status.hasUrl || !key || !baseUrl) {
+    return { data: null as T[] | null, error: "Supabase URL ili admin key nije postavljen." };
   }
 
-  const [{ data: rows, error }, { data: metadataRows, error: metadataError }] = await Promise.all([
-    supabase.from("products").select("*").order("name"),
-    supabase.from("product_ecommerce_metadata").select("*"),
+  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/rest/v1/${table}?${query}`, {
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    return { data: null as T[] | null, error: `${response.status} ${response.statusText}: ${body.slice(0, 300)}` };
+  }
+
+  return { data: (await response.json()) as T[], error: null };
+}
+
+export async function getAdminProductsResult(): Promise<AdminProductsResult> {
+  const status = getSupabaseAdminStatus();
+  if (!isSupabaseConfigured()) {
+    return {
+      products: getMockAdminProducts(),
+      status,
+      error: "Supabase admin key nije konfigurisan, prikazuje se mock fallback.",
+      metadataError: null,
+    };
+  }
+
+  const [productsResponse, metadataResponse] = await Promise.all([
+    fetchSupabaseTable<ProductRow>("products", "select=*&order=name.asc"),
+    fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
   ]);
 
-  if (error || !rows) {
-    console.error("Failed to load admin products", error);
-    return [];
+  const rows = productsResponse.data;
+  const metadataRows = metadataResponse.data;
+
+  if (productsResponse.error || !rows) {
+    console.error("Failed to load admin products", productsResponse.error);
+    return {
+      products: [],
+      status,
+      error: productsResponse.error || "Supabase products upit nije vratio podatke.",
+      metadataError: metadataResponse.error,
+    };
   }
 
-  if (metadataError) {
-    console.error("Failed to load product ecommerce metadata", metadataError);
+  if (metadataResponse.error) {
+    console.error("Failed to load product ecommerce metadata", metadataResponse.error);
   }
 
   const metadataByProductId = new Map((metadataRows ?? []).map((row) => [row.product_id, row as MetadataRow]));
 
-  return (rows as ProductRow[]).map((row) => ({
-    ...row,
-    metadata: metadataByProductId.get(row.id),
-  }));
+  return {
+    products: rows.map((row) => ({
+      ...row,
+      metadata: metadataByProductId.get(row.id),
+    })),
+    status,
+    error: null,
+    metadataError: metadataResponse.error,
+  };
 }
 
 export async function getCatalogProducts(): Promise<Product[]> {

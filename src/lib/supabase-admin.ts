@@ -6,8 +6,31 @@ function getSupabaseUrl() {
   return (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
 }
 
-function getSupabaseAdminKey() {
+export function getSupabaseAdminKey() {
   return (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+}
+
+export function getSupabaseAdminStatus() {
+  const url = getSupabaseUrl();
+  const key = getSupabaseAdminKey();
+  let host: string | null = null;
+
+  try {
+    host = url ? new URL(url).host : null;
+  } catch {
+    host = null;
+  }
+
+  return {
+    hasUrl: Boolean(url),
+    host,
+    hasAdminKey: Boolean(key),
+    keySource: process.env.SUPABASE_SECRET_KEY?.trim()
+      ? "SUPABASE_SECRET_KEY"
+      : process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+        ? "SUPABASE_SERVICE_ROLE_KEY"
+        : null,
+  };
 }
 
 export function isSupabaseConfigured() {
