@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { LayoutGrid } from "lucide-react";
+import { CategorySegmentedNav } from "@/components/category-segmented-nav";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
@@ -15,12 +17,13 @@ function toTitleCase(value: string) {
 }
 
 const categoryFilters = [
-  { label: "Svi proizvodi", key: "all", type: "all" },
-  { label: "Akcije", key: "akcija", type: "filter" },
+  { label: "Svi proizvodi", key: "all", type: "all", icon: LayoutGrid },
+  { label: "Akcije", key: "akcija", type: "filter", icon: categories[0]?.icon ?? LayoutGrid },
   ...navigableCategories.map((category) => ({
     label: toTitleCase(category.name),
     key: category.name,
     type: "category",
+    icon: category.icon,
   })),
 ];
 
@@ -70,6 +73,40 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activePage = Number.isFinite(requestedPage) ? Math.min(Math.max(1, requestedPage), totalPages) : 1;
   const visibleProducts = sortedProducts.slice((activePage - 1) * perPage, activePage * perPage);
   const hasPagination = totalPages > 1;
+  const categoryNavItems = categoryFilters.map((filter) => {
+    const isAll = filter.type === "all";
+    const isFilter = filter.type === "filter";
+    const active = isAll
+      ? !activeCategory && !activeSubcategory && !activeFilter
+      : isFilter
+        ? activeFilter === filter.key || activeCategory === "AKCIJE"
+        : activeCategory === filter.key;
+    const href = isAll
+      ? productsHref({ sort: activeSort, view: activeView })
+      : isFilter
+        ? productsHref({
+            category: activeCategory === "AKCIJE" ? undefined : activeCategory,
+            subcategory: activeSubcategory,
+            filter: active ? undefined : filter.key,
+            sort: activeSort,
+            view: activeView,
+            page: 1,
+          })
+        : productsHref({
+            category: active ? undefined : filter.key,
+            filter: activeFilter,
+            sort: activeSort,
+            view: activeView,
+            page: 1,
+          });
+
+    return {
+      label: filter.label,
+      href,
+      icon: filter.icon,
+      active,
+    };
+  });
 
   return (
     <PageShell>
@@ -77,48 +114,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div className="mx-auto max-w-[1480px]">
           <div className="border-b border-[#D7C9B7] pb-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-              <nav className="flex min-w-0 flex-1 gap-5 overflow-x-auto text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 xl:gap-7">
-                {categoryFilters.map((filter) => {
-                  const isAll = filter.type === "all";
-                  const isFilter = filter.type === "filter";
-                  const active = isAll
-                    ? !activeCategory && !activeSubcategory && !activeFilter
-                    : isFilter
-                      ? activeFilter === filter.key
-                      : activeCategory === filter.key;
-                  const href = isAll
-                    ? productsHref({ sort: activeSort, view: activeView })
-                    : isFilter
-                      ? productsHref({
-                          category: activeCategory,
-                          subcategory: activeSubcategory,
-                          filter: active ? undefined : filter.key,
-                          sort: activeSort,
-                          view: activeView,
-                          page: 1,
-                        })
-                      : productsHref({
-                          category: active ? undefined : filter.key,
-                          filter: activeFilter,
-                          sort: activeSort,
-                          view: activeView,
-                          page: 1,
-                        });
-
-                  return (
-                    <Link
-                      key={filter.key}
-                      href={href}
-                      className={cn(
-                        "shrink-0 px-3 py-2 text-[#1F2A44] opacity-50 transition hover:text-[#6F8F72] hover:opacity-100",
-                        active && "rounded-[14px] bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:text-white"
-                      )}
-                    >
-                      {filter.label}
-                    </Link>
-                  );
-                })}
-              </nav>
+              <div className="min-w-0 flex-1 [&>div]:px-0 [&>div]:py-0">
+                <CategorySegmentedNav items={categoryNavItems} />
+              </div>
 
               <div className="flex shrink-0 items-center justify-end gap-6">
                 <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
