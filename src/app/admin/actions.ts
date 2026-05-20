@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { clearAdminSession, isPasswordValid, setAdminSession } from "@/lib/admin-auth";
 import { getPostgresClient } from "@/lib/postgres";
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/supabase-admin";
+
+const PRODUCT_IMAGE_BUCKET = "product-images";
 
 export async function loginAdmin(_previousState: { error?: string } | undefined, formData: FormData) {
   const password = String(formData.get("password") ?? "");
@@ -21,6 +23,43 @@ export async function logoutAdmin() {
   redirect("/admin/login");
 }
 
+function sanitizeFileName(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+async function uploadProductImage(productId: string, file: File) {
+  const supabaseUrl = getSupabaseUrl();
+  const key = getSupabaseAdminKey();
+
+  if (!supabaseUrl || !key || !file.size) return null;
+
+  const safeName = sanitizeFileName(file.name || "product-image");
+  const path = `${productId}/${Date.now()}-${safeName}`;
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  const uploadUrl = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
+  const response = await fetch(uploadUrl, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "true",
+    },
+    body: file,
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Storage upload failed: ${response.status} ${body.slice(0, 240)}`);
+  }
+
+  return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
+}
+
 export async function updateProductMetadata(formData: FormData) {
   const sql = getPostgresClient();
   const supabase = getSupabaseAdmin();
@@ -28,13 +67,20 @@ export async function updateProductMetadata(formData: FormData) {
 
   if (!productId) return;
 
+  const imageFile = formData.get("productImage");
+  let uploadedImageUrl: string | null = null;
+
+  if (imageFile instanceof File && imageFile.size > 0) {
+    uploadedImageUrl = await uploadProductImage(productId, imageFile);
+  }
+
   const payload = {
     productId,
     customTitle: String(formData.get("customTitle") ?? "") || null,
     customDescription: String(formData.get("customDescription") ?? "") || null,
     seoTitle: String(formData.get("seoTitle") ?? "") || null,
     seoDescription: String(formData.get("seoDescription") ?? "") || null,
-    customImageUrl: String(formData.get("customImageUrl") ?? "") || null,
+    customImageUrl: uploadedImageUrl || String(formData.get("customImageUrl") ?? "") || null,
     badge: String(formData.get("badge") ?? "") || null,
     isFeatured: formData.get("isFeatured") === "on",
     featuredSection: String(formData.get("featuredSection") ?? "") || null,
