@@ -1,12 +1,13 @@
 import { Truck, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
+import { createOrder } from "@/app/placanje/actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export function CheckoutForm() {
   return (
-    <form id="checkout-form" className="grid gap-6 md:gap-5">
+    <form id="checkout-form" action={createOrder} className="grid gap-6 md:gap-5">
       <CheckoutSection icon={UserRound} title="Kontakt informacije">
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
           <Field label="Ime i prezime" placeholder="Unesite ime" />
@@ -24,6 +25,7 @@ export function CheckoutForm() {
             <Label htmlFor="note" className="text-sm text-[#1F2A44]">Napomena za dostavu</Label>
             <Textarea
               id="note"
+              name="note"
               className="mt-2 min-h-24 resize-none rounded-[14px] border border-[#ECE6DD] bg-[#FDFCF8]/72 px-4 py-3 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#1F2A44]/45 focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:min-h-20 md:rounded-none md:border-x-0 md:border-y md:bg-transparent md:px-0 md:shadow-none md:focus-visible:ring-0"
               placeholder="Opciona napomena"
             />
@@ -62,6 +64,7 @@ function Field({ label, placeholder, className }: { label: string; placeholder: 
       <Label htmlFor={id} className="text-sm text-[#1F2A44]">{label}</Label>
       <Input
         id={id}
+        name={id}
         placeholder={placeholder}
         className="mt-2 h-12 rounded-[14px] border border-[#ECE6DD] bg-[#FDFCF8]/72 px-4 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#1F2A44]/45 focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:h-10 md:rounded-none md:border-x-0 md:border-b-0 md:border-t md:bg-transparent md:px-0 md:shadow-none md:focus-visible:ring-0"
       />

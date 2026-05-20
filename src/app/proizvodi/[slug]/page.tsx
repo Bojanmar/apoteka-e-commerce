@@ -6,17 +6,19 @@ import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { products, relatedProducts } from "@/data/products";
+import { products as mockProducts } from "@/data/products";
+import { getCatalogProductBySlug, getCatalogProducts } from "@/lib/catalog";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
 export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+  return mockProducts.map((product) => ({ slug: product.slug }));
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = await getCatalogProductBySlug(slug);
+  const relatedProducts = (await getCatalogProducts()).filter((item) => item.slug !== slug).slice(0, 4);
 
   if (!product) {
     notFound();

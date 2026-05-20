@@ -8,7 +8,7 @@ import { useCart } from "@/lib/cart";
 const formatter = new Intl.NumberFormat("sr-RS");
 
 export function CartSummary({ checkout = false }: { checkout?: boolean }) {
-  const { subtotal, count } = useCart();
+  const { subtotal, count, items } = useCart();
   const delivery = count > 0 ? 390 : 0;
   const total = subtotal + delivery;
 
@@ -48,6 +48,14 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
       <p className="mt-4 text-sm leading-6 text-[#586173]">Cena je informativna za demo. Finalni trosak se potvrdjuje u koraku placanja.</p>
 
       <div className="mt-6">
+        {checkout ? (
+          <input
+            type="hidden"
+            name="cartItems"
+            form="checkout-form"
+            value={JSON.stringify(items.map((item) => ({ id: item.id, slug: item.slug, name: item.name, price: item.price, quantity: item.quantity })))}
+          />
+        ) : null}
         <button
           type="submit"
           form="checkout-form"

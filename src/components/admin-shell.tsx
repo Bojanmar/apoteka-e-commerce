@@ -1,0 +1,41 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { logoutAdmin } from "@/app/admin/actions";
+import { requireAdmin } from "@/lib/admin-auth";
+
+const navItems = [
+  { label: "Dashboard", href: "/admin" },
+  { label: "Proizvodi", href: "/admin/products" },
+  { label: "Porudžbine", href: "/admin/orders" },
+  { label: "Sync", href: "/admin/sync" },
+];
+
+export async function AdminShell({ children }: { children: ReactNode }) {
+  await requireAdmin();
+
+  return (
+    <main className="min-h-screen bg-[#FBF8F4] text-[#1F2A44]">
+      <header className="border-b border-[#ECE6DD] bg-[#FDFCF8]">
+        <div className="mx-auto flex max-w-[1480px] flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">Apotekar</p>
+            <h1 className="text-2xl font-light tracking-[-0.04em]">Admin panel</h1>
+          </div>
+          <nav className="flex flex-wrap items-center gap-4 text-[11px] font-medium uppercase tracking-[0.18em]">
+            {navItems.map((item) => (
+              <Link key={item.href} href={item.href} className="transition hover:text-[#6F8F72]">
+                {item.label}
+              </Link>
+            ))}
+            <form action={logoutAdmin}>
+              <button type="submit" className="text-[#6D665B] transition hover:text-[#1F2A44]">
+                Odjava
+              </button>
+            </form>
+          </nav>
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1480px] px-5 py-8 md:px-6">{children}</div>
+    </main>
+  );
+}

@@ -6,7 +6,7 @@ import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-grid";
 import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 const navigableCategories = categories.filter((category) => category.name !== "AKCIJE");
@@ -51,6 +51,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeSubcategory = params?.subcategory;
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
+  const products = await getCatalogProducts();
   const perPage = Number(activeView);
   const requestedPage = Number(params?.page ?? "1");
   const filteredProducts = products.filter((product, index) => {
