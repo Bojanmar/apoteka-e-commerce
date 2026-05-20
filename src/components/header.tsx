@@ -89,7 +89,7 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-7",
+          "relative z-30 mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-7",
           isScrolled && "md:min-h-[56px] md:py-1"
         )}
       >
@@ -205,7 +205,7 @@ export function Header() {
       </div>
 
       {showCategoryNav ? (
-        <div className="hidden border-t border-[#ECE6DD]/55 md:block">
+        <div className="relative z-10 hidden border-t border-[#ECE6DD]/55 md:block">
           <CategorySegmentedNav items={categoryNavItems} />
         </div>
       ) : null}
