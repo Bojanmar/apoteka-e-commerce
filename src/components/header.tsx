@@ -12,6 +12,7 @@ import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
 const navItems = [
+  { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
   { label: "Proizvodi", href: "/proizvodi" },
   { label: "Saveti", href: "/blog" },
   { label: "Kontakt", href: "/kontakt" },
@@ -26,6 +27,7 @@ function categoryByName(name: string) {
 }
 
 const productMenuItems = [
+  { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
   { label: "Akcije", href: "/proizvodi?filter=akcija" },
   { label: "Kratki rokovi", href: "/proizvodi?category=KRATKI%20ROKOVI" },
   { label: "Svi proizvodi", href: "/proizvodi" },

@@ -3,9 +3,16 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const cookieName = "apotekar-admin";
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const maxLoginAttempts = 5;
+const loginWindowMs = 15 * 60 * 1000;
 
 function getAdminSecret() {
-  return process.env.ADMIN_AUTH_SECRET || process.env.ADMIN_PASSWORD || "dev-admin-secret";
+  return process.env.ADMIN_AUTH_SECRET || process.env.ADMIN_PASSWORD || "";
+}
+
+function isAdminAuthConfigured() {
+  return Boolean(process.env.ADMIN_AUTH_SECRET?.trim() && process.env.ADMIN_PASSWORD?.trim());
 }
 
 function sign(value: string) {
@@ -18,6 +25,7 @@ function createToken() {
 }
 
 function isValidToken(token?: string) {
+  if (!isAdminAuthConfigured()) return false;
   if (!token) return false;
   const [value, signature] = token.split(".");
   if (!value || !signature) return false;
@@ -41,6 +49,10 @@ export async function requireAdmin() {
 }
 
 export async function setAdminSession() {
+  if (!isAdminAuthConfigured()) {
+    throw new Error("Admin auth is not configured.");
+  }
+
   const store = await cookies();
   store.set(cookieName, createToken(), {
     httpOnly: true,
@@ -57,7 +69,36 @@ export async function clearAdminSession() {
 }
 
 export function isPasswordValid(password: string) {
+  if (!isAdminAuthConfigured()) return false;
+
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return password === "admin";
   return password === expected;
+}
+
+export function isAdminLoginLocked(identifier: string) {
+  const now = Date.now();
+  const attempt = loginAttempts.get(identifier);
+
+  if (!attempt || attempt.resetAt <= now) {
+    loginAttempts.delete(identifier);
+    return false;
+  }
+
+  return attempt.count >= maxLoginAttempts;
+}
+
+export function recordAdminLoginFailure(identifier: string) {
+  const now = Date.now();
+  const current = loginAttempts.get(identifier);
+
+  if (!current || current.resetAt <= now) {
+    loginAttempts.set(identifier, { count: 1, resetAt: now + loginWindowMs });
+    return;
+  }
+
+  loginAttempts.set(identifier, { ...current, count: current.count + 1 });
+}
+
+export function clearAdminLoginFailures(identifier: string) {
+  loginAttempts.delete(identifier);
 }

@@ -1,19 +1,39 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clearAdminSession, isPasswordValid, setAdminSession } from "@/lib/admin-auth";
+import {
+  clearAdminLoginFailures,
+  clearAdminSession,
+  isAdminLoginLocked,
+  isPasswordValid,
+  recordAdminLoginFailure,
+  requireAdmin,
+  setAdminSession,
+} from "@/lib/admin-auth";
+import { runPhabisSync } from "@/lib/phabis-sync";
 import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/supabase-admin";
 
 const PRODUCT_IMAGE_BUCKET = "product-images";
+const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED_ORDER_STATUSES = new Set(["new", "confirmed", "processing", "packed", "ready", "sent", "shipped", "completed", "cancelled"]);
 
 export async function loginAdmin(_previousState: { error?: string } | undefined, formData: FormData) {
+  const identifier = getRequestIdentifier(await headers());
   const password = String(formData.get("password") ?? "");
 
-  if (!isPasswordValid(password)) {
-    return { error: "Pogrešna admin lozinka." };
+  if (isAdminLoginLocked(identifier)) {
+    return { error: "Previse pokusaja. Sacekajte nekoliko minuta pa pokusajte ponovo." };
   }
 
+  if (!isPasswordValid(password)) {
+    recordAdminLoginFailure(identifier);
+    return { error: "Pogresna admin lozinka ili admin nije konfigurisan." };
+  }
+
+  clearAdminLoginFailures(identifier);
   await setAdminSession();
   redirect("/admin");
 }
@@ -21,6 +41,15 @@ export async function loginAdmin(_previousState: { error?: string } | undefined,
 export async function logoutAdmin() {
   await clearAdminSession();
   redirect("/admin/login");
+}
+
+function getRequestIdentifier(headersList: Headers) {
+  return (
+    headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headersList.get("x-real-ip") ||
+    headersList.get("cf-connecting-ip") ||
+    "unknown"
+  );
 }
 
 function sanitizeFileName(value: string) {
@@ -31,11 +60,29 @@ function sanitizeFileName(value: string) {
     .slice(0, 80);
 }
 
+function normalizeCustomImageUrl(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/")) return trimmed;
+
+  const supabaseUrl = getSupabaseUrl().replace(/\/$/, "");
+  const allowedPrefix = `${supabaseUrl}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/`;
+  if (supabaseUrl && trimmed.startsWith(allowedPrefix)) return trimmed;
+
+  throw new Error("Custom image URL mora biti lokalna putanja ili URL slike iz product-images bucket-a.");
+}
+
 async function uploadProductImage(productId: string, file: File) {
   const supabaseUrl = getSupabaseUrl();
   const key = getSupabaseAdminKey();
 
   if (!supabaseUrl || !key || !file.size) return null;
+  if (file.size > MAX_PRODUCT_IMAGE_SIZE) {
+    throw new Error("Slika je veca od dozvoljenih 5 MB.");
+  }
+  if (!ALLOWED_PRODUCT_IMAGE_TYPES.has(file.type)) {
+    throw new Error("Dozvoljeni formati slika su JPG, PNG, WEBP i GIF.");
+  }
 
   const safeName = sanitizeFileName(file.name || "product-image");
   const path = `${productId}/${Date.now()}-${safeName}`;
@@ -46,7 +93,7 @@ async function uploadProductImage(productId: string, file: File) {
     headers: {
       apikey: key,
       Authorization: `Bearer ${key}`,
-      "Content-Type": file.type || "application/octet-stream",
+      "Content-Type": file.type,
       "x-upsert": "true",
     },
     body: file,
@@ -60,7 +107,16 @@ async function uploadProductImage(productId: string, file: File) {
   return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
 }
 
+function numberOrNull(value: FormDataEntryValue | null) {
+  if (value === null || String(value).trim() === "") return null;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  return parsed;
+}
+
 export async function updateProductMetadata(formData: FormData) {
+  await requireAdmin();
+
   const sql = getPostgresClient();
   const supabase = getSupabaseAdmin();
   const productId = String(formData.get("productId") ?? "");
@@ -80,14 +136,14 @@ export async function updateProductMetadata(formData: FormData) {
     customDescription: String(formData.get("customDescription") ?? "") || null,
     seoTitle: String(formData.get("seoTitle") ?? "") || null,
     seoDescription: String(formData.get("seoDescription") ?? "") || null,
-    customImageUrl: uploadedImageUrl || String(formData.get("customImageUrl") ?? "") || null,
+    customImageUrl: uploadedImageUrl || normalizeCustomImageUrl(String(formData.get("customImageUrl") ?? "")),
     badge: String(formData.get("badge") ?? "") || null,
     isFeatured: formData.get("isFeatured") === "on",
     featuredSection: String(formData.get("featuredSection") ?? "") || null,
-    sortOrder: Number(formData.get("sortOrder") ?? 0),
+    sortOrder: Number(formData.get("sortOrder") ?? 0) || 0,
     isHidden: formData.get("isHidden") === "on",
     isOnSale: formData.get("isOnSale") === "on",
-    salePrice: formData.get("salePrice") ? Number(formData.get("salePrice")) : null,
+    salePrice: numberOrNull(formData.get("salePrice")),
     saleStartDate: String(formData.get("saleStartDate") ?? "") || null,
     saleEndDate: String(formData.get("saleEndDate") ?? "") || null,
   };
@@ -175,12 +231,21 @@ export async function updateProductMetadata(formData: FormData) {
 }
 
 export async function updateOrderStatus(formData: FormData) {
+  await requireAdmin();
+
   const supabase = getSupabaseAdmin();
   const orderId = String(formData.get("orderId") ?? "");
   const status = String(formData.get("status") ?? "new");
 
-  if (!supabase || !orderId) return;
+  if (!supabase || !orderId || !ALLOWED_ORDER_STATUSES.has(status)) return;
 
   await supabase.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
   redirect("/admin/orders");
+}
+
+export async function triggerPhabisSync() {
+  await requireAdmin();
+
+  await runPhabisSync();
+  redirect("/admin/sync");
 }

@@ -42,6 +42,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <p className="text-3xl font-light text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
                 {product.oldPrice ? <p className="pb-1 text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
               </div>
+              {product.unitPrice ? <p className="mt-2 text-sm text-[#6D665B]">{product.unitPrice}</p> : null}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <div className="flex h-13 w-36 items-center justify-between border border-[#ECE6DD] px-4">
                   <button aria-label="Smanji količinu"><Minus className="h-4 w-4" /></button>

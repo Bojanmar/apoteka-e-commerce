@@ -1,51 +1,67 @@
-# Admin, Supabase i Phabis priprema
+# Admin, Supabase i Phabis
 
 ## Vercel / Supabase
 
-Možeš krenuti sa Supabase free tier kroz Vercel Marketplace, pa kasnije preći na plaćeni plan ako poraste usage.
-
-1. U Vercel projektu otvori **Storage / Marketplace**.
-2. Dodaj **Supabase** integraciju ili poveži postojeći Supabase projekat.
-3. U Supabase SQL editoru izvrši:
+1. U Vercel projektu otvori Storage / Marketplace.
+2. Dodaj Supabase integraciju ili povezi postojeci Supabase projekat.
+3. U Supabase SQL editoru izvrsi:
    - `supabase/schema.sql`
-   - opciono `supabase/seed-demo-products.sql`
+   - `supabase/cleanup-non-phabis-products.sql` jednom, ako postoje stari rucno uneti/demo proizvodi
 4. U Vercel Environment Variables dodaj:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `SUPABASE_SECRET_KEY` ili `SUPABASE_SERVICE_ROLE_KEY`
    - `ADMIN_PASSWORD`
    - `ADMIN_AUTH_SECRET`
    - `CRON_SECRET`
+   - `PHABIS_USERNAME`
+   - `PHABIS_PASSWORD`
+   - `PHABIS_TOKEN`
+   - `PHABIS_PHARMACY_ID`
+
+Opcione Phabis varijable:
+
+- `PHABIS_BASE_URL` default je `https://proddataapi.phabis.rs/`
+- `PHABIS_SYNC_LIMIT` default je `500`
+- `PHABIS_INCLUDE_RX=true` samo ako apoteka eksplicitno zeli da Rx artikli budu aktivni u web katalogu
 
 `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` mora ostati samo server-side env varijabla. Ne dodavati je kao public var.
-Ako admin prikazuje "Supabase aktivan", ali proizvodi ostaju prazni dok ih Supabase Table Editor vidi,
-najcesci uzrok je da secret/service role key nije stvarno popunjen ili je greškom upisan anon/publishable key.
 
 ## Admin panel
 
 Ruta: `/admin`
 
-Phase 1 admin podržava:
-- products metadata pregled i brzu izmenu
+Admin podrzava:
+
+- pregled Phabis proizvoda i brzu izmenu ecommerce metadata
+- upload slike artikla u Supabase Storage bucket `product-images`
+- custom title, custom opis, SEO title, SEO description
 - featured / hidden / sale flag
+- akcijsku cenu i period akcije
 - orders pregled i status
-- sync logs prikaz
-- placeholder cron endpoint za budući Phabis sync
+- sync logs i manual `Sync now`
 
 ## Phabis sync
 
-Cron endpoint je spreman na:
+Cron endpoint:
 
 `/api/cron/phabis-sync`
 
-Trenutno samo zapisuje `skipped` sync log jer Phabis API dokumentacija i kredencijali još nisu dostupni.
+Vercel cron poziva endpoint jednom dnevno prema `vercel.json`. Manual sync je dostupan na `/admin/sync`.
 
-Kada stigne Phabis dokumentacija, treba implementirati:
-- `phabisClient`
-- mapiranje Phabis proizvoda u `products`
-- upsert logiku
-- error handling po proizvodu
-- manual "Sync now" akciju
+Phabis je jedini izvor istine za proizvode. Sync uklanja proizvode bez `phabis_id`, deaktivira Phabis proizvode koji vise ne dolaze iz API odgovora, i osvezava barkodove za trenutno povucene artikle.
+
+Implementirano mapiranje:
+
+- `POST api/Authorize` za session token
+- `GET ProductExtended` u `products`
+- `GET Category` za naziv kategorije
+- `GET Barcode` u `product_barcodes` i primarni `products.barcode`
+- `GET PriceExtended/{pharmacyId}` u cenu i jedinicnu cenu
+- `GET Stock/{pharmacyId}?ids=...` u lager
+- `GET Leaflets` u akcijsku cenu i period akcije
+
+`OrderCreate` nije potreban u trenutnoj fazi i nije povezan.
 
 ## Local fallback
 
-Ako Supabase env varijable nisu postavljene, frontend i admin koriste postojeće mock podatke iz `src/data/products.ts`.
+Ako Supabase env varijable nisu postavljene lokalno, frontend i admin koriste postojece mock podatke iz `src/data/products.ts` samo kao development fallback. Kada je Supabase povezan, katalog se ne vraca na mock proizvode ako je Phabis import prazan.

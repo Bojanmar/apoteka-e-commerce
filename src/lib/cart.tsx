@@ -11,10 +11,11 @@ export type CartItem = {
   category?: string;
   price: number;
   oldPrice?: number;
+  image?: string;
   quantity: number;
 };
 
-type AddableProduct = Pick<Product, "id" | "slug" | "name" | "brand" | "price" | "oldPrice"> & {
+type AddableProduct = Pick<Product, "id" | "slug" | "name" | "brand" | "price" | "oldPrice" | "image"> & {
   category?: string;
 };
 

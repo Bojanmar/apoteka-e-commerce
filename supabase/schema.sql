@@ -23,13 +23,43 @@ create table if not exists products (
   description text,
   category text,
   manufacturer text,
-  price integer not null default 0,
-  stock integer not null default 0,
+  price numeric(12,2) not null default 0,
+  stock numeric(12,3) not null default 0,
   image_url text,
+  tax_value numeric(6,2),
+  unit_price text,
+  atc text,
+  jkl text,
+  phabis_status_code integer,
+  phabis_article_type_code integer,
+  medical_device boolean,
+  assortment text,
   is_active boolean not null default true,
   last_synced_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+alter table products
+  alter column price type numeric(12,2) using price::numeric,
+  alter column stock type numeric(12,3) using stock::numeric;
+
+alter table products add column if not exists tax_value numeric(6,2);
+alter table products add column if not exists unit_price text;
+alter table products add column if not exists atc text;
+alter table products add column if not exists jkl text;
+alter table products add column if not exists phabis_status_code integer;
+alter table products add column if not exists phabis_article_type_code integer;
+alter table products add column if not exists medical_device boolean;
+alter table products add column if not exists assortment text;
+
+create table if not exists product_barcodes (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references products(id) on delete cascade,
+  phabis_id text not null,
+  barcode text not null,
+  created_at timestamptz not null default now(),
+  unique(phabis_id, barcode)
 );
 
 create table if not exists product_ecommerce_metadata (
@@ -45,11 +75,14 @@ create table if not exists product_ecommerce_metadata (
   sort_order integer not null default 0,
   is_hidden boolean not null default false,
   is_on_sale boolean not null default false,
-  sale_price integer,
+  sale_price numeric(12,2),
   sale_start_date timestamptz,
   sale_end_date timestamptz,
   updated_at timestamptz not null default now()
 );
+
+alter table product_ecommerce_metadata
+  alter column sale_price type numeric(12,2) using sale_price::numeric;
 
 create table if not exists orders (
   id uuid primary key default gen_random_uuid(),
@@ -60,14 +93,19 @@ create table if not exists orders (
   city text not null,
   postal_code text,
   payment_method text not null default 'pouzecem',
-  delivery_price integer not null default 0,
-  subtotal integer not null default 0,
-  total integer not null default 0,
+  delivery_price numeric(12,2) not null default 0,
+  subtotal numeric(12,2) not null default 0,
+  total numeric(12,2) not null default 0,
   status text not null default 'new',
   note text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table orders
+  alter column delivery_price type numeric(12,2) using delivery_price::numeric,
+  alter column subtotal type numeric(12,2) using subtotal::numeric,
+  alter column total type numeric(12,2) using total::numeric;
 
 create table if not exists order_items (
   id uuid primary key default gen_random_uuid(),
@@ -75,9 +113,13 @@ create table if not exists order_items (
   product_id uuid references products(id),
   product_name_snapshot text not null,
   sku_snapshot text,
-  price_snapshot integer not null,
-  quantity integer not null default 1
+  price_snapshot numeric(12,2) not null,
+  quantity numeric(12,3) not null default 1
 );
+
+alter table order_items
+  alter column price_snapshot type numeric(12,2) using price_snapshot::numeric,
+  alter column quantity type numeric(12,3) using quantity::numeric;
 
 create table if not exists sync_logs (
   id uuid primary key default gen_random_uuid(),
@@ -196,6 +238,8 @@ create index if not exists products_is_active_idx on products(is_active);
 create index if not exists products_phabis_id_idx on products(phabis_id);
 create index if not exists products_sku_idx on products(sku);
 create index if not exists products_updated_at_idx on products(updated_at desc);
+create index if not exists product_barcodes_product_id_idx on product_barcodes(product_id);
+create index if not exists product_barcodes_barcode_idx on product_barcodes(barcode);
 create index if not exists product_metadata_featured_idx on product_ecommerce_metadata(is_featured, featured_section);
 create index if not exists product_metadata_hidden_idx on product_ecommerce_metadata(is_hidden);
 create index if not exists product_metadata_sale_idx on product_ecommerce_metadata(is_on_sale, sale_start_date, sale_end_date);
@@ -206,6 +250,7 @@ create index if not exists homepage_section_items_section_sort_idx on homepage_s
 create index if not exists sync_logs_started_at_idx on sync_logs(started_at desc);
 
 alter table products enable row level security;
+alter table product_barcodes enable row level security;
 alter table product_ecommerce_metadata enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
@@ -214,13 +259,27 @@ alter table homepage_sections enable row level security;
 alter table homepage_section_items enable row level security;
 
 grant usage on schema public to anon, authenticated;
-grant select on products, product_ecommerce_metadata, homepage_sections, homepage_section_items to anon, authenticated;
+grant select on products, product_barcodes, product_ecommerce_metadata, homepage_sections, homepage_section_items to anon, authenticated;
 
 drop policy if exists "Public can read active products" on products;
 create policy "Public can read active products"
 on products for select
 to anon, authenticated
-using (is_active = true);
+using (is_active = true and phabis_id is not null);
+
+drop policy if exists "Public can read active product barcodes" on product_barcodes;
+create policy "Public can read active product barcodes"
+on product_barcodes for select
+to anon, authenticated
+using (
+  exists (
+    select 1
+    from products
+    where products.id = product_barcodes.product_id
+      and products.is_active = true
+      and products.phabis_id is not null
+  )
+);
 
 drop policy if exists "Public can read visible product metadata" on product_ecommerce_metadata;
 create policy "Public can read visible product metadata"
@@ -233,6 +292,7 @@ using (
     from products
     where products.id = product_ecommerce_metadata.product_id
       and products.is_active = true
+      and products.phabis_id is not null
   )
 );
 
@@ -258,6 +318,7 @@ using (
     from products
     where products.id = homepage_section_items.product_id
       and products.is_active = true
+      and products.phabis_id is not null
   )
 );
 

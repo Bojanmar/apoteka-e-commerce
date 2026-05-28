@@ -1,4 +1,8 @@
-import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { runPhabisSync } from "@/lib/phabis-sync";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -7,19 +11,12 @@ export async function GET(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return Response.json({ ok: false, error: "Supabase is not configured" }, { status: 500 });
-  }
+  const result = await runPhabisSync();
+  const status = result.ok ? 200 : 500;
 
-  const startedAt = new Date().toISOString();
-  await supabase.from("sync_logs").insert({
-    source: "phabis",
-    status: "skipped",
-    started_at: startedAt,
-    finished_at: new Date().toISOString(),
-    error_message: "Phabis connector is not implemented yet. Waiting for API documentation and credentials.",
-  });
+  return Response.json(result, { status });
+}
 
-  return Response.json({ ok: true, status: "skipped", startedAt });
+export async function POST(request: Request) {
+  return GET(request);
 }

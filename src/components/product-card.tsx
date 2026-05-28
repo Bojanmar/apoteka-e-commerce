@@ -49,6 +49,7 @@ export function ProductCard({
             <p className="text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
             {product.oldPrice ? <p className="text-xs text-[#8D8275] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
           </div>
+          {product.unitPrice ? <p className="mt-1 text-[11px] text-[#8D8275]">{product.unitPrice}</p> : null}
         </Link>
         <AddToCartButton product={product} compact className="mt-1 shrink-0" />
       </div>

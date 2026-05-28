@@ -20,6 +20,7 @@ export type Product = {
   description: string;
   price: number;
   oldPrice?: number;
+  unitPrice?: string;
   discount?: string;
   available: boolean;
   imageTone: string;

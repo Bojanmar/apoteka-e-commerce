@@ -1,4 +1,6 @@
+import { triggerPhabisSync } from "@/app/admin/actions";
 import { AdminShell } from "@/components/admin-shell";
+import { getPhabisStatus } from "@/lib/phabis";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -30,27 +32,39 @@ async function getSyncLogs() {
 
 export default async function AdminSyncPage() {
   const logs = await getSyncLogs();
+  const phabisStatus = getPhabisStatus();
+  const canSync =
+    isSupabaseConfigured() &&
+    phabisStatus.hasUsername &&
+    phabisStatus.hasPassword &&
+    phabisStatus.hasToken;
 
   return (
     <AdminShell>
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Sync admin</p>
-          <h2 className="mt-3 text-4xl font-light tracking-[-0.05em]">Phabis sync priprema.</h2>
+          <h2 className="mt-3 text-4xl font-light tracking-[-0.05em]">Phabis sync.</h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B]">
-            Konektor još nije implementiran. Ova stranica je pripremljena za last sync status, logs i buduće manual sync dugme.
+            Sinhronizuje artikle, cene, lager, barkodove i aktivne liflete iz Phabis dataApi servisa.
           </p>
         </div>
-        <button disabled className="h-11 border border-[#D7C9B7] px-5 text-[11px] uppercase tracking-[0.18em] text-[#6D665B] opacity-60">
-          Sync now uskoro
-        </button>
+        <form action={triggerPhabisSync}>
+          <button
+            disabled={!canSync}
+            className="h-11 border border-[#D7C9B7] px-5 text-[11px] uppercase tracking-[0.18em] text-[#1F2A44] transition hover:bg-[#EEF1E8] disabled:text-[#6D665B] disabled:opacity-60"
+          >
+            Sync now
+          </button>
+        </form>
       </div>
 
-      {!isSupabaseConfigured() ? (
-        <div className="mt-8 border border-[#D7C9B7] bg-[#FDFCF8] p-5 text-sm text-[#6D665B]">
-          Supabase nije povezan. Kada bude povezan, ovde će se prikazivati `sync_logs`.
-        </div>
-      ) : null}
+      <div className="mt-8 grid gap-3 border border-[#D7C9B7] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-2 lg:grid-cols-4">
+        <p>Supabase: <strong className="text-[#1F2A44]">{isSupabaseConfigured() ? "povezan" : "nije povezan"}</strong></p>
+        <p>Phabis kredencijali: <strong className="text-[#1F2A44]">{phabisStatus.hasUsername && phabisStatus.hasPassword && phabisStatus.hasToken ? "postavljeni" : "nedostaju"}</strong></p>
+        <p>Apoteka ID: <strong className="text-[#1F2A44]">{phabisStatus.hasPharmacyId ? "postavljen" : "nije postavljen"}</strong></p>
+        <p>Rx import: <strong className="text-[#1F2A44]">{phabisStatus.includeRx ? "ukljucen" : "iskljucen"}</strong></p>
+      </div>
 
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">
         <table className="w-full min-w-[860px] text-left text-sm">

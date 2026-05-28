@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageShell } from "@/components/page-shell";
-import { products } from "@/data/products";
 import { useCart } from "@/lib/cart";
 
 const formatter = new Intl.NumberFormat("sr-RS");
@@ -35,15 +34,13 @@ export default function CartPage() {
 
                 <div className="mt-12 border-t border-[#ECE6DD]">
                   {items.map((item) => {
-                    const product = products.find((entry) => entry.id === item.id);
-
                     return (
                       <article key={item.id} className="grid grid-cols-[96px_1fr] gap-5 border-b border-[#ECE6DD] py-6 md:grid-cols-[132px_1fr_auto] md:gap-8">
                         <Link href={`/proizvodi/${item.slug}`} className="relative aspect-[4/5] bg-transparent">
-                          {product?.image ? (
-                            <Image src={product.image} alt={item.name} fill sizes="132px" className="object-contain p-4 mix-blend-multiply" />
+                          {item.image ? (
+                            <Image src={item.image} alt={item.name} fill sizes="132px" className="object-contain p-4 mix-blend-multiply" />
                           ) : (
-                            <div className={`absolute inset-5 rounded-3xl bg-gradient-to-br ${product?.imageTone ?? "from-emerald-50 to-teal-100"}`} />
+                            <div className="absolute inset-5 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100" />
                           )}
                         </Link>
                         <div>

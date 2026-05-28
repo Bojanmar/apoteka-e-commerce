@@ -1,0 +1,553 @@
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+
+const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
+const DEFAULT_PAGE_LIMIT = 500;
+const MAX_PAGE_COUNT = 1000;
+const RX_ARTICLE_TYPE_CODE = 2856;
+const ACTIVE_STATUS_CODE = 851;
+
+type PhabisAuthResponse = {
+  SessionToken?: string;
+  LoginTime?: string;
+  ExpiresTime?: string;
+};
+
+type PhabisCategory = {
+  CategoryCode?: string | null;
+  CategoryName?: string | null;
+};
+
+type PhabisProduct = {
+  ProductPhabisId: number;
+  ProductPhabisCode?: number | string | null;
+  PluCode?: number | string | null;
+  fk_st_22?: number | null;
+  Fk_ST_22?: number | null;
+  fk_st_192?: number | null;
+  Fk_ST_192?: number | null;
+  Fk_St_469?: number | null;
+  TaxValue?: number | null;
+  JKL?: string | null;
+  ATC?: string | null;
+  ProductName?: string | null;
+  ProductShortName?: string | null;
+  ProductDescription?: string | null;
+  List?: string | number | null;
+  CategoryCode?: string | null;
+  MedicalDevice?: number | boolean | null;
+  BrandName?: string | null;
+  Assortment?: string | null;
+};
+
+type PhabisBarcode = {
+  PhabisProductId: number;
+  Barcode?: string | null;
+};
+
+type PhabisPrice = {
+  ProductPhabisId: number;
+  ProductPrice?: number | null;
+  PriceBeforeLiflet?: number | null;
+  UnitPrice?: string | null;
+};
+
+type PhabisStock = {
+  ProductPhabisId: number;
+  Stock?: number | null;
+  CurrentStock?: number | null;
+  ProductPrice?: number | null;
+};
+
+type PhabisLeaflet = {
+  ProductPhabisId: number;
+  LeafletType?: string | null;
+  LeafletName?: string | null;
+  LeafletDateFrom?: string | null;
+  LeafletDateTo?: string | null;
+  Price?: number | null;
+  PriceBeforeLeaflet?: number | null;
+  PharmacyPhabisId?: number | null;
+};
+
+type ProductUpsertRow = {
+  phabis_id: string;
+  sku: string;
+  barcode: string | null;
+  slug: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  manufacturer: string | null;
+  price: number;
+  stock: number;
+  image_url: string | null;
+  is_active: boolean;
+  last_synced_at: string;
+  tax_value: number | null;
+  unit_price: string | null;
+  atc: string | null;
+  jkl: string | null;
+  phabis_status_code: number | null;
+  phabis_article_type_code: number | null;
+  medical_device: boolean | null;
+  assortment: string | null;
+};
+
+type LeafletMetadataUpsertRow = {
+  product_id: string;
+  badge: string;
+  is_on_sale: boolean;
+  sale_price: number;
+  sale_start_date: string | null;
+  sale_end_date: string | null;
+  updated_at: string;
+};
+
+export type PhabisSyncResult = {
+  importedCount: number;
+  updatedCount: number;
+  failedCount: number;
+  warnings: string[];
+};
+
+function getPhabisConfig() {
+  return {
+    baseUrl: (process.env.PHABIS_BASE_URL || DEFAULT_BASE_URL).trim(),
+    username: (process.env.PHABIS_USERNAME || "").trim(),
+    password: (process.env.PHABIS_PASSWORD || "").trim(),
+    token: (process.env.PHABIS_TOKEN || "").trim(),
+    pharmacyId: (process.env.PHABIS_PHARMACY_ID || "").trim(),
+    includeRx: process.env.PHABIS_INCLUDE_RX === "true",
+    limit: Math.min(Math.max(Number(process.env.PHABIS_SYNC_LIMIT || DEFAULT_PAGE_LIMIT), 1), 1000),
+  };
+}
+
+export function getPhabisStatus() {
+  const config = getPhabisConfig();
+
+  return {
+    hasBaseUrl: Boolean(config.baseUrl),
+    hasUsername: Boolean(config.username),
+    hasPassword: Boolean(config.password),
+    hasToken: Boolean(config.token),
+    hasPharmacyId: Boolean(config.pharmacyId),
+    includeRx: config.includeRx,
+    limit: config.limit,
+  };
+}
+
+function assertConfigured(config = getPhabisConfig()) {
+  const missing = [
+    !config.baseUrl && "PHABIS_BASE_URL",
+    !config.username && "PHABIS_USERNAME",
+    !config.password && "PHABIS_PASSWORD",
+    !config.token && "PHABIS_TOKEN",
+  ].filter(Boolean);
+
+  if (missing.length) {
+    throw new Error(`Phabis nije konfigurisan. Nedostaje: ${missing.join(", ")}.`);
+  }
+}
+
+function buildUrl(path: string, query?: URLSearchParams) {
+  const config = getPhabisConfig();
+  const base = config.baseUrl.endsWith("/") ? config.baseUrl : `${config.baseUrl}/`;
+  const url = new URL(path.replace(/^\//, ""), base);
+  if (query) {
+    query.forEach((value, key) => url.searchParams.set(key, value));
+  }
+
+  return url.toString();
+}
+
+async function phabisFetch<T>(path: string, init?: RequestInit, query?: URLSearchParams): Promise<T> {
+  const response = await fetch(buildUrl(path, query), {
+    ...init,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Phabis API error ${response.status}: ${body.slice(0, 400)}`);
+  }
+
+  return (await response.json()) as T;
+}
+
+async function authorize() {
+  const config = getPhabisConfig();
+  assertConfigured(config);
+
+  const response = await phabisFetch<PhabisAuthResponse>("api/Authorize", {
+    method: "POST",
+    body: JSON.stringify({
+      username: config.username,
+      password: config.password,
+      token: config.token,
+    }),
+  });
+
+  if (!response.SessionToken) {
+    throw new Error("Phabis authorize nije vratio SessionToken.");
+  }
+
+  return response.SessionToken;
+}
+
+function authPath(method: string, sessionToken: string, suffix = "") {
+  const config = getPhabisConfig();
+  return `api/${method}/${encodeURIComponent(config.token)}/${encodeURIComponent(sessionToken)}${suffix}`;
+}
+
+async function getAllPages<T>(method: string, sessionToken: string, limit: number, suffix = "") {
+  const rows: T[] = [];
+
+  for (let page = 0; page < MAX_PAGE_COUNT; page += 1) {
+    const offset = page * limit;
+    const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+    const batch = await phabisFetch<T[]>(authPath(method, sessionToken, suffix), undefined, query);
+    rows.push(...batch);
+
+    if (batch.length < limit) break;
+  }
+
+  return rows;
+}
+
+function chunk<T>(items: T[], size: number) {
+  const chunks: T[][] = [];
+  for (let index = 0; index < items.length; index += size) {
+    chunks.push(items.slice(index, index + size));
+  }
+
+  return chunks;
+}
+
+function normalizeText(value: unknown) {
+  return String(value ?? "").trim();
+}
+
+function normalizeSlug(value: string) {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90);
+
+  return slug || "proizvod";
+}
+
+function numberOrNull(value: unknown) {
+  const numberValue = Number(value);
+  return Number.isFinite(numberValue) ? numberValue : null;
+}
+
+function mapByProductId<T extends { ProductPhabisId: number }>(rows: T[]) {
+  return new Map(rows.map((row) => [String(row.ProductPhabisId), row]));
+}
+
+function mapBarcodes(rows: PhabisBarcode[]) {
+  const grouped = new Map<string, string[]>();
+
+  for (const row of rows) {
+    const productId = String(row.PhabisProductId);
+    const barcode = normalizeText(row.Barcode);
+    if (!barcode) continue;
+
+    const existing = grouped.get(productId) ?? [];
+    existing.push(barcode);
+    grouped.set(productId, existing);
+  }
+
+  return grouped;
+}
+
+function isProductActive(product: PhabisProduct, includeRx: boolean) {
+  const statusCode = numberOrNull(product.fk_st_192 ?? product.Fk_ST_192);
+  const articleTypeCode = numberOrNull(product.Fk_St_469);
+
+  if (statusCode !== ACTIVE_STATUS_CODE) return false;
+  if (!includeRx && articleTypeCode === RX_ARTICLE_TYPE_CODE) return false;
+
+  return true;
+}
+
+function createProductRows(
+  products: PhabisProduct[],
+  categories: Map<string, string>,
+  barcodesByProduct: Map<string, string[]>,
+  pricesByProduct: Map<string, PhabisPrice>,
+  stockByProduct: Map<string, PhabisStock>,
+  syncedAt: string
+) {
+  const config = getPhabisConfig();
+
+  return products
+    .filter((product) => product.ProductPhabisId)
+    .map<ProductUpsertRow>((product) => {
+      const phabisId = String(product.ProductPhabisId);
+      const price = pricesByProduct.get(phabisId);
+      const stock = stockByProduct.get(phabisId);
+      const barcodes = barcodesByProduct.get(phabisId) ?? [];
+      const name = normalizeText(product.ProductName || product.ProductShortName || `Phabis artikal ${phabisId}`);
+      const sku = normalizeText(product.ProductPhabisCode || product.PluCode || phabisId);
+      const categoryName = product.CategoryCode ? categories.get(product.CategoryCode) : null;
+
+      return {
+        phabis_id: phabisId,
+        sku,
+        barcode: barcodes[0] ?? null,
+        slug: `${normalizeSlug(name)}-${phabisId}`,
+        name,
+        description: normalizeText(product.ProductDescription || product.ProductShortName || name) || null,
+        category: categoryName || product.CategoryCode || null,
+        manufacturer: normalizeText(product.BrandName) || null,
+        price: numberOrNull(price?.ProductPrice ?? stock?.ProductPrice) ?? 0,
+        stock: numberOrNull(stock?.CurrentStock ?? stock?.Stock) ?? 0,
+        image_url: null,
+        is_active: isProductActive(product, config.includeRx),
+        last_synced_at: syncedAt,
+        tax_value: numberOrNull(product.TaxValue),
+        unit_price: normalizeText(price?.UnitPrice) || null,
+        atc: normalizeText(product.ATC) || null,
+        jkl: normalizeText(product.JKL) || null,
+        phabis_status_code: numberOrNull(product.fk_st_192 ?? product.Fk_ST_192),
+        phabis_article_type_code: numberOrNull(product.Fk_St_469),
+        medical_device: product.MedicalDevice === true || product.MedicalDevice === 1,
+        assortment: normalizeText(product.Assortment) || null,
+      };
+    });
+}
+
+async function fetchStock(sessionToken: string, productIds: string[]) {
+  const config = getPhabisConfig();
+  if (!config.pharmacyId) return [] as PhabisStock[];
+
+  const rows: PhabisStock[] = [];
+  for (const ids of chunk(productIds, 150)) {
+    const query = new URLSearchParams({ ids: ids.join(",") });
+    const path = authPath("stock", sessionToken, `/${encodeURIComponent(config.pharmacyId)}`);
+    rows.push(...(await phabisFetch<PhabisStock[]>(path, { method: "GET" }, query)));
+  }
+
+  return rows;
+}
+
+async function fetchPrices(sessionToken: string, limit: number) {
+  const config = getPhabisConfig();
+  if (!config.pharmacyId) return [] as PhabisPrice[];
+
+  return getAllPages<PhabisPrice>("priceExtended", sessionToken, limit, `/${encodeURIComponent(config.pharmacyId)}`);
+}
+
+async function upsertProducts(rows: ProductUpsertRow[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  let upserted = 0;
+  for (const batch of chunk(rows, 500)) {
+    const { error } = await supabase.from("products").upsert(batch, { onConflict: "phabis_id" });
+    if (error) throw error;
+    upserted += batch.length;
+  }
+
+  return upserted;
+}
+
+async function removeNonPhabisProducts() {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  const { data: rows, error: selectError } = await supabase.from("products").select("id").is("phabis_id", null);
+  if (selectError) throw selectError;
+
+  const ids = (rows ?? []).map((row) => String(row.id));
+  if (!ids.length) return 0;
+
+  await supabase.from("order_items").update({ product_id: null }).in("product_id", ids);
+
+  const { error: deleteError } = await supabase.from("products").delete().is("phabis_id", null);
+  if (deleteError) throw deleteError;
+
+  return ids.length;
+}
+
+async function deactivateMissingPhabisProducts(activePhabisIds: string[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  if (!activePhabisIds.length) return 0;
+  const activeSet = new Set(activePhabisIds);
+  const { data: existingRows, error: selectError } = await supabase
+    .from("products")
+    .select("phabis_id")
+    .not("phabis_id", "is", null);
+
+  if (selectError) throw selectError;
+
+  const missingIds = (existingRows ?? [])
+    .map((row) => String(row.phabis_id))
+    .filter((phabisId) => phabisId && !activeSet.has(phabisId));
+
+  for (const batch of chunk(missingIds, 500)) {
+    const { error } = await supabase
+      .from("products")
+      .update({
+        is_active: false,
+        stock: 0,
+        last_synced_at: new Date().toISOString(),
+      })
+      .in("phabis_id", batch);
+
+    if (error) throw error;
+  }
+
+  return missingIds.length;
+}
+
+async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<string, string[]>) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  const productIds = rows.map((row) => row.phabis_id);
+  if (!productIds.length) return;
+
+  for (const batch of chunk(productIds, 500)) {
+    const { error } = await supabase.from("product_barcodes").delete().in("phabis_id", batch);
+    if (error) throw error;
+  }
+
+  const products: { id: string; phabis_id: string }[] = [];
+  for (const batch of chunk(productIds, 500)) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, phabis_id")
+      .in("phabis_id", batch);
+
+    if (error) throw error;
+    products.push(...((data ?? []) as { id: string; phabis_id: string }[]));
+  }
+
+  const productUuidByPhabisId = new Map(products.map((row) => [String(row.phabis_id), String(row.id)]));
+  const barcodeRows = rows.flatMap((row) =>
+    (barcodesByProduct.get(row.phabis_id) ?? []).map((barcode) => ({
+      product_id: productUuidByPhabisId.get(row.phabis_id),
+      phabis_id: row.phabis_id,
+      barcode,
+    }))
+  ).filter((row) => row.product_id);
+
+  for (const batch of chunk(barcodeRows, 500)) {
+    const { error } = await supabase.from("product_barcodes").upsert(batch, { onConflict: "phabis_id,barcode" });
+    if (error) throw error;
+  }
+}
+
+async function upsertLeaflets(leaflets: PhabisLeaflet[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !leaflets.length) return 0;
+
+  const config = getPhabisConfig();
+  const filtered = leaflets.filter((leaflet) => {
+    if (!leaflet.ProductPhabisId || !leaflet.Price) return false;
+    if (!config.pharmacyId) return true;
+    return !leaflet.PharmacyPhabisId || String(leaflet.PharmacyPhabisId) === config.pharmacyId;
+  });
+
+  if (!filtered.length) return 0;
+
+  const phabisIds = Array.from(new Set(filtered.map((leaflet) => String(leaflet.ProductPhabisId))));
+  const { data: products, error: productsError } = await supabase
+    .from("products")
+    .select("id, phabis_id")
+    .in("phabis_id", phabisIds);
+
+  if (productsError) throw productsError;
+
+  const productUuidByPhabisId = new Map((products ?? []).map((row) => [String(row.phabis_id), String(row.id)]));
+  const latestByProductId = new Map<string, PhabisLeaflet>();
+
+  for (const leaflet of filtered) {
+    latestByProductId.set(String(leaflet.ProductPhabisId), leaflet);
+  }
+
+  const metadataRows = Array.from(latestByProductId.entries())
+    .map<LeafletMetadataUpsertRow | null>(([phabisId, leaflet]) => {
+      const productId = productUuidByPhabisId.get(phabisId);
+      if (!productId || !leaflet.Price) return null;
+
+      return {
+        product_id: productId,
+        badge: normalizeText(leaflet.LeafletType || leaflet.LeafletName) || "Akcija",
+        is_on_sale: true,
+        sale_price: leaflet.Price,
+        sale_start_date: leaflet.LeafletDateFrom ?? null,
+        sale_end_date: leaflet.LeafletDateTo ?? null,
+        updated_at: new Date().toISOString(),
+      };
+    })
+    .filter((row): row is LeafletMetadataUpsertRow => Boolean(row));
+
+  for (const batch of chunk(metadataRows, 500)) {
+    const { error } = await supabase.from("product_ecommerce_metadata").upsert(batch, { onConflict: "product_id" });
+    if (error) throw error;
+  }
+
+  return metadataRows.length;
+}
+
+export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
+  const config = getPhabisConfig();
+  const warnings: string[] = [];
+  const sessionToken = await authorize();
+  const syncedAt = new Date().toISOString();
+
+  const [products, categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
+    getAllPages<PhabisProduct>("ProductExtended", sessionToken, config.limit),
+    phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
+    phabisFetch<PhabisBarcode[]>(authPath("Barcode", sessionToken)),
+    fetchPrices(sessionToken, config.limit),
+    phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
+  ]);
+
+  if (!config.pharmacyId) {
+    warnings.push("PHABIS_PHARMACY_ID nije postavljen, lager i cena po apoteci nisu sinhronizovani.");
+  }
+
+  const productIds = products.map((product) => String(product.ProductPhabisId)).filter(Boolean);
+  const stockRows = await fetchStock(sessionToken, productIds);
+  const categoryNameByCode = new Map(
+    categoriesRaw
+      .map((category) => [normalizeText(category.CategoryCode), normalizeText(category.CategoryName)] as const)
+      .filter(([code, name]) => Boolean(code && name))
+  );
+  const barcodesByProduct = mapBarcodes(barcodes);
+  const pricesByProduct = mapByProductId(prices);
+  const stockByProduct = mapByProductId(stockRows);
+  const rows = createProductRows(products, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt);
+
+  const removedNonPhabisCount = await removeNonPhabisProducts();
+  const upserted = await upsertProducts(rows);
+  const deactivatedCount = await deactivateMissingPhabisProducts(rows.map((row) => row.phabis_id));
+  await upsertBarcodes(rows, barcodesByProduct);
+  const leafletCount = await upsertLeaflets(leaflets);
+
+  if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
+  if (deactivatedCount > 0) warnings.push(`Deaktivirano Phabis proizvoda koji vise nisu u API odgovoru: ${deactivatedCount}.`);
+  if (!prices.length) warnings.push("PriceExtended nije vratio cene ili nije pozvan zbog nedostatka PHABIS_PHARMACY_ID.");
+  if (!stockRows.length) warnings.push("Stock nije vratio lager ili nije pozvan zbog nedostatka PHABIS_PHARMACY_ID.");
+  if (leafletCount > 0) warnings.push(`Sinhronizovano akcija/lifleta: ${leafletCount}.`);
+
+  return {
+    importedCount: rows.length,
+    updatedCount: upserted,
+    failedCount: 0,
+    warnings,
+  };
+}

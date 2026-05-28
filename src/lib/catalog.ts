@@ -16,6 +16,7 @@ type ProductRow = {
   price: number;
   stock: number;
   image_url: string | null;
+  unit_price: string | null;
   is_active: boolean;
   last_synced_at: string | null;
 };
@@ -106,6 +107,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     category: row.category || "APOTEKA",
     description,
     price,
+    unitPrice: row.unit_price || undefined,
     oldPrice: hasSale ? row.price : undefined,
     discount: metadata?.badge || undefined,
     available: row.is_active && row.stock > 0,
@@ -118,8 +120,17 @@ function mapRowToProduct(row: AdminProduct): Product {
 }
 
 export async function getAdminProducts(): Promise<AdminProduct[]> {
-  const result = await getAdminProductsResult();
-  return result.products;
+  const pageSize = 1000;
+  const firstPage = await getAdminProductsResult({ page: 1, pageSize });
+  const products = [...firstPage.products];
+  const totalPages = Math.ceil(firstPage.total / pageSize);
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const result = await getAdminProductsResult({ page, pageSize });
+    products.push(...result.products);
+  }
+
+  return products;
 }
 
 function normalizeAdminQuery(options?: AdminProductsQuery) {
@@ -152,6 +163,7 @@ function getMockAdminProducts(): AdminProduct[] {
     price: product.price,
     stock: product.available ? 10 : 0,
     image_url: product.image ?? null,
+    unit_price: product.unitPrice ?? null,
     is_active: product.available,
     last_synced_at: null,
   }));
@@ -201,6 +213,7 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
     price: row.price,
     stock: row.stock,
     image_url: row.image_url,
+    unit_price: row.unit_price,
     is_active: row.is_active,
     last_synced_at: row.last_synced_at,
     metadata: row.metadata_product_id
@@ -281,6 +294,8 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
           from products p
           left join product_ecommerce_metadata m on m.product_id = p.id
           where
+            p.phabis_id is not null
+            and
             (${filters.query} = '' or lower(
               coalesce(p.name, '') || ' ' ||
               coalesce(p.sku, '') || ' ' ||
@@ -305,7 +320,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
           limit ${filters.pageSize}
           offset ${filters.offset}
         `,
-        sql<{ category: string }[]>`select distinct category from products where category is not null order by category asc`,
+        sql<{ category: string }[]>`select distinct category from products where phabis_id is not null and category is not null order by category asc`,
       ]);
 
       return {
@@ -352,9 +367,9 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
   }
 
   const [productsResponse, metadataResponse, categoriesResponse] = await Promise.all([
-    fetchSupabaseTable<ProductRow>("products", "select=*&order=name.asc"),
+    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&order=name.asc"),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
-    fetchSupabaseTable<{ category: string }>("products", "select=category&category=not.is.null"),
+    fetchSupabaseTable<{ category: string }>("products", "select=category&phabis_id=not.is.null&category=not.is.null"),
   ]);
 
   const rows = productsResponse.data;
@@ -408,7 +423,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
 
-  return products.length ? products : mockProducts;
+  return products;
 }
 
 export async function getCatalogProductBySlug(slug: string) {
