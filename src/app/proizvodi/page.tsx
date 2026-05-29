@@ -9,6 +9,8 @@ import { categories } from "@/data/categories";
 import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 const navigableCategories = categories.filter((category) => category.name !== "AKCIJE");
 
 function toTitleCase(value: string) {

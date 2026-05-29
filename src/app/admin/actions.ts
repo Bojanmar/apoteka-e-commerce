@@ -110,7 +110,7 @@ async function uploadProductImage(productId: string, file: File) {
 
 function numberOrNull(value: FormDataEntryValue | null) {
   if (value === null || String(value).trim() === "") return null;
-  const parsed = Number(value);
+  const parsed = Number(String(value).replace(",", "."));
   if (!Number.isFinite(parsed) || parsed < 0) return null;
   return parsed;
 }

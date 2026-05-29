@@ -27,6 +27,11 @@ export function ProductCard({
           <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B]">
             {product.tags[0] ?? product.category}
           </span>
+          {product.discount ? (
+            <span className="absolute right-4 top-4 z-10 bg-[#1F2A44] px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-white">
+              {product.discount.replace("-", "")}
+            </span>
+          ) : null}
           {product.image ? (
             <Image
               src={product.image}

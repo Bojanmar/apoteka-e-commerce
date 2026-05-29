@@ -13,6 +13,7 @@
 # testing
 /coverage
 /qa-screens
+/exports
 /phoebis doc/
 *kredencijali*.xlsx
 *credentials*.xlsx
@@ -45,3 +46,4 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env*.local
+scripts/export-product-mapping.mjs

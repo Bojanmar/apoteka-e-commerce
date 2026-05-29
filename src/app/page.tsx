@@ -12,6 +12,8 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
+export const dynamic = "force-dynamic";
+
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
 const saleBadgeClass = "bg-[#1F2A44] text-white";

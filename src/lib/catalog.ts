@@ -84,7 +84,7 @@ type AdminProductJoinedRow = ProductRow & {
 };
 
 function isSaleActive(metadata?: MetadataRow) {
-  if (!metadata?.is_on_sale || !metadata.sale_price) return false;
+  if (!metadata?.is_on_sale || !metadata.sale_price || Number(metadata.sale_price) <= 0) return false;
   const now = Date.now();
   const starts = metadata.sale_start_date ? Date.parse(metadata.sale_start_date) : null;
   const ends = metadata.sale_end_date ? Date.parse(metadata.sale_end_date) : null;
@@ -94,10 +94,13 @@ function isSaleActive(metadata?: MetadataRow) {
 
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
-  const hasSale = isSaleActive(metadata);
+  const salePrice = Number(metadata?.sale_price ?? 0);
+  const regularPrice = Number(row.price);
+  const hasSale = isSaleActive(metadata) && salePrice < regularPrice;
   const title = metadata?.custom_title || row.name;
   const description = metadata?.custom_description || row.description || "";
-  const price = hasSale ? metadata!.sale_price! : row.price;
+  const price = hasSale ? salePrice : regularPrice;
+  const saleSavings = hasSale ? Math.max(regularPrice - salePrice, 0) : 0;
 
   return {
     id: row.id,
@@ -108,8 +111,8 @@ function mapRowToProduct(row: AdminProduct): Product {
     description,
     price,
     unitPrice: row.unit_price || undefined,
-    oldPrice: hasSale ? row.price : undefined,
-    discount: metadata?.badge || undefined,
+    oldPrice: hasSale ? regularPrice : undefined,
+    discount: metadata?.badge || (saleSavings > 0 ? `-${Math.round(saleSavings)} RSD` : undefined),
     available: row.is_active && row.stock > 0,
     imageTone: "from-emerald-50 to-teal-100",
     image: metadata?.custom_image_url || row.image_url || undefined,

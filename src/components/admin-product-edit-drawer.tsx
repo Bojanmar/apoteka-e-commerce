@@ -45,7 +45,8 @@ export function AdminProductEditDrawer({
   const metadata = product.metadata;
   const activeCategory = metadata?.featured_section || "";
   const [imageUrl, setImageUrl] = useState(metadata?.custom_image_url ?? "");
-  const [imageQuery, setImageQuery] = useState(product.name);
+  const [imageQuery, setImageQuery] = useState("");
+  const [salePrice, setSalePrice] = useState(metadata?.sale_price ? String(metadata.sale_price) : "");
   const filteredImages = useMemo(() => {
     const query = imageQuery.trim().toLowerCase();
     if (!query) return oldSiteImages.slice(0, 60);
@@ -62,6 +63,12 @@ export function AdminProductEditDrawer({
       })
       .slice(0, 60);
   }, [imageQuery, oldSiteImages]);
+  const displayedImages = filteredImages.length ? filteredImages : oldSiteImages.slice(0, 60);
+  const numericSalePrice = Number(salePrice.replace(",", "."));
+  const saleSavings =
+    Number.isFinite(numericSalePrice) && numericSalePrice > 0 && numericSalePrice < product.price
+      ? product.price - numericSalePrice
+      : 0;
 
   return (
     <Sheet>
@@ -160,8 +167,18 @@ export function AdminProductEditDrawer({
                 </div>
                 <div className="grid min-w-0 gap-3">
                   <Field label="Webshop akcijska cena">
-                    <input name="salePrice" defaultValue={metadata?.sale_price ?? ""} placeholder="npr. 990" className="admin-input" />
+                    <input
+                      name="salePrice"
+                      value={salePrice}
+                      onChange={(event) => setSalePrice(event.target.value)}
+                      placeholder="npr. 990"
+                      className="admin-input"
+                    />
                   </Field>
+                  <div className="border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-2 text-sm text-[#1F2A44]">
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-[#6F8F72]">Usteda na webshopu</p>
+                    <p className="mt-1">{saleSavings ? `${priceFormatter.format(saleSavings)} RSD` : "-"}</p>
+                  </div>
                   <label className="flex items-center gap-2 text-sm text-[#1F2A44]">
                     <input name="isOnSale" type="checkbox" defaultChecked={metadata?.is_on_sale} />
                     Akcija ukljucena
@@ -225,14 +242,19 @@ export function AdminProductEditDrawer({
               <input
                 value={imageQuery}
                 onChange={(event) => setImageQuery(event.target.value)}
-                placeholder="Pretrazi po nazivu stare slike"
+                placeholder="Pretrazi po nazivu stare slike, npr. dietpharm"
                 className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]"
               />
             </label>
+            {imageQuery && !filteredImages.length ? (
+              <p className="mt-3 border border-dashed border-[#D7C9B7] p-3 text-sm leading-6 text-[#6D665B]">
+                Nema tacnog pogotka za ovu pretragu. Prikazujem prve slike iz biblioteke.
+              </p>
+            ) : null}
 
             <div className="mt-4 max-h-[520px] overflow-y-auto pr-1">
               <div className="grid gap-3">
-                {filteredImages.map((image) => {
+                {displayedImages.map((image) => {
                   const selected = image.url === imageUrl;
 
                   return (
@@ -255,7 +277,7 @@ export function AdminProductEditDrawer({
                     </button>
                   );
                 })}
-                {!filteredImages.length ? (
+                {!displayedImages.length ? (
                   <p className="border border-dashed border-[#D7C9B7] p-4 text-sm leading-6 text-[#6D665B]">Nema slika za ovu pretragu.</p>
                 ) : null}
               </div>
