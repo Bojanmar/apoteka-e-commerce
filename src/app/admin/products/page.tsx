@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { AdminProductEditDrawer } from "@/components/admin-product-edit-drawer";
+import { AdminProductEditDrawer, type OldSiteImage } from "@/components/admin-product-edit-drawer";
 import { AdminShell } from "@/components/admin-shell";
 import { getAdminProductsResult } from "@/lib/catalog";
-import { isSupabaseConfigured } from "@/lib/supabase-admin";
+import { getPostgresClient } from "@/lib/postgres";
+import { getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,35 @@ type AdminProductsSearchParams = Promise<{
 
 function normalize(value: string | null | undefined) {
   return (value ?? "").trim().toLowerCase();
+}
+
+async function getOldSiteImages(): Promise<OldSiteImage[]> {
+  const sql = getPostgresClient();
+  const supabaseUrl = getSupabaseUrl();
+  if (!sql || !supabaseUrl) return [];
+
+  const rows = await sql<{ name: string; size: string | number | null; updated_at: Date | string | null }[]>`
+    select
+      name,
+      metadata->>'size' as size,
+      updated_at
+    from storage.objects
+    where bucket_id = 'product-images'
+      and name like 'old-site/%'
+    order by name asc
+  `;
+
+  const baseUrl = supabaseUrl.replace(/\/$/, "");
+  return rows.map((row) => {
+    const encodedPath = row.name.split("/").map(encodeURIComponent).join("/");
+
+    return {
+      name: row.name,
+      url: `${baseUrl}/storage/v1/object/public/product-images/${encodedPath}`,
+      size: Number(row.size ?? 0),
+      updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
+    };
+  });
 }
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: AdminProductsSearchParams }) {
@@ -36,6 +66,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     page,
     pageSize,
   });
+  const oldSiteImages = await getOldSiteImages();
   const editsDisabled = !postgresStatus.hasUrl && !isSupabaseConfigured();
   const totalPages = Math.max(Math.ceil(total / pageSize), 1);
   const makePageHref = (nextPage: number) => {
@@ -192,7 +223,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   </p>
                 </td>
                 <td className="px-4 py-4">
-                  <AdminProductEditDrawer product={product} disabled={editsDisabled} />
+                  <AdminProductEditDrawer product={product} disabled={editsDisabled} oldSiteImages={oldSiteImages} />
                 </td>
               </tr>
             ))}

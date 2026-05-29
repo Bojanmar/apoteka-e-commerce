@@ -17,7 +17,7 @@ import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/sup
 
 const PRODUCT_IMAGE_BUCKET = "product-images";
 const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const ALLOWED_ORDER_STATUSES = new Set(["new", "confirmed", "processing", "packed", "ready", "sent", "shipped", "completed", "cancelled"]);
 
 export async function loginAdmin(_previousState: { error?: string } | undefined, formData: FormData) {
@@ -68,8 +68,9 @@ function normalizeCustomImageUrl(value: string) {
   const supabaseUrl = getSupabaseUrl().replace(/\/$/, "");
   const allowedPrefix = `${supabaseUrl}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/`;
   if (supabaseUrl && trimmed.startsWith(allowedPrefix)) return trimmed;
+  if (trimmed.startsWith("https://apotekar-online.rs/wp-content/uploads/")) return trimmed;
 
-  throw new Error("Custom image URL mora biti lokalna putanja ili URL slike iz product-images bucket-a.");
+  throw new Error("Custom image URL mora biti lokalna putanja, URL slike iz product-images bucket-a ili URL slike sa apotekar-online.rs.");
 }
 
 async function uploadProductImage(productId: string, file: File) {
@@ -81,7 +82,7 @@ async function uploadProductImage(productId: string, file: File) {
     throw new Error("Slika je veca od dozvoljenih 5 MB.");
   }
   if (!ALLOWED_PRODUCT_IMAGE_TYPES.has(file.type)) {
-    throw new Error("Dozvoljeni formati slika su JPG, PNG, WEBP i GIF.");
+    throw new Error("Dozvoljeni formati slika su JPG, PNG, WEBP, GIF i AVIF.");
   }
 
   const safeName = sanitizeFileName(file.name || "product-image");

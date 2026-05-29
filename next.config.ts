@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "yltpwsiwalqrekupglvm.supabase.co",
+        pathname: "/storage/v1/object/public/product-images/**",
+      },
+      {
+        protocol: "https",
+        hostname: "apotekar-online.rs",
+        pathname: "/wp-content/uploads/**",
+      },
+    ],
+  },
   async headers() {
     const securityHeaders = [
       {
