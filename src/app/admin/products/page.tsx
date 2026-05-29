@@ -102,6 +102,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               <option value="all">Svi artikli</option>
               <option value="in-stock">Na stanju</option>
               <option value="out-of-stock">Nema na stanju</option>
+              <option value="no-price">Aktivni bez cene</option>
               <option value="inactive">Neaktivni</option>
             </select>
           </label>

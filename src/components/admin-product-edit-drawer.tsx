@@ -23,7 +23,7 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="z-[220] w-[94vw] max-w-[720px] overflow-y-auto border-l border-[#D7C9B7] bg-[#FBF8F4] px-5 py-8 text-[#1F2A44] sm:px-8"
+        className="z-[220] w-[94vw] max-w-[720px] overflow-y-auto overflow-x-hidden border-l border-[#D7C9B7] bg-[#FBF8F4] px-5 py-8 text-[#1F2A44] sm:px-8"
       >
         <SheetTitle className="pr-10 text-left text-2xl font-light tracking-[-0.04em] text-[#1F2A44]">
           Brza izmena artikla
@@ -35,11 +35,11 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
           </p>
         </div>
 
-        <form action={updateProductMetadata} encType="multipart/form-data" className="mt-8 grid gap-4">
+        <form action={updateProductMetadata} encType="multipart/form-data" className="mt-8 grid min-w-0 gap-4">
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="visibilityMode" value="webshop" />
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2">
             <Field label="Naziv za webshop">
               <input name="customTitle" defaultValue={metadata?.custom_title ?? ""} placeholder={product.name} className="admin-input" />
             </Field>
@@ -57,7 +57,7 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
             />
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.6fr]">
             <Field label="Webshop kategorija">
               <select name="featuredSection" defaultValue={activeCategory} className="admin-input">
                 <option value="">Bez webshop kategorije</option>
@@ -73,7 +73,7 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2">
             <Field label="SEO title">
               <input name="seoTitle" defaultValue={metadata?.seo_title ?? ""} className="admin-input" />
             </Field>
@@ -82,7 +82,7 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_0.8fr]">
+          <div className="grid min-w-0 gap-4 md:grid-cols-[1fr_180px]">
             <Field label="Custom image URL">
               <input name="customImageUrl" defaultValue={metadata?.custom_image_url ?? ""} placeholder="URL iz product-images bucket-a" className="admin-input" />
             </Field>
@@ -95,22 +95,24 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
             </label>
           </div>
 
-          <div className="border border-[#ECE6DD] p-4">
+          <div className="min-w-0 border border-[#ECE6DD] p-4">
             <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">Cene</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-[140px_1fr]">
               <div className="border border-[#ECE6DD] px-3 py-2 text-sm">
                 <p className="text-[10px] uppercase tracking-[0.16em] text-[#6F8F72]">Phabis cena</p>
                 <p className="mt-1 text-lg">{priceFormatter.format(product.price)} RSD</p>
               </div>
-              <Field label="Webshop akcijska cena">
-                <input name="salePrice" defaultValue={metadata?.sale_price ?? ""} placeholder="npr. 990" className="admin-input" />
-              </Field>
-              <label className="flex items-end gap-2 pb-3 text-sm text-[#1F2A44]">
-                <input name="isOnSale" type="checkbox" defaultChecked={metadata?.is_on_sale} />
-                Akcija ukljucena
-              </label>
+              <div className="grid min-w-0 gap-3">
+                <Field label="Webshop akcijska cena">
+                  <input name="salePrice" defaultValue={metadata?.sale_price ?? ""} placeholder="npr. 990" className="admin-input" />
+                </Field>
+                <label className="flex items-center gap-2 text-sm text-[#1F2A44]">
+                  <input name="isOnSale" type="checkbox" defaultChecked={metadata?.is_on_sale} />
+                  Akcija ukljucena
+                </label>
+              </div>
             </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
               <Field label="Akcija pocinje">
                 <input name="saleStartDate" type="datetime-local" defaultValue={dateTimeLocal(metadata?.sale_start_date)} className="admin-input" />
               </Field>
@@ -120,7 +122,7 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
             </div>
           </div>
 
-          <div className="grid gap-3 border border-[#ECE6DD] p-4 text-sm text-[#1F2A44] sm:grid-cols-3">
+          <div className="grid min-w-0 gap-3 border border-[#ECE6DD] p-4 text-sm text-[#1F2A44] md:grid-cols-3">
             <label className="flex items-center gap-2">
               <input name="isWebshopVisible" type="checkbox" defaultChecked={!metadata?.is_hidden} />
               Prikazi na webshopu
@@ -146,9 +148,10 @@ export function AdminProductEditDrawer({ product, disabled }: { product: AdminPr
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-2 text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">
+    <label className="grid min-w-0 gap-2 text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">
       {label}
       {children}
     </label>
   );
 }
+

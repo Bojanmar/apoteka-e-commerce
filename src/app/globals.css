@@ -183,6 +183,9 @@
 
 @layer utilities {
   .admin-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     height: 2.75rem;
     border: 1px solid #ECE6DD;
     background: transparent;
