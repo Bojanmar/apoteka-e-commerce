@@ -1,9 +1,15 @@
+import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminSyncButton } from "@/components/admin-sync-button";
 import { getPhabisStatus } from "@/lib/phabis";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
+const syncLogsPageSize = 5;
+
+type AdminSyncSearchParams = Promise<{
+  page?: string;
+}>;
 
 type SyncLogRow = {
   id: string;
@@ -17,21 +23,30 @@ type SyncLogRow = {
   error_message: string | null;
 };
 
-async function getSyncLogs() {
+async function getSyncLogs(page: number) {
   const supabase = getSupabaseAdmin();
-  if (!supabase) return [] as SyncLogRow[];
+  if (!supabase) return { logs: [] as SyncLogRow[], total: 0 };
 
-  const { data, error } = await supabase.from("sync_logs").select("*").order("started_at", { ascending: false }).limit(50);
+  const from = (page - 1) * syncLogsPageSize;
+  const to = from + syncLogsPageSize - 1;
+  const { data, error, count } = await supabase
+    .from("sync_logs")
+    .select("*", { count: "exact" })
+    .order("started_at", { ascending: false })
+    .range(from, to);
   if (error) {
     console.error("Failed to load sync logs", error);
-    return [];
+    return { logs: [] as SyncLogRow[], total: 0 };
   }
 
-  return (data ?? []) as SyncLogRow[];
+  return { logs: (data ?? []) as SyncLogRow[], total: count ?? 0 };
 }
 
-export default async function AdminSyncPage() {
-  const logs = await getSyncLogs();
+export default async function AdminSyncPage({ searchParams }: { searchParams: AdminSyncSearchParams }) {
+  const params = await searchParams;
+  const page = Math.max(Number(params.page ?? 1) || 1, 1);
+  const { logs, total } = await getSyncLogs(page);
+  const totalPages = Math.max(Math.ceil(total / syncLogsPageSize), 1);
   const phabisStatus = getPhabisStatus();
   const canSync =
     isSupabaseConfigured() &&
@@ -93,6 +108,28 @@ export default async function AdminSyncPage() {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 ? (
+        <nav className="mt-5 flex items-center justify-end gap-2 text-[10px] uppercase tracking-[0.18em]" aria-label="Paginacija sync logova">
+          <Link
+            href={page <= 2 ? "/admin/sync" : `/admin/sync?page=${page - 1}`}
+            aria-disabled={page <= 1}
+            className={`grid h-10 place-items-center border border-[#ECE6DD] px-4 ${page <= 1 ? "pointer-events-none opacity-40" : "text-[#1F2A44]"}`}
+          >
+            Prethodna
+          </Link>
+          <span className="grid h-10 place-items-center px-3 text-[#6D665B]">
+            {page} / {totalPages}
+          </span>
+          <Link
+            href={`/admin/sync?page=${Math.min(page + 1, totalPages)}`}
+            aria-disabled={page >= totalPages}
+            className={`grid h-10 place-items-center border border-[#ECE6DD] px-4 ${page >= totalPages ? "pointer-events-none opacity-40" : "text-[#1F2A44]"}`}
+          >
+            Sledeca
+          </Link>
+        </nav>
+      ) : null}
     </AdminShell>
   );
 }

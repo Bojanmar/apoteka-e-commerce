@@ -17,8 +17,8 @@ export async function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <main className="min-h-screen bg-[#FBF8F4] text-[#1F2A44]">
-      <header className="border-b border-[#ECE6DD] bg-[#FDFCF8]">
-        <div className="mx-auto flex max-w-[1480px] flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+      <header className="sticky top-0 z-[120] border-b border-[#ECE6DD] bg-[#FDFCF8]/95 backdrop-blur-xl shadow-[0_10px_24px_rgba(31,42,68,0.04)]">
+        <div className="mx-auto flex max-w-[1480px] flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
           <div>
             <Image src="/logo1.jpg" alt="Kalitea plus logo" width={150} height={86} className="mb-2 h-10 w-[132px] object-contain object-left" />
             <h1 className="text-2xl font-light tracking-[-0.04em]">Admin panel</h1>
