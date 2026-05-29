@@ -21,7 +21,7 @@
 Opcione Phabis varijable:
 
 - `PHABIS_BASE_URL` default je `https://proddataapi.phabis.rs/`
-- `PHABIS_SYNC_LIMIT` default je `500`
+- `PHABIS_SYNC_LIMIT` default je `500`; za prvi test moze `20`, tada se povlaci najvise 20 artikala
 - `PHABIS_INCLUDE_RX=true` samo ako apoteka eksplicitno zeli da Rx artikli budu aktivni u web katalogu
 
 `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` mora ostati samo server-side env varijabla. Ne dodavati je kao public var.

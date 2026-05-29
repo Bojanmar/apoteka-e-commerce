@@ -1,6 +1,8 @@
 import { syncPhabisCatalog } from "@/lib/phabis";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
+const STALE_SYNC_MINUTES = 6;
+
 export type RunPhabisSyncResult = {
   ok: boolean;
   status: "success" | "partial_success" | "failed";
@@ -16,6 +18,47 @@ export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     throw new Error("Supabase admin nije konfigurisan.");
+  }
+
+  const staleBefore = new Date(Date.now() - STALE_SYNC_MINUTES * 60 * 1000).toISOString();
+  await supabase
+    .from("sync_logs")
+    .update({
+      status: "failed",
+      finished_at: new Date().toISOString(),
+      failed_count: 1,
+      error_message: `Sync je prekinut ili istekao posle ${STALE_SYNC_MINUTES} minuta.`,
+    })
+    .eq("source", "phabis")
+    .eq("status", "started")
+    .lt("started_at", staleBefore);
+
+  const { data: runningSync, error: runningSyncError } = await supabase
+    .from("sync_logs")
+    .select("started_at")
+    .eq("source", "phabis")
+    .eq("status", "started")
+    .gte("started_at", staleBefore)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (runningSyncError) {
+    throw new Error(`Ne mogu da proverim aktivan sync: ${runningSyncError.message}`);
+  }
+
+  if (runningSync) {
+    const startedAt = String(runningSync.started_at);
+    return {
+      ok: false,
+      status: "failed",
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      importedCount: 0,
+      updatedCount: 0,
+      failedCount: 0,
+      message: "Sync je vec pokrenut. Sacekajte da trenutni pokusaj zavrsi ili istekne.",
+    };
   }
 
   const startedAt = new Date().toISOString();

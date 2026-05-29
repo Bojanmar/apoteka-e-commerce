@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
 const DEFAULT_PAGE_LIMIT = 500;
 const MAX_PAGE_COUNT = 1000;
+const DEFAULT_MAX_PRODUCTS = 500;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -105,6 +106,8 @@ export type PhabisSyncResult = {
 };
 
 function getPhabisConfig() {
+  const maxProducts = Math.min(Math.max(Number(process.env.PHABIS_SYNC_LIMIT || DEFAULT_MAX_PRODUCTS), 1), 5000);
+
   return {
     baseUrl: (process.env.PHABIS_BASE_URL || DEFAULT_BASE_URL).trim(),
     username: (process.env.PHABIS_USERNAME || "").trim(),
@@ -112,7 +115,8 @@ function getPhabisConfig() {
     token: (process.env.PHABIS_TOKEN || "").trim(),
     pharmacyId: (process.env.PHABIS_PHARMACY_ID || "").trim(),
     includeRx: process.env.PHABIS_INCLUDE_RX === "true",
-    limit: Math.min(Math.max(Number(process.env.PHABIS_SYNC_LIMIT || DEFAULT_PAGE_LIMIT), 1), 1000),
+    pageLimit: Math.min(maxProducts, DEFAULT_PAGE_LIMIT),
+    maxProducts,
   };
 }
 
@@ -126,7 +130,7 @@ export function getPhabisStatus() {
     hasToken: Boolean(config.token),
     hasPharmacyId: Boolean(config.pharmacyId),
     includeRx: config.includeRx,
-    limit: config.limit,
+    limit: config.maxProducts,
   };
 }
 
@@ -241,16 +245,17 @@ function authPath(method: string, sessionToken: string, suffix = "") {
   return `api/${method}/${encodeURIComponent(config.token)}/${encodeURIComponent(sessionToken)}${suffix}`;
 }
 
-async function getAllPages<T>(method: string, sessionToken: string, limit: number, suffix = "") {
+async function getAllPages<T>(method: string, sessionToken: string, limit: number, suffix = "", maxRows?: number) {
   const rows: T[] = [];
 
   for (let page = 0; page < MAX_PAGE_COUNT; page += 1) {
     const offset = page * limit;
     const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
     const batch = await phabisFetch<T[]>(authPath(method, sessionToken, suffix), undefined, query);
-    rows.push(...batch);
+    const remaining = maxRows ? maxRows - rows.length : batch.length;
+    rows.push(...batch.slice(0, remaining));
 
-    if (batch.length < limit) break;
+    if (batch.length < limit || (maxRows && rows.length >= maxRows)) break;
   }
 
   return rows;
@@ -377,11 +382,11 @@ async function fetchStock(sessionToken: string, productIds: string[]) {
   return rows;
 }
 
-async function fetchPrices(sessionToken: string, limit: number) {
+async function fetchPrices(sessionToken: string, limit: number, maxRows: number) {
   const config = getPhabisConfig();
   if (!config.pharmacyId) return [] as PhabisPrice[];
 
-  return getAllPages<PhabisPrice>("priceExtended", sessionToken, limit, `/${encodeURIComponent(config.pharmacyId)}`);
+  return getAllPages<PhabisPrice>("priceExtended", sessionToken, limit, `/${encodeURIComponent(config.pharmacyId)}`, maxRows);
 }
 
 async function upsertProducts(rows: ProductUpsertRow[]) {
@@ -547,15 +552,18 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   const syncedAt = new Date().toISOString();
 
   const [products, categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
-    getAllPages<PhabisProduct>("ProductExtended", sessionToken, config.limit),
+    getAllPages<PhabisProduct>("ProductExtended", sessionToken, config.pageLimit, "", config.maxProducts),
     phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
-    phabisFetch<PhabisBarcode[]>(authPath("Barcode", sessionToken)),
-    fetchPrices(sessionToken, config.limit),
+    getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", config.maxProducts * 3),
+    fetchPrices(sessionToken, config.pageLimit, config.maxProducts),
     phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
   ]);
 
   if (!config.pharmacyId) {
     warnings.push("PHABIS_PHARMACY_ID nije postavljen, lager i cena po apoteci nisu sinhronizovani.");
+  }
+  if (config.maxProducts < DEFAULT_MAX_PRODUCTS) {
+    warnings.push(`Test sync limit je aktivan: povuceno je najvise ${config.maxProducts} artikala.`);
   }
 
   const productIds = products.map((product) => String(product.ProductPhabisId)).filter(Boolean);
