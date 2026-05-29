@@ -14,6 +14,9 @@
 /coverage
 /qa-screens
 /phoebis doc/
+*kredencijali*.xlsx
+*credentials*.xlsx
+.~lock.*#
 
 # next.js
 /.next/
