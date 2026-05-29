@@ -65,7 +65,7 @@ export type AdminProductsQuery = {
 };
 
 type AdminProductJoinedRow = ProductRow & {
-  total_count: number | string;
+  total_count?: number | string;
   metadata_product_id: string | null;
   custom_title: string | null;
   custom_description: string | null;
@@ -104,7 +104,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     slug: row.slug,
     name: title,
     brand: row.manufacturer || "Apotekar",
-    category: row.category || "APOTEKA",
+    category: metadata?.featured_section || row.category || "APOTEKA",
     description,
     price,
     unitPrice: row.unit_price || undefined,
@@ -186,6 +186,7 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
       (filters.stock === "inactive" && !product.is_active);
     const matchesEcommerce =
       filters.ecommerce === "all" ||
+      (filters.ecommerce === "visible" && !product.metadata?.is_hidden) ||
       (filters.ecommerce === "featured" && product.metadata?.is_featured) ||
       (filters.ecommerce === "hidden" && product.metadata?.is_hidden) ||
       (filters.ecommerce === "sale" && product.metadata?.is_on_sale);
@@ -314,6 +315,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
             )
             and (
               ${filters.ecommerce} = 'all'
+              or (${filters.ecommerce} = 'visible' and coalesce(m.is_hidden, false) = false)
               or (${filters.ecommerce} = 'featured' and coalesce(m.is_featured, false) = true)
               or (${filters.ecommerce} = 'hidden' and coalesce(m.is_hidden, false) = true)
               or (${filters.ecommerce} = 'sale' and coalesce(m.is_on_sale, false) = true)
@@ -419,13 +421,63 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
 export async function getCatalogProducts(): Promise<Product[]> {
   if (!isSupabaseConfigured()) return mockProducts;
 
-  const adminProducts = await getAdminProducts();
-  const products = adminProducts
+  const sql = getPostgresClient();
+
+  if (sql) {
+    try {
+      const rows = await sql<AdminProductJoinedRow[]>`
+        select
+          p.*,
+          m.product_id as metadata_product_id,
+          m.custom_title,
+          m.custom_description,
+          m.seo_title,
+          m.seo_description,
+          m.custom_image_url,
+          m.badge,
+          m.is_featured,
+          m.featured_section,
+          m.sort_order,
+          m.is_hidden,
+          m.is_on_sale,
+          m.sale_price,
+          m.sale_start_date,
+          m.sale_end_date
+        from products p
+        left join product_ecommerce_metadata m on m.product_id = p.id
+        where
+          p.phabis_id is not null
+          and p.is_active = true
+          and coalesce(m.is_hidden, false) = false
+        order by coalesce(m.sort_order, 0) asc, p.name asc
+      `;
+
+      return rows.map(mapJoinedAdminProduct).map(mapRowToProduct);
+    } catch (error) {
+      console.error("Failed to load catalog products through Postgres", error);
+    }
+  }
+
+  const [productsResponse, metadataResponse] = await Promise.all([
+    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&order=name.asc"),
+    fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
+  ]);
+
+  if (productsResponse.error || !productsResponse.data) {
+    console.error("Failed to load catalog products", productsResponse.error);
+    return [];
+  }
+
+  if (metadataResponse.error) {
+    console.error("Failed to load catalog metadata", metadataResponse.error);
+  }
+
+  const metadataByProductId = new Map((metadataResponse.data ?? []).map((row) => [row.product_id, row]));
+  return productsResponse.data
+    .map((row) => ({ ...row, metadata: metadataByProductId.get(row.id) }))
     .filter((product) => product.is_active && !product.metadata?.is_hidden)
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
-
-  return products;
 }
 
 export async function getCatalogProductBySlug(slug: string) {

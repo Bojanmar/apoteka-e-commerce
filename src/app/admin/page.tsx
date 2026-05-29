@@ -1,17 +1,37 @@
 import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
-import { getAdminProducts } from "@/lib/catalog";
+import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
 async function getDashboardStats() {
-  const products = await getAdminProducts();
+  const sql = getPostgresClient();
   const supabase = getSupabaseAdmin();
+
+  if (sql) {
+    const [productsRows, hiddenRows, featuredRows, ordersRows, syncRows] = await Promise.all([
+      sql<{ count: string | number }[]>`select count(*)::int as count from products where phabis_id is not null and is_active = true`,
+      sql<{ count: string | number }[]>`select count(*)::int as count from product_ecommerce_metadata where is_hidden = true`,
+      sql<{ count: string | number }[]>`select count(*)::int as count from product_ecommerce_metadata where is_featured = true`,
+      sql<{ count: string | number }[]>`select count(*)::int as count from orders`,
+      sql<{ status: string; started_at: string }[]>`select status, started_at from sync_logs order by started_at desc limit 1`,
+    ]);
+
+    const lastSync = syncRows[0];
+
+    return {
+      productsCount: Number(productsRows[0]?.count ?? 0),
+      hiddenCount: Number(hiddenRows[0]?.count ?? 0),
+      featuredCount: Number(featuredRows[0]?.count ?? 0),
+      ordersCount: Number(ordersRows[0]?.count ?? 0),
+      lastSync: lastSync ? `${lastSync.status} / ${new Date(lastSync.started_at).toLocaleString("sr-RS")}` : null,
+    };
+  }
 
   if (!supabase) {
     return {
-      productsCount: products.length,
+      productsCount: 0,
       hiddenCount: 0,
       featuredCount: 0,
       ordersCount: 0,
@@ -19,15 +39,18 @@ async function getDashboardStats() {
     };
   }
 
-  const [{ count: ordersCount }, { data: lastSync }] = await Promise.all([
+  const [{ count: productsCount }, { count: hiddenCount }, { count: featuredCount }, { count: ordersCount }, { data: lastSync }] = await Promise.all([
+    supabase.from("products").select("*", { count: "exact", head: true }).not("phabis_id", "is", null).eq("is_active", true),
+    supabase.from("product_ecommerce_metadata").select("*", { count: "exact", head: true }).eq("is_hidden", true),
+    supabase.from("product_ecommerce_metadata").select("*", { count: "exact", head: true }).eq("is_featured", true),
     supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase.from("sync_logs").select("status, started_at").order("started_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   return {
-    productsCount: products.length,
-    hiddenCount: products.filter((product) => product.metadata?.is_hidden).length,
-    featuredCount: products.filter((product) => product.metadata?.is_featured).length,
+    productsCount: productsCount ?? 0,
+    hiddenCount: hiddenCount ?? 0,
+    featuredCount: featuredCount ?? 0,
     ordersCount: ordersCount ?? 0,
     lastSync: lastSync ? `${lastSync.status} / ${new Date(lastSync.started_at).toLocaleString("sr-RS")}` : null,
   };

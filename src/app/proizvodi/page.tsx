@@ -73,6 +73,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activePage = Number.isFinite(requestedPage) ? Math.min(Math.max(1, requestedPage), totalPages) : 1;
   const visibleProducts = sortedProducts.slice((activePage - 1) * perPage, activePage * perPage);
   const hasPagination = totalPages > 1;
+  const paginationPages = Array.from(
+    new Set([1, activePage - 1, activePage, activePage + 1, totalPages].filter((page) => page >= 1 && page <= totalPages))
+  ).sort((a, b) => a - b);
 
   return (
     <PageShell>
@@ -155,15 +158,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
           {hasPagination ? (
             <nav className="mt-12 flex items-center justify-center gap-5 border-t border-[#D7C9B7] pt-6 text-[13px] font-medium uppercase tracking-[0.18em] text-[#1F2A44]" aria-label="Paginacija proizvoda">
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                <Link
-                  key={page}
-                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
-                  className={cn("opacity-45 transition hover:opacity-100", activePage === page && "opacity-100")}
-                  aria-current={activePage === page ? "page" : undefined}
-                >
-                  {page}
-                </Link>
+              {paginationPages.map((page, index) => (
+                <span key={page} className="inline-flex items-center gap-5">
+                  {index > 0 && page - paginationPages[index - 1] > 1 ? <span className="opacity-35">...</span> : null}
+                  <Link
+                    href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
+                    className={cn("opacity-45 transition hover:opacity-100", activePage === page && "opacity-100")}
+                    aria-current={activePage === page ? "page" : undefined}
+                  >
+                    {page}
+                  </Link>
+                </span>
               ))}
             </nav>
           ) : null}

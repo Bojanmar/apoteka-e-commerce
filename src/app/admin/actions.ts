@@ -141,7 +141,10 @@ export async function updateProductMetadata(formData: FormData) {
     isFeatured: formData.get("isFeatured") === "on",
     featuredSection: String(formData.get("featuredSection") ?? "") || null,
     sortOrder: Number(formData.get("sortOrder") ?? 0) || 0,
-    isHidden: formData.get("isHidden") === "on",
+    isHidden:
+      formData.get("visibilityMode") === "webshop"
+        ? formData.get("isWebshopVisible") !== "on"
+        : formData.get("isHidden") === "on",
     isOnSale: formData.get("isOnSale") === "on",
     salePrice: numberOrNull(formData.get("salePrice")),
     saleStartDate: String(formData.get("saleStartDate") ?? "") || null,
