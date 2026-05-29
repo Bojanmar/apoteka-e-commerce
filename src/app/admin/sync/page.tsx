@@ -1,5 +1,5 @@
-import { triggerPhabisSync } from "@/app/admin/actions";
 import { AdminShell } from "@/components/admin-shell";
+import { AdminSyncButton } from "@/components/admin-sync-button";
 import { getPhabisStatus } from "@/lib/phabis";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
@@ -49,14 +49,7 @@ export default async function AdminSyncPage() {
             Sinhronizuje artikle, cene, lager, barkodove i aktivne liflete iz Phabis dataApi servisa.
           </p>
         </div>
-        <form action={triggerPhabisSync}>
-          <button
-            disabled={!canSync}
-            className="h-11 border border-[#D7C9B7] px-5 text-[11px] uppercase tracking-[0.18em] text-[#1F2A44] transition hover:bg-[#EEF1E8] disabled:text-[#6D665B] disabled:opacity-60"
-          >
-            Sync now
-          </button>
-        </form>
+        <AdminSyncButton disabled={!canSync} />
       </div>
 
       <div className="mt-8 grid gap-3 border border-[#D7C9B7] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-2 lg:grid-cols-4">
