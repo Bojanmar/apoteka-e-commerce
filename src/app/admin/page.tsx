@@ -10,23 +10,39 @@ async function getDashboardStats() {
   const supabase = getSupabaseAdmin();
 
   if (sql) {
-    const [productsRows, hiddenRows, featuredRows, ordersRows, syncRows] = await Promise.all([
-      sql<{ count: string | number }[]>`select count(*)::int as count from products where phabis_id is not null and is_active = true`,
-      sql<{ count: string | number }[]>`select count(*)::int as count from product_ecommerce_metadata where is_hidden = true`,
-      sql<{ count: string | number }[]>`select count(*)::int as count from product_ecommerce_metadata where is_featured = true`,
-      sql<{ count: string | number }[]>`select count(*)::int as count from orders`,
-      sql<{ status: string; started_at: string }[]>`select status, started_at from sync_logs order by started_at desc limit 1`,
-    ]);
+    try {
+      const [stats] = await sql<
+        {
+          products_count: string | number;
+          hidden_count: string | number;
+          featured_count: string | number;
+          orders_count: string | number;
+          last_sync_status: string | null;
+          last_sync_started_at: string | null;
+        }[]
+      >`
+        select
+          (select count(*)::int from products where phabis_id is not null and is_active = true) as products_count,
+          (select count(*)::int from product_ecommerce_metadata where is_hidden = true) as hidden_count,
+          (select count(*)::int from product_ecommerce_metadata where is_featured = true) as featured_count,
+          (select count(*)::int from orders) as orders_count,
+          (select status from sync_logs order by started_at desc limit 1) as last_sync_status,
+          (select started_at from sync_logs order by started_at desc limit 1) as last_sync_started_at
+      `;
 
-    const lastSync = syncRows[0];
-
-    return {
-      productsCount: Number(productsRows[0]?.count ?? 0),
-      hiddenCount: Number(hiddenRows[0]?.count ?? 0),
-      featuredCount: Number(featuredRows[0]?.count ?? 0),
-      ordersCount: Number(ordersRows[0]?.count ?? 0),
-      lastSync: lastSync ? `${lastSync.status} / ${new Date(lastSync.started_at).toLocaleString("sr-RS")}` : null,
-    };
+      return {
+        productsCount: Number(stats?.products_count ?? 0),
+        hiddenCount: Number(stats?.hidden_count ?? 0),
+        featuredCount: Number(stats?.featured_count ?? 0),
+        ordersCount: Number(stats?.orders_count ?? 0),
+        lastSync:
+          stats?.last_sync_status && stats.last_sync_started_at
+            ? `${stats.last_sync_status} / ${new Date(stats.last_sync_started_at).toLocaleString("sr-RS")}`
+            : null,
+      };
+    } catch (error) {
+      console.error("Admin dashboard Postgres stats failed, falling back to Supabase", error);
+    }
   }
 
   if (!supabase) {

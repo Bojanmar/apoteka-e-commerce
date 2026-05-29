@@ -29,6 +29,7 @@ export function getPostgresClient() {
 
   cachedSql = postgres(url, {
     max: 1,
+    connect_timeout: 5,
     idle_timeout: 20,
     prepare: false,
     ssl: "require",
