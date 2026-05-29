@@ -180,6 +180,7 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
     const matchesCategory = filters.category === "all" ? true : product.category === filters.category;
     const matchesStock =
       filters.stock === "all" ||
+      (filters.stock === "active" && product.is_active) ||
       (filters.stock === "in-stock" && product.stock > 0 && product.is_active) ||
       (filters.stock === "out-of-stock" && product.stock <= 0) ||
       (filters.stock === "inactive" && !product.is_active);
@@ -306,6 +307,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
             and (${filters.category} = 'all' or p.category = ${filters.category})
             and (
               ${filters.stock} = 'all'
+              or (${filters.stock} = 'active' and p.is_active = true)
               or (${filters.stock} = 'in-stock' and p.stock > 0 and p.is_active = true)
               or (${filters.stock} = 'out-of-stock' and p.stock <= 0)
               or (${filters.stock} = 'inactive' and p.is_active = false)

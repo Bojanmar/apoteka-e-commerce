@@ -24,7 +24,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const filters = await searchParams;
   const query = normalize(filters.q);
   const category = filters.category ?? "all";
-  const stock = filters.stock ?? "all";
+  const stock = filters.stock ?? "active";
   const ecommerce = filters.ecommerce ?? "all";
   const page = Math.max(Number(filters.page ?? 1) || 1, 1);
   const pageSize = 25;
@@ -41,7 +41,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     const params = new URLSearchParams();
     if (filters.q) params.set("q", filters.q);
     if (category !== "all") params.set("category", category);
-    if (stock !== "all") params.set("stock", stock);
+    if (stock !== "active") params.set("stock", stock);
     if (ecommerce !== "all") params.set("ecommerce", ecommerce);
     if (nextPage > 1) params.set("page", String(nextPage));
     const suffix = params.toString();
@@ -95,9 +95,10 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             </select>
           </label>
           <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
-            Stanje
+            Status / stanje
             <select name="stock" defaultValue={stock} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
-              <option value="all">Sve</option>
+              <option value="active">Samo aktivni</option>
+              <option value="all">Svi artikli</option>
               <option value="in-stock">Na stanju</option>
               <option value="out-of-stock">Nema na stanju</option>
               <option value="inactive">Neaktivni</option>
