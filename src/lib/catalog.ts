@@ -421,8 +421,6 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
 }
 
 export async function getCatalogProducts(): Promise<Product[]> {
-  if (!isSupabaseConfigured()) return mockProducts;
-
   const sql = getPostgresClient();
 
   if (sql) {
@@ -450,6 +448,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
         where
           p.phabis_id is not null
           and p.is_active = true
+          and p.price > 0
           and coalesce(m.is_hidden, false) = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
       `;
@@ -460,8 +459,10 @@ export async function getCatalogProducts(): Promise<Product[]> {
     }
   }
 
+  if (!isSupabaseConfigured()) return mockProducts;
+
   const [productsResponse, metadataResponse] = await Promise.all([
-    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&order=name.asc"),
+    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&price=gt.0&order=name.asc"),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
   ]);
 
@@ -477,7 +478,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
   const metadataByProductId = new Map((metadataResponse.data ?? []).map((row) => [row.product_id, row]));
   return productsResponse.data
     .map((row) => ({ ...row, metadata: metadataByProductId.get(row.id) }))
-    .filter((product) => product.is_active && !product.metadata?.is_hidden)
+    .filter((product) => product.is_active && product.price > 0 && !product.metadata?.is_hidden)
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
 }

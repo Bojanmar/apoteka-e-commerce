@@ -8,118 +8,13 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import type { Product } from "@/types";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => discount.replace("-", "");
 const saleBadgeClass = "bg-[#1F2A44] text-white";
-
-const currentProducts = [
-  {
-    id: "p1",
-    slug: "vitamin-c-cink-30",
-    brand: "Apotekar Select",
-    name: "Vitamin C + Cink 30 tableta",
-    category: "Vitamini i suplementi",
-    price: 749,
-    oldPrice: 899,
-    discount: "-17%",
-    available: true,
-    tone: "from-emerald-50 to-teal-100",
-    image: "/images/vitamin-c-cink.jpg",
-  },
-  {
-    id: "p2",
-    slug: "omega-3-softgel",
-    brand: "NordWell",
-    name: "Omega 3 softgel kapsule",
-    category: "Vitamini i suplementi",
-    price: 1390,
-    available: true,
-    tone: "from-sky-50 to-blue-100",
-    image: "/images/omega-3.jpg",
-  },
-  {
-    id: "p3",
-    slug: "spf-50-fluid",
-    brand: "Eucerin",
-    name: "Sun Oil Control SPF50+ krema",
-    category: "Dermokozmetika",
-    price: 2290,
-    oldPrice: 2590,
-    discount: "-12%",
-    available: true,
-    tone: "from-amber-50 to-orange-100",
-    image: "/images/spf50.jpg",
-  },
-];
-
-const bestSellers = [
-  {
-    id: "p9",
-    slug: "vitamin-d3-2000",
-    brand: "Natural Wealth",
-    name: "Vitamin D3 2000 IU",
-    category: "Vitamini i suplementi",
-    info: "60 kapsula",
-    price: 990,
-    oldPrice: 1190,
-    discount: "-17%",
-    available: true,
-    tone: "from-emerald-50 to-teal-100",
-    image: "/images/vitamin-d3.jpg",
-  },
-  {
-    id: "p10",
-    slug: "magnezijum-375",
-    brand: "Biofar",
-    name: "Magnezijum 375",
-    category: "Vitamini i suplementi",
-    info: "20 direkt kesica",
-    price: 820,
-    available: true,
-    tone: "from-sky-50 to-blue-100",
-    image: "/images/magnezijum.webp",
-  },
-  {
-    id: "p11",
-    slug: "hyaluron-filler-spf30",
-    brand: "Eucerin",
-    name: "Hyaluron-Filler dnevna krema SPF30",
-    category: "Dermokozmetika",
-    info: "50 ml",
-    price: 1890,
-    oldPrice: 2190,
-    discount: "-14%",
-    available: true,
-    tone: "from-amber-50 to-orange-100",
-    image: "/images/hyaluron-spf30.jpg",
-  },
-  {
-    id: "p12",
-    slug: "super-collagen-c",
-    brand: "Natural Wealth",
-    name: "Super Collagen C",
-    category: "Vitamini i suplementi",
-    info: "60 tableta",
-    price: 1740,
-    available: true,
-    tone: "from-rose-50 to-orange-100",
-    image: "/images/kolagen.webp",
-  },
-  {
-    id: "p13",
-    slug: "vitamin-c-cink-d3",
-    brand: "Bivits Activa",
-    name: "Vitamin C 1000 + Cink + D3",
-    category: "Vitamini i suplementi",
-    info: "60 tableta",
-    price: 690,
-    available: true,
-    tone: "from-cyan-50 to-sky-100",
-    image: "/images/termalna-voda.jpg",
-  },
-];
 
 const advicePosts = [
   { category: "Probava", title: "Probiotici: kako izabrati pravi preparat?", readTime: "5 min", image: "/images/blog-probiotici.png" },
@@ -127,7 +22,12 @@ const advicePosts = [
   { category: "Ishrana", title: "Koliko proteina dnevno je potrebno?", readTime: "6 min", image: "/images/blog-proteini.jpg" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const catalogProducts = (await getCatalogProducts()).filter((product) => product.price > 0);
+  const saleProducts = catalogProducts.filter((product) => product.discount || product.oldPrice);
+  const currentProducts = (saleProducts.length ? saleProducts : catalogProducts).slice(0, 3);
+  const bestSellers = catalogProducts.slice(0, 5);
+
   return (
     <PageShell>
       <div className="bg-[#FBF8F4] px-3 md:px-6">
@@ -135,13 +35,13 @@ export default function Home() {
           <div className="min-w-0">
             <HeroSection />
             <div className="xl:hidden">
-              <CurrentProducts compact />
+              <CurrentProducts products={currentProducts} compact />
             </div>
-            <BestSellers />
+            <BestSellers products={bestSellers} />
           </div>
 
           <aside className="hidden min-w-0 xl:block xl:self-start">
-            <CurrentProducts />
+            <CurrentProducts products={currentProducts} />
             <div className="mt-6">
               <DeliveryCard />
             </div>
@@ -205,7 +105,7 @@ function HeroSection() {
   );
 }
 
-function CurrentProducts({ compact = false }: { compact?: boolean }) {
+function CurrentProducts({ products, compact = false }: { products: Product[]; compact?: boolean }) {
   return (
     <section className={cn("bg-transparent", compact ? "py-4" : "h-[368px] py-5")}>
       <div className="mb-3 flex items-center justify-between">
@@ -215,15 +115,17 @@ function CurrentProducts({ compact = false }: { compact?: boolean }) {
         </Link>
       </div>
       <div className={cn(compact ? "flex gap-3 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-y border-[#ECE6DD]")}>
-        {currentProducts.map((product) => (
-          <HorizontalProduct key={product.name} product={product} compact={compact} />
-        ))}
+        {products.length ? (
+          products.map((product) => <HorizontalProduct key={product.id} product={product} compact={compact} />)
+        ) : (
+          <EmptyProducts compact={compact} />
+        )}
       </div>
     </section>
   );
 }
 
-function HorizontalProduct({ product, compact = false }: { product: (typeof currentProducts)[number]; compact?: boolean }) {
+function HorizontalProduct({ product, compact = false }: { product: Product; compact?: boolean }) {
   return (
     <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#D7C9B7] bg-transparent p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[78px_minmax(0,1fr)_86px_40px] items-center gap-3 py-3.5")}>
       <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[64px]")}>
@@ -269,7 +171,7 @@ function DeliveryCard() {
   );
 }
 
-function BestSellers() {
+function BestSellers({ products }: { products: Product[] }) {
   return (
     <section className="mt-6 border-b border-[#D7C9B7] bg-transparent py-7">
       <div className="flex items-center justify-between gap-4">
@@ -279,15 +181,13 @@ function BestSellers() {
         </Link>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-5">
-        {bestSellers.map((product) => (
-          <BestsellerCard key={product.name} product={product} />
-        ))}
+        {products.length ? products.map((product) => <BestsellerCard key={product.id} product={product} />) : <EmptyProducts />}
       </div>
     </section>
   );
 }
 
-function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) {
+function BestsellerCard({ product }: { product: Product }) {
   return (
     <article className="group/card border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72]">
       <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-transparent">
@@ -301,7 +201,7 @@ function BestsellerCard({ product }: { product: (typeof bestSellers)[number] }) 
       <div className="pt-3">
         <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
         <h3 className="mt-2 line-clamp-2 min-h-9 text-[13px] font-light leading-5 text-[#1F2A44]">{product.name}</h3>
-        <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.info}</p>
+        <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.unitPrice || product.category}</p>
         <div className="mt-3 flex items-end justify-between gap-2">
           <div>
             <p className="text-[13px] font-medium text-[#1F2A44] md:text-sm">{formatter.format(product.price)} RSD</p>
@@ -362,7 +262,7 @@ function ProductImage({
   product,
   className,
 }: {
-  product: { brand: string; name: string; image?: string };
+  product: Pick<Product, "brand" | "name" | "image">;
   className?: string;
 }) {
   if (!product.image) {
@@ -382,6 +282,14 @@ function ProductImage({
       loading="lazy"
       className={cn("object-contain mix-blend-multiply transition duration-200 ease-out", className)}
     />
+  );
+}
+
+function EmptyProducts({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={cn("border border-[#ECE6DD] bg-[#FDFCF8] p-5 text-sm leading-6 text-[#6D665B]", compact ? "min-w-[280px]" : "col-span-full")}>
+      Proizvodi jos nisu izabrani za prikaz na webshopu.
+    </div>
   );
 }
 

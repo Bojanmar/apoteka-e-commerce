@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
           "img-src 'self' data: blob: https:",
           "font-src 'self' data:",
           "connect-src 'self' https://*.supabase.co https://proddataapi.phabis.rs",
+          "frame-src 'self' https://www.google.com https://maps.google.com",
           "upgrade-insecure-requests",
         ].join("; "),
       },
