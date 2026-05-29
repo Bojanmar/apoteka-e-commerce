@@ -97,8 +97,8 @@ export function Header() {
     >
       <div
         className={cn(
-          "relative z-30 mx-auto flex min-h-[56px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[60px] md:gap-5 md:px-6 xl:gap-7",
-          isScrolled && "md:min-h-[56px] md:py-1"
+          "relative z-30 mx-auto flex min-h-[74px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-2 transition-all duration-200 ease-out md:min-h-[82px] md:gap-5 md:px-6 xl:gap-7",
+          isScrolled && "md:min-h-[74px] md:py-1.5"
         )}
       >
         <Sheet>
@@ -132,15 +132,15 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex min-w-0 shrink-0 items-center md:min-w-[188px]" aria-label="Kalitea plus početna strana">
-          <span className="relative block h-12 w-[142px] overflow-hidden sm:w-[168px] md:h-[52px] md:w-[184px]">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center md:min-w-[278px]" aria-label="Kalitea plus početna strana">
+          <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
             <Image
               src="/logo1.jpg"
               alt="Kalitea plus logo"
               width={240}
               height={137}
               priority
-              className="h-full w-full object-contain object-left"
+              className="h-full w-full origin-left scale-[1.85] object-contain object-left"
             />
           </span>
         </Link>
