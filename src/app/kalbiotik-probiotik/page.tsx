@@ -11,7 +11,7 @@ const formatter = new Intl.NumberFormat("sr-RS");
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Kalbiotik probiotik | Apotekar",
+  title: "Kalbiotik probiotik | Kalitea plus",
   description: "Kalbiotik SB probiotik kao istaknut proizvod online apoteke.",
 };
 
@@ -38,12 +38,12 @@ export default async function KalbiotikProbiotikPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#1F2A44]/35 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center gap-2">
               <Badge className="rounded-none bg-white text-[#1F2A44] shadow-none">Kalbiotik SB</Badge>
-              <Badge className="rounded-none bg-[#6F8F72] text-white shadow-none">Istaknut proizvod</Badge>
+              <Badge className="rounded-none bg-[#B8892F] text-white shadow-none">Istaknut proizvod</Badge>
             </div>
           </div>
 
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Apotekar preporuka</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#B8892F]">Kalitea preporuka</p>
             <h1 className="mt-4 max-w-3xl text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-6xl">
               Kalbiotik probiotik
             </h1>

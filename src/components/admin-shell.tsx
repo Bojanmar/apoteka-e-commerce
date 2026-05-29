@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { logoutAdmin } from "@/app/admin/actions";
@@ -19,7 +20,7 @@ export async function AdminShell({ children }: { children: ReactNode }) {
       <header className="border-b border-[#ECE6DD] bg-[#FDFCF8]">
         <div className="mx-auto flex max-w-[1480px] flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">Apotekar</p>
+            <Image src="/logo1.jpg" alt="Kalitea plus logo" width={150} height={86} className="mb-2 h-10 w-[132px] object-contain object-left" />
             <h1 className="text-2xl font-light tracking-[-0.04em]">Admin panel</h1>
           </div>
           <nav className="flex flex-wrap items-center gap-4 text-[11px] font-medium uppercase tracking-[0.18em]">

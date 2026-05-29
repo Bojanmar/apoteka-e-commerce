@@ -92,7 +92,7 @@ export function Header() {
     <header
       className={cn(
         "sticky top-0 z-[100] bg-[#FDFCF8]/95 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-200 ease-out",
-        isScrolled ? "border-b border-[#F1EEE7] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#F5F2EB]"
+        isScrolled ? "border-b border-[#E7D7B9] shadow-[0_12px_30px_rgba(76,61,43,0.06)]" : "border-b border-[#F0E6D2]"
       )}
     >
       <div
@@ -106,7 +106,7 @@ export function Header() {
             <Menu className="h-4.5 w-4.5" />
           </SheetTrigger>
           <SheetContent side="left" className="z-[200] w-[88vw] max-w-sm overflow-y-auto bg-[#fbfaf6]">
-            <SheetTitle className="text-left font-light text-[#1F2A44]">Apotekar</SheetTitle>
+            <SheetTitle className="text-left font-light text-[#1F2A44]">Kalitea plus</SheetTitle>
             <nav className="mt-8 grid gap-2">
               {navItems.map((item) => (
                 <Link key={item.href} href={item.href} className="px-3 py-3 text-sm font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -132,20 +132,16 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-3 md:min-w-[184px]">
-          <span className="grid h-10 w-10 place-items-center overflow-hidden">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center md:min-w-[188px]" aria-label="Kalitea plus početna strana">
+          <span className="relative block h-12 w-[142px] overflow-hidden sm:w-[168px] md:h-[52px] md:w-[184px]">
             <Image
-              src="/logo.jpg"
-              alt="Apotekar logo"
-              width={40}
-              height={40}
+              src="/logo1.jpg"
+              alt="Kalitea plus logo"
+              width={240}
+              height={137}
               priority
-              className="h-10 w-10 object-contain"
+              className="h-full w-full object-contain object-left"
             />
-          </span>
-          <span className="hidden leading-[1.05] sm:block">
-            <span className="block text-[15px] font-semibold text-[#1F2A44]">Apotekar</span>
-            <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72]">Vaša apoteka</span>
           </span>
         </Link>
 
@@ -200,14 +196,14 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5">
-          <Link href="/kontakt" aria-label="Pitaj farmaceuta" title="Pitaj farmaceuta" className="relative hidden h-9 w-9 shrink-0 text-[#6F8F72] opacity-85 transition duration-200 ease-out hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:block">
+          <Link href="/kontakt" aria-label="Pitaj farmaceuta" title="Pitaj farmaceuta" className="relative hidden h-9 w-9 shrink-0 text-[#B8892F] opacity-85 transition duration-200 ease-out hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35 sm:block">
             <span className="absolute left-1/2 top-1.5 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
             <span className="absolute left-1.5 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
           </Link>
-          <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+          <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#6F8F72] px-1 text-[11px] text-white">{count}</span>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#B8892F] px-1 text-[11px] text-white">{count}</span>
           </Link>
         </div>
       </div>
@@ -223,14 +219,14 @@ export function Header() {
 
 export function TrustStrip() {
   return (
-    <section className="border-y border-[#ECE6DD]/70 bg-[#FBF8F4] text-[#1F2A44]" aria-label="Poverenje i usluge">
+    <section className="border-y border-[#E7D7B9]/70 bg-[#FBF8F4] text-[#1F2A44]" aria-label="Poverenje i usluge">
       <div className="mx-auto flex h-8 max-w-[1480px] items-center gap-7 overflow-x-auto px-3 text-[9.5px] font-medium md:justify-center md:gap-24 md:px-6 md:text-[10px] xl:gap-36">
         {trustItems.map((item) => {
           const Icon = item.icon;
 
           return (
             <span key={item.label} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-              <Icon className="h-3.5 w-3.5 text-[#6F8F72]" />
+              <Icon className="h-3.5 w-3.5 text-[#B8892F]" />
               {item.label}
             </span>
           );

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Apotekar Online | Digitalna apoteka",
+  title: "Kalitea plus | Digitalna apoteka",
   description: "Moderna online apoteka za zdravlje, negu, suplemente i porodičnu rutinu.",
 };
 
