@@ -263,6 +263,46 @@ async function getAllPages<T>(method: string, sessionToken: string, limit: numbe
   return rows;
 }
 
+async function getProductImportCandidates(sessionToken: string) {
+  const config = getPhabisConfig();
+  const productsForImport: PhabisProduct[] = [];
+  const inactiveProductIds: string[] = [];
+  let scannedCount = 0;
+  let skippedInactiveCount = 0;
+
+  for (let page = 0; page < MAX_PAGE_COUNT; page += 1) {
+    const offset = page * config.pageLimit;
+    const query = new URLSearchParams({ offset: String(offset), limit: String(config.pageLimit) });
+    const batch = await phabisFetch<PhabisProduct[]>(authPath("ProductExtended", sessionToken), undefined, query);
+    scannedCount += batch.length;
+
+    for (const product of batch) {
+      if (!product.ProductPhabisId) continue;
+
+      const isActive = isProductActive(product, config.includeRx);
+      if (!isActive) {
+        inactiveProductIds.push(String(product.ProductPhabisId));
+        skippedInactiveCount += 1;
+      }
+
+      if (config.importInactive || isActive) {
+        productsForImport.push(product);
+      }
+
+      if (productsForImport.length >= config.maxProducts) break;
+    }
+
+    if (batch.length < config.pageLimit || productsForImport.length >= config.maxProducts) break;
+  }
+
+  return {
+    productsForImport,
+    inactiveProductIds,
+    scannedCount,
+    skippedInactiveCount,
+  };
+}
+
 function chunk<T>(items: T[], size: number) {
   const chunks: T[][] = [];
   for (let index = 0; index < items.length; index += size) {
@@ -545,11 +585,11 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   const sessionToken = await authorize();
   const syncedAt = new Date().toISOString();
 
-  const [products, categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
-    getAllPages<PhabisProduct>("ProductExtended", sessionToken, config.pageLimit, "", config.maxProducts),
+  const candidates = await getProductImportCandidates(sessionToken);
+  const [categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
     phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
-    getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", config.maxProducts * 3),
-    fetchPrices(sessionToken, config.pageLimit, config.maxProducts),
+    getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", Math.max(candidates.scannedCount * 3, config.maxProducts * 3)),
+    fetchPrices(sessionToken, config.pageLimit, Math.max(candidates.scannedCount, config.maxProducts)),
     phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
   ]);
 
@@ -560,12 +600,7 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
     warnings.push(`Test sync limit je aktivan: povuceno je najvise ${config.maxProducts} artikala.`);
   }
 
-  const inactiveProductIds = products
-    .filter((product) => !isProductActive(product, config.includeRx))
-    .map((product) => String(product.ProductPhabisId))
-    .filter(Boolean);
-  const productsForImport = config.importInactive ? products : products.filter((product) => isProductActive(product, config.includeRx));
-  const skippedInactiveCount = products.length - productsForImport.length;
+  const { productsForImport, inactiveProductIds, skippedInactiveCount } = candidates;
   const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
   const stockRows = await fetchStock(sessionToken, productIds);
   const categoryNameByCode = new Map(
