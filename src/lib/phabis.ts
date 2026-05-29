@@ -267,6 +267,8 @@ async function getProductImportCandidates(sessionToken: string) {
   const config = getPhabisConfig();
   const productsForImport: PhabisProduct[] = [];
   const inactiveProductIds: string[] = [];
+  const seenImportIds = new Set<string>();
+  const seenInactiveIds = new Set<string>();
   let scannedCount = 0;
   let skippedInactiveCount = 0;
 
@@ -278,15 +280,20 @@ async function getProductImportCandidates(sessionToken: string) {
 
     for (const product of batch) {
       if (!product.ProductPhabisId) continue;
+      const phabisId = String(product.ProductPhabisId);
 
       const isActive = isProductActive(product, config.includeRx);
       if (!isActive) {
-        inactiveProductIds.push(String(product.ProductPhabisId));
-        skippedInactiveCount += 1;
+        if (!seenInactiveIds.has(phabisId)) {
+          inactiveProductIds.push(phabisId);
+          seenInactiveIds.add(phabisId);
+          skippedInactiveCount += 1;
+        }
       }
 
-      if (config.importInactive || isActive) {
+      if ((config.importInactive || isActive) && !seenImportIds.has(phabisId)) {
         productsForImport.push(product);
+        seenImportIds.add(phabisId);
       }
 
       if (productsForImport.length >= config.maxProducts) break;
@@ -338,19 +345,19 @@ function mapByProductId<T extends { ProductPhabisId: number }>(rows: T[]) {
 }
 
 function mapBarcodes(rows: PhabisBarcode[]) {
-  const grouped = new Map<string, string[]>();
+  const grouped = new Map<string, Set<string>>();
 
   for (const row of rows) {
     const productId = String(row.PhabisProductId);
     const barcode = normalizeText(row.Barcode);
     if (!barcode) continue;
 
-    const existing = grouped.get(productId) ?? [];
-    existing.push(barcode);
+    const existing = grouped.get(productId) ?? new Set<string>();
+    existing.add(barcode);
     grouped.set(productId, existing);
   }
 
-  return grouped;
+  return new Map(Array.from(grouped.entries()).map(([productId, barcodes]) => [productId, Array.from(barcodes)]));
 }
 
 function formatApiError(error: unknown) {
@@ -513,7 +520,7 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
   const supabase = getSupabaseAdmin();
   if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
 
-  const productIds = rows.map((row) => row.phabis_id);
+  const productIds = Array.from(new Set(rows.map((row) => row.phabis_id)));
   if (!productIds.length) return;
 
   for (const batch of chunk(productIds, 500)) {
@@ -533,13 +540,22 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
   }
 
   const productUuidByPhabisId = new Map(products.map((row) => [String(row.phabis_id), String(row.id)]));
-  const barcodeRows = rows.flatMap((row) =>
-    (barcodesByProduct.get(row.phabis_id) ?? []).map((barcode) => ({
-      product_id: productUuidByPhabisId.get(row.phabis_id),
-      phabis_id: row.phabis_id,
-      barcode,
-    }))
-  ).filter((row) => row.product_id);
+  const seenBarcodeRows = new Set<string>();
+  const barcodeRows = rows
+    .flatMap((row) =>
+      (barcodesByProduct.get(row.phabis_id) ?? []).map((barcode) => ({
+        product_id: productUuidByPhabisId.get(row.phabis_id),
+        phabis_id: row.phabis_id,
+        barcode,
+      }))
+    )
+    .filter((row) => {
+      if (!row.product_id) return false;
+      const key = `${row.phabis_id}:${row.barcode}`;
+      if (seenBarcodeRows.has(key)) return false;
+      seenBarcodeRows.add(key);
+      return true;
+    });
 
   for (const batch of chunk(barcodeRows, 500)) {
     const { error } = await supabase.from("product_barcodes").upsert(batch, { onConflict: "phabis_id,barcode" });
