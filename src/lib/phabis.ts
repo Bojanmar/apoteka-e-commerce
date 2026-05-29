@@ -6,12 +6,6 @@ const MAX_PAGE_COUNT = 1000;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
-type PhabisAuthResponse = {
-  SessionToken?: string;
-  LoginTime?: string;
-  ExpiresTime?: string;
-};
-
 type PhabisCategory = {
   CategoryCode?: string | null;
   CategoryName?: string | null;
@@ -182,7 +176,7 @@ async function authorize() {
   const config = getPhabisConfig();
   assertConfigured(config);
 
-  const response = await phabisFetch<PhabisAuthResponse>("api/Authorize", {
+  const response = await phabisFetch<unknown>("api/Authorize", {
     method: "POST",
     body: JSON.stringify({
       username: config.username,
@@ -191,11 +185,55 @@ async function authorize() {
     }),
   });
 
-  if (!response.SessionToken) {
-    throw new Error("Phabis authorize nije vratio SessionToken.");
+  const sessionToken = extractSessionToken(response);
+  if (!sessionToken) {
+    throw new Error(`Phabis authorize nije vratio SessionToken. Response shape: ${describeResponseShape(response)}.`);
   }
 
-  return response.SessionToken;
+  return sessionToken;
+}
+
+function extractSessionToken(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const token = extractSessionToken(item);
+      if (token) return token;
+    }
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  const direct =
+    record.SessionToken ??
+    record.sessionToken ??
+    record.sessiontoken ??
+    record.Sessiontoken ??
+    record.Token ??
+    record.token;
+
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+
+  for (const key of ["data", "Data", "result", "Result", "response", "Response"]) {
+    const token = extractSessionToken(record[key]);
+    if (token) return token;
+  }
+
+  return null;
+}
+
+function describeResponseShape(value: unknown): string {
+  if (Array.isArray(value)) {
+    const first = value[0];
+    return `array length=${value.length}, first=${describeResponseShape(first)}`;
+  }
+
+  if (value && typeof value === "object") {
+    return `object keys=${Object.keys(value as Record<string, unknown>).slice(0, 12).join(",") || "none"}`;
+  }
+
+  return typeof value;
 }
 
 function authPath(method: string, sessionToken: string, suffix = "") {
