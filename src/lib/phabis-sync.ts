@@ -14,6 +14,27 @@ export type RunPhabisSyncResult = {
   message: string | null;
 };
 
+function formatSyncError(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    const record = error as Record<string, unknown>;
+    const parts = [record.message, record.details, record.hint, record.code]
+      .map((part) => (typeof part === "string" ? part : null))
+      .filter(Boolean);
+
+    if (parts.length) return parts.join(" | ");
+
+    try {
+      return JSON.stringify(record);
+    } catch {
+      return "Nepoznata greska u sync procesu.";
+    }
+  }
+
+  return String(error);
+}
+
 export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -106,7 +127,7 @@ export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
     };
   } catch (error) {
     const finishedAt = new Date().toISOString();
-    const message = error instanceof Error ? error.message : String(error);
+    const message = formatSyncError(error);
 
     await supabase
       .from("sync_logs")

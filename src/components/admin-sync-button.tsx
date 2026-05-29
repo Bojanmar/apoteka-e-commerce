@@ -33,7 +33,7 @@ export function AdminSyncButton({ disabled }: { disabled: boolean }) {
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(result?.message || result?.error || "Sync nije uspeo.");
+        throw new Error(formatSyncMessage(result?.message || result?.error || "Sync nije uspeo."));
       }
 
       setMessage("Sync je zavrsen. Osvezavam poslednje logove.");
@@ -59,4 +59,24 @@ export function AdminSyncButton({ disabled }: { disabled: boolean }) {
       {message ? <p className="max-w-xs text-xs leading-5 text-[#6D665B]">{message}</p> : null}
     </div>
   );
+}
+
+function formatSyncMessage(value: unknown) {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const parts = [record.message, record.details, record.hint, record.code]
+      .map((part) => (typeof part === "string" ? part : null))
+      .filter(Boolean);
+
+    if (parts.length) return parts.join(" | ");
+
+    try {
+      return JSON.stringify(record);
+    } catch {
+      return "Sync nije uspeo.";
+    }
+  }
+
+  return String(value);
 }

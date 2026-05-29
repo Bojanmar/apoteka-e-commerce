@@ -353,6 +353,27 @@ function mapBarcodes(rows: PhabisBarcode[]) {
   return grouped;
 }
 
+function formatApiError(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    const record = error as Record<string, unknown>;
+    const parts = [record.message, record.details, record.hint, record.code]
+      .map((part) => (typeof part === "string" ? part : null))
+      .filter(Boolean);
+
+    if (parts.length) return parts.join(" | ");
+
+    try {
+      return JSON.stringify(record);
+    } catch {
+      return "Nepoznata API greska.";
+    }
+  }
+
+  return String(error);
+}
+
 function isProductActive(product: PhabisProduct, includeRx: boolean) {
   const statusCode = numberOrNull(product.fk_st_192 ?? product.Fk_ST_192);
   const articleTypeCode = numberOrNull(product.Fk_St_469);
@@ -438,7 +459,7 @@ async function upsertProducts(rows: ProductUpsertRow[]) {
   let upserted = 0;
   for (const batch of chunk(rows, 500)) {
     const { error } = await supabase.from("products").upsert(batch, { onConflict: "phabis_id" });
-    if (error) throw error;
+    if (error) throw new Error(`Products upsert failed: ${formatApiError(error)}`);
     upserted += batch.length;
   }
 
@@ -497,7 +518,7 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
 
   for (const batch of chunk(productIds, 500)) {
     const { error } = await supabase.from("product_barcodes").delete().in("phabis_id", batch);
-    if (error) throw error;
+    if (error) throw new Error(`Product barcodes delete failed: ${formatApiError(error)}`);
   }
 
   const products: { id: string; phabis_id: string }[] = [];
@@ -507,7 +528,7 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
       .select("id, phabis_id")
       .in("phabis_id", batch);
 
-    if (error) throw error;
+    if (error) throw new Error(`Products lookup for barcodes failed: ${formatApiError(error)}`);
     products.push(...((data ?? []) as { id: string; phabis_id: string }[]));
   }
 
@@ -522,7 +543,7 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
 
   for (const batch of chunk(barcodeRows, 500)) {
     const { error } = await supabase.from("product_barcodes").upsert(batch, { onConflict: "phabis_id,barcode" });
-    if (error) throw error;
+    if (error) throw new Error(`Product barcodes upsert failed: ${formatApiError(error)}`);
   }
 }
 
