@@ -4,6 +4,12 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import type { Product } from "@/types";
 
 const formatter = new Intl.NumberFormat("sr-RS");
+const formatDiscount = (discount: string) => {
+  const normalized = discount.replace("-", "").trim();
+  return normalized.toLowerCase().startsWith("usteda") || normalized.toLowerCase().startsWith("ušteda")
+    ? normalized
+    : `Ušteda ${normalized}`;
+};
 
 export function ProductCard({
   product,
@@ -28,8 +34,8 @@ export function ProductCard({
             {product.tags[0] ?? product.category}
           </span>
           {product.discount ? (
-            <span className="absolute right-4 top-4 z-10 bg-[#1F2A44] px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-white">
-              {product.discount.replace("-", "")}
+            <span className="absolute right-4 top-4 z-10 min-w-[82px] bg-[#1F2A44] px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em] text-white">
+              {formatDiscount(product.discount)}
             </span>
           ) : null}
           {product.image ? (

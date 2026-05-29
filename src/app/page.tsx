@@ -15,7 +15,12 @@ import type { Product } from "@/types";
 export const dynamic = "force-dynamic";
 
 const formatter = new Intl.NumberFormat("sr-RS");
-const formatDiscount = (discount: string) => discount.replace("-", "");
+const formatDiscount = (discount: string) => {
+  const normalized = discount.replace("-", "").trim();
+  return normalized.toLowerCase().startsWith("usteda") || normalized.toLowerCase().startsWith("ušteda")
+    ? normalized
+    : `Ušteda ${normalized}`;
+};
 const saleBadgeClass = "bg-[#1F2A44] text-white";
 
 const advicePosts = [
@@ -132,7 +137,7 @@ function HorizontalProduct({ product, compact = false }: { product: Product; com
     <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#D7C9B7] bg-transparent p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[78px_minmax(0,1fr)_86px_40px] items-center gap-3 py-3.5")}>
       <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[64px]")}>
         {product.discount ? (
-          <span className={cn("absolute left-0 top-1 z-10 grid h-8 w-8 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
+          <span className={cn("absolute left-0 top-1 z-10 grid min-h-8 min-w-[74px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
@@ -194,7 +199,7 @@ function BestsellerCard({ product }: { product: Product }) {
     <article className="group/card border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72]">
       <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-transparent">
         {product.discount ? (
-          <span className={cn("absolute left-2 top-2 z-10 grid h-9 w-9 place-items-center text-[10px] font-medium leading-none", saleBadgeClass)}>
+          <span className={cn("absolute left-2 top-2 z-10 grid min-h-9 min-w-[82px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}

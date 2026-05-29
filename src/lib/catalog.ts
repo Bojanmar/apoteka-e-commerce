@@ -112,7 +112,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     price,
     unitPrice: row.unit_price || undefined,
     oldPrice: hasSale ? regularPrice : undefined,
-    discount: metadata?.badge || (saleSavings > 0 ? `-${Math.round(saleSavings)} RSD` : undefined),
+    discount: metadata?.badge || (saleSavings > 0 ? `Ušteda ${Math.round(saleSavings)} RSD` : undefined),
     available: row.is_active && row.stock > 0,
     imageTone: "from-emerald-50 to-teal-100",
     image: metadata?.custom_image_url || row.image_url || undefined,
