@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
 const DEFAULT_PAGE_LIMIT = 500;
 const MAX_PAGE_COUNT = 1000;
-const DEFAULT_MAX_PRODUCTS = 500;
+const TEST_LIMIT_THRESHOLD = 500;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -106,7 +106,8 @@ export type PhabisSyncResult = {
 };
 
 function getPhabisConfig() {
-  const maxProducts = Math.min(Math.max(Number(process.env.PHABIS_SYNC_LIMIT || DEFAULT_MAX_PRODUCTS), 1), 5000);
+  const rawMaxProducts = process.env.PHABIS_SYNC_LIMIT?.trim();
+  const maxProducts = rawMaxProducts ? Math.min(Math.max(Number(rawMaxProducts), 1), 10000) : null;
 
   return {
     baseUrl: (process.env.PHABIS_BASE_URL || DEFAULT_BASE_URL).trim(),
@@ -116,7 +117,7 @@ function getPhabisConfig() {
     pharmacyId: (process.env.PHABIS_PHARMACY_ID || "").trim(),
     includeRx: process.env.PHABIS_INCLUDE_RX === "true",
     importInactive: process.env.PHABIS_IMPORT_INACTIVE === "true",
-    pageLimit: Math.min(maxProducts, DEFAULT_PAGE_LIMIT),
+    pageLimit: Math.min(maxProducts ?? DEFAULT_PAGE_LIMIT, DEFAULT_PAGE_LIMIT),
     maxProducts,
   };
 }
@@ -296,10 +297,10 @@ async function getProductImportCandidates(sessionToken: string) {
         seenImportIds.add(phabisId);
       }
 
-      if (productsForImport.length >= config.maxProducts) break;
+      if (config.maxProducts && productsForImport.length >= config.maxProducts) break;
     }
 
-    if (batch.length < config.pageLimit || productsForImport.length >= config.maxProducts) break;
+    if (batch.length < config.pageLimit || (config.maxProducts && productsForImport.length >= config.maxProducts)) break;
   }
 
   return {
@@ -452,7 +453,7 @@ async function fetchStock(sessionToken: string, productIds: string[]) {
   return rows;
 }
 
-async function fetchPrices(sessionToken: string, limit: number, maxRows: number) {
+async function fetchPrices(sessionToken: string, limit: number, maxRows?: number) {
   const config = getPhabisConfig();
   if (!config.pharmacyId) return [] as PhabisPrice[];
 
@@ -625,15 +626,15 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   const candidates = await getProductImportCandidates(sessionToken);
   const [categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
     phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
-    getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", Math.max(candidates.scannedCount * 3, config.maxProducts * 3)),
-    fetchPrices(sessionToken, config.pageLimit, Math.max(candidates.scannedCount, config.maxProducts)),
+    getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", config.maxProducts ? Math.max(candidates.scannedCount * 3, config.maxProducts * 3) : undefined),
+    fetchPrices(sessionToken, config.pageLimit, config.maxProducts ? Math.max(candidates.scannedCount, config.maxProducts) : undefined),
     phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
   ]);
 
   if (!config.pharmacyId) {
     warnings.push("PHABIS_PHARMACY_ID nije postavljen, lager i cena po apoteci nisu sinhronizovani.");
   }
-  if (config.maxProducts < DEFAULT_MAX_PRODUCTS) {
+  if (config.maxProducts && config.maxProducts <= TEST_LIMIT_THRESHOLD) {
     warnings.push(`Test sync limit je aktivan: povuceno je najvise ${config.maxProducts} artikala.`);
   }
 
