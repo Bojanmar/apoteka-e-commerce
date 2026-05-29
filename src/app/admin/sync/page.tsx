@@ -52,11 +52,12 @@ export default async function AdminSyncPage() {
         <AdminSyncButton disabled={!canSync} />
       </div>
 
-      <div className="mt-8 grid gap-3 border border-[#D7C9B7] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-3 border border-[#D7C9B7] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-2 lg:grid-cols-5">
         <p>Supabase: <strong className="text-[#1F2A44]">{isSupabaseConfigured() ? "povezan" : "nije povezan"}</strong></p>
         <p>Phabis kredencijali: <strong className="text-[#1F2A44]">{phabisStatus.hasUsername && phabisStatus.hasPassword && phabisStatus.hasToken ? "postavljeni" : "nedostaju"}</strong></p>
         <p>Apoteka ID: <strong className="text-[#1F2A44]">{phabisStatus.hasPharmacyId ? "postavljen" : "nije postavljen"}</strong></p>
         <p>Rx import: <strong className="text-[#1F2A44]">{phabisStatus.includeRx ? "ukljucen" : "iskljucen"}</strong></p>
+        <p>Neaktivni import: <strong className="text-[#1F2A44]">{phabisStatus.importInactive ? "ukljucen" : "iskljucen"}</strong></p>
       </div>
 
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">

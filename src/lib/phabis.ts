@@ -115,6 +115,7 @@ function getPhabisConfig() {
     token: (process.env.PHABIS_TOKEN || "").trim(),
     pharmacyId: (process.env.PHABIS_PHARMACY_ID || "").trim(),
     includeRx: process.env.PHABIS_INCLUDE_RX === "true",
+    importInactive: process.env.PHABIS_IMPORT_INACTIVE === "true",
     pageLimit: Math.min(maxProducts, DEFAULT_PAGE_LIMIT),
     maxProducts,
   };
@@ -130,6 +131,7 @@ export function getPhabisStatus() {
     hasToken: Boolean(config.token),
     hasPharmacyId: Boolean(config.pharmacyId),
     includeRx: config.includeRx,
+    importInactive: config.importInactive,
     limit: config.maxProducts,
   };
 }
@@ -421,24 +423,15 @@ async function removeNonPhabisProducts() {
   return ids.length;
 }
 
-async function deactivateMissingPhabisProducts(activePhabisIds: string[]) {
+async function deactivatePhabisProducts(phabisIds: string[]) {
   const supabase = getSupabaseAdmin();
   if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
 
-  if (!activePhabisIds.length) return 0;
-  const activeSet = new Set(activePhabisIds);
-  const { data: existingRows, error: selectError } = await supabase
-    .from("products")
-    .select("phabis_id")
-    .not("phabis_id", "is", null);
+  const uniqueIds = Array.from(new Set(phabisIds.filter(Boolean)));
+  if (!uniqueIds.length) return 0;
 
-  if (selectError) throw selectError;
-
-  const missingIds = (existingRows ?? [])
-    .map((row) => String(row.phabis_id))
-    .filter((phabisId) => phabisId && !activeSet.has(phabisId));
-
-  for (const batch of chunk(missingIds, 500)) {
+  let deactivated = 0;
+  for (const batch of chunk(uniqueIds, 500)) {
     const { error } = await supabase
       .from("products")
       .update({
@@ -449,9 +442,10 @@ async function deactivateMissingPhabisProducts(activePhabisIds: string[]) {
       .in("phabis_id", batch);
 
     if (error) throw error;
+    deactivated += batch.length;
   }
 
-  return missingIds.length;
+  return deactivated;
 }
 
 async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<string, string[]>) {
@@ -566,7 +560,13 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
     warnings.push(`Test sync limit je aktivan: povuceno je najvise ${config.maxProducts} artikala.`);
   }
 
-  const productIds = products.map((product) => String(product.ProductPhabisId)).filter(Boolean);
+  const inactiveProductIds = products
+    .filter((product) => !isProductActive(product, config.includeRx))
+    .map((product) => String(product.ProductPhabisId))
+    .filter(Boolean);
+  const productsForImport = config.importInactive ? products : products.filter((product) => isProductActive(product, config.includeRx));
+  const skippedInactiveCount = products.length - productsForImport.length;
+  const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
   const stockRows = await fetchStock(sessionToken, productIds);
   const categoryNameByCode = new Map(
     categoriesRaw
@@ -576,16 +576,17 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   const barcodesByProduct = mapBarcodes(barcodes);
   const pricesByProduct = mapByProductId(prices);
   const stockByProduct = mapByProductId(stockRows);
-  const rows = createProductRows(products, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt);
+  const rows = createProductRows(productsForImport, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt);
 
   const removedNonPhabisCount = await removeNonPhabisProducts();
   const upserted = await upsertProducts(rows);
-  const deactivatedCount = await deactivateMissingPhabisProducts(rows.map((row) => row.phabis_id));
+  const deactivatedCount = config.importInactive ? 0 : await deactivatePhabisProducts(inactiveProductIds);
   await upsertBarcodes(rows, barcodesByProduct);
   const leafletCount = await upsertLeaflets(leaflets);
 
   if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
-  if (deactivatedCount > 0) warnings.push(`Deaktivirano Phabis proizvoda koji vise nisu u API odgovoru: ${deactivatedCount}.`);
+  if (skippedInactiveCount > 0 && !config.importInactive) warnings.push(`Preskoceno neaktivnih ili iskljucenih Phabis artikala: ${skippedInactiveCount}.`);
+  if (deactivatedCount > 0) warnings.push(`Deaktivirano ranije importovanih artikala koji sada nisu aktivni: ${deactivatedCount}.`);
   if (!prices.length) warnings.push("PriceExtended nije vratio cene ili nije pozvan zbog nedostatka PHABIS_PHARMACY_ID.");
   if (!stockRows.length) warnings.push("Stock nije vratio lager ili nije pozvan zbog nedostatka PHABIS_PHARMACY_ID.");
   if (leafletCount > 0) warnings.push(`Sinhronizovano akcija/lifleta: ${leafletCount}.`);

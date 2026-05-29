@@ -23,6 +23,7 @@ Opcione Phabis varijable:
 - `PHABIS_BASE_URL` default je `https://proddataapi.phabis.rs/`
 - `PHABIS_SYNC_LIMIT` default je `500`; za prvi test moze `20`, tada se povlaci najvise 20 artikala
 - `PHABIS_INCLUDE_RX=true` samo ako apoteka eksplicitno zeli da Rx artikli budu aktivni u web katalogu
+- `PHABIS_IMPORT_INACTIVE=true` samo ako treba importovati i neaktivne Phabis artikle; default je `false`
 
 `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` mora ostati samo server-side env varijabla. Ne dodavati je kao public var.
 
@@ -48,7 +49,7 @@ Cron endpoint:
 
 Vercel cron poziva endpoint jednom dnevno prema `vercel.json`. Manual sync je dostupan na `/admin/sync`.
 
-Phabis je jedini izvor istine za proizvode. Sync uklanja proizvode bez `phabis_id`, deaktivira Phabis proizvode koji vise ne dolaze iz API odgovora, i osvezava barkodove za trenutno povucene artikle.
+Phabis je jedini izvor istine za proizvode. Sync uklanja proizvode bez `phabis_id`, po defaultu preskace neaktivne Phabis artikle, deaktivira ranije importovane artikle koje sada vidi kao neaktivne, i osvezava barkodove za trenutno povucene artikle.
 
 Implementirano mapiranje:
 

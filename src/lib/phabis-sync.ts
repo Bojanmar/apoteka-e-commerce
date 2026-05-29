@@ -79,7 +79,7 @@ export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
   try {
     const result = await syncPhabisCatalog();
     const finishedAt = new Date().toISOString();
-    const status = result.failedCount > 0 || result.warnings.length > 0 ? "partial_success" : "success";
+    const status = result.failedCount > 0 ? "partial_success" : "success";
     const message = result.warnings.length ? result.warnings.join(" ") : null;
 
     await supabase
