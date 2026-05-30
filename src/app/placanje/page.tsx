@@ -2,6 +2,14 @@ import { CartSummary } from "@/components/cart-summary";
 import { CheckoutForm } from "@/components/checkout-form";
 import { PageShell } from "@/components/page-shell";
 
+export const metadata = {
+  title: "Placanje",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function CheckoutPage({
   searchParams,
 }: {

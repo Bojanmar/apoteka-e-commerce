@@ -3,6 +3,9 @@ import { LegalPage } from "@/components/legal-page";
 export const metadata = {
   title: "Reklamacije i povracaj | Kalitea plus",
   description: "Informacije o reklamacijama i povracaju proizvoda.",
+  alternates: {
+    canonical: "/reklamacije-i-povracaj",
+  },
 };
 
 export default function ReturnsPage() {

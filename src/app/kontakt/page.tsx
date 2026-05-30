@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { locations } from "@/data/locations";
+
+export const metadata: Metadata = {
+  title: "Kontakt i lokacije",
+  description: "Kontakt podaci i lokacije apoteke Kalitea Plus u Novoj Crnji i Banatskom Karadjordjevu.",
+  alternates: {
+    canonical: "/kontakt",
+  },
+};
 
 export default function ContactPage() {
   return (

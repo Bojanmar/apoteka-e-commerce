@@ -11,8 +11,11 @@ const formatter = new Intl.NumberFormat("sr-RS");
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Kalbiotik probiotik | Kalitea plus",
-  description: "Kalbiotik SB probiotik kao istaknut proizvod online apoteke.",
+  title: "Kalbiotik probiotik",
+  description: "Kalbiotik SB probiotik kao istaknut proizvod online apoteke Kalitea, sa jasnom dostupnoscu i brzom online porudzbinom.",
+  alternates: {
+    canonical: "/kalbiotik-probiotik",
+  },
 };
 
 export default async function KalbiotikProbiotikPage() {

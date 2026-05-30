@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Minus, Plus, ShieldAlert, Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
@@ -7,12 +9,55 @@ import { ProductCard } from "@/components/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { getCatalogProductBySlug, getCatalogProducts } from "@/lib/catalog";
+import { absoluteUrl, JsonLd, truncateMeta } from "@/lib/seo";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+type ProductPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getCatalogProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Proizvod nije pronadjen",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const description = truncateMeta(product.description || `${product.name} u online apoteci Kalitea.`);
+
+  return {
+    title: product.name,
+    description,
+    alternates: {
+      canonical: `/proizvodi/${product.slug}`,
+    },
+    openGraph: {
+      type: "website",
+      title: product.name,
+      description,
+      url: `/proizvodi/${product.slug}`,
+      images: product.image ? [{ url: absoluteUrl(product.image), alt: product.name }] : [{ url: "/logo1.jpg", alt: "Apoteka Kalitea" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: product.image ? [absoluteUrl(product.image)] : ["/logo1.jpg"],
+    },
+  };
+}
+
+export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getCatalogProductBySlug(slug);
   const relatedProducts = (await getCatalogProducts()).filter((item) => item.slug !== slug).slice(0, 4);
@@ -21,14 +66,46 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: product.image ? absoluteUrl(product.image) : absoluteUrl("/logo1.jpg"),
+    brand: {
+      "@type": "Brand",
+      name: product.brand,
+    },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "RSD",
+      price: product.price,
+      availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: absoluteUrl(`/proizvodi/${product.slug}`),
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+
   return (
     <PageShell>
+      <JsonLd data={productJsonLd} />
       <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
           <Link href="/proizvodi" className="text-sm font-medium text-[#6F8F72]">Nazad na proizvode</Link>
           <div className="mt-5 grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className={`grid min-h-[360px] place-items-center border border-[#ECE6DD] bg-gradient-to-br ${product.imageTone} p-6`}>
-              <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
+            <div className={`relative grid min-h-[360px] place-items-center border border-[#ECE6DD] bg-gradient-to-br ${product.imageTone} p-6`}>
+              {product.image ? (
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  width={520}
+                  height={520}
+                  priority
+                  className="max-h-[330px] w-full object-contain mix-blend-multiply"
+                />
+              ) : (
+                <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
+              )}
             </div>
             <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-5 md:p-6">
               <div className="flex flex-wrap gap-2">

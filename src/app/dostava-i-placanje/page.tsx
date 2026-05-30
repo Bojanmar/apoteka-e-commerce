@@ -4,6 +4,9 @@ import { getDeliveryDays, getDeliveryPrice } from "@/lib/order-settings";
 export const metadata = {
   title: "Dostava i placanje | Kalitea plus",
   description: "Informacije o dostavi i nacinima placanja.",
+  alternates: {
+    canonical: "/dostava-i-placanje",
+  },
 };
 
 export default function DeliveryPaymentPage() {

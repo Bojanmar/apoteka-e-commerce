@@ -3,6 +3,9 @@ import { LegalPage } from "@/components/legal-page";
 export const metadata = {
   title: "Politika privatnosti | Kalitea plus",
   description: "Informacije o obradi podataka kupaca online apoteke Kalitea plus.",
+  alternates: {
+    canonical: "/politika-privatnosti",
+  },
 };
 
 export default function PrivacyPage() {

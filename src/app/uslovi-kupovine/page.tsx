@@ -3,6 +3,9 @@ import { LegalPage } from "@/components/legal-page";
 export const metadata = {
   title: "Uslovi kupovine | Kalitea plus",
   description: "Osnovni uslovi online kupovine u apoteci Kalitea plus.",
+  alternates: {
+    canonical: "/uslovi-kupovine",
+  },
 };
 
 export default function TermsPage() {

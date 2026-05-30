@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { BlogCard } from "@/components/blog-card";
 import { PageShell } from "@/components/page-shell";
 import { SectionHeading } from "@/components/section-heading";
@@ -6,6 +7,14 @@ import { blogPosts } from "@/data/blogPosts";
 import { cn } from "@/lib/utils";
 
 const filters = ["Sve", "Ishrana", "Suplementi", "Probava", "Zdravlje"];
+
+export const metadata: Metadata = {
+  title: "Saveti farmaceuta i edukacija",
+  description: "Edukativni tekstovi apoteke Kalitea o suplementima, probiotiku, ishrani, prevenciji i svakodnevnoj nezi.",
+  alternates: {
+    canonical: "/blog",
+  },
+};
 
 type BlogPageProps = {
   searchParams?: Promise<{ category?: string }>;

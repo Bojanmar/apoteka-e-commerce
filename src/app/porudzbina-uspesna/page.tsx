@@ -7,6 +7,10 @@ import { getDeliveryDays } from "@/lib/order-settings";
 export const metadata = {
   title: "Porudzbina uspesna | Kalitea plus",
   description: "Potvrda uspesno kreirane porudzbine.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function OrderSuccessPage({

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import {
   Tablets,
   Truck,
@@ -10,9 +11,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/lib/seo";
 import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Online apoteka Srbija - lekovi, vitamini i suplementi",
+  description: siteConfig.description,
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const formatter = new Intl.NumberFormat("sr-RS");
 const formatDiscount = (discount: string) => {

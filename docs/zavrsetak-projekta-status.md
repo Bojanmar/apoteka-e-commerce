@@ -13,6 +13,7 @@
 - Dodate su osnovne stranice: uslovi kupovine, politika privatnosti, dostava i placanje, reklamacije i povracaj.
 - Kalbiotik stranica koristi sliku `public/kalbiotik.jpg`.
 - Supabase schema je prosirena za statuse potrebne za buduci Payspot tok.
+- Dodata je osnovna SEO optimizacija: metadata template, canonical URL-ovi, OpenGraph/Twitter tagovi, robots, sitemap i schema.org podaci za apoteku i proizvode.
 
 ## Ceka se
 
@@ -29,4 +30,5 @@
 - Testirati realnu porudzbinu pouzecem i proveriti email isporuku kupcu i apoteci.
 - Kada stigne Payspot, implementirati payment init i callback/webhook.
 - Kada se poveze domen, proveriti DNS, HTTPS, canonical/meta podatke i email deliverability.
+- Posle povezivanja domena dodati `NEXT_PUBLIC_SITE_URL=https://apotekar-online.rs` na Vercel ako vec nije postavljen.
 - Proci finalni QA na produkcionom domenu: katalog, proizvod, korpa, checkout, admin i mobilni prikaz.

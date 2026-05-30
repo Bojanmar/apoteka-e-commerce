@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ChevronRight } from "lucide-react";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
@@ -10,6 +11,14 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Proizvodi - online apoteka",
+  description: "Pregled proizvoda online apoteke Kalitea: vitamini, suplementi, dermokozmetika, probiotici, nega i proizvodi za porodicu.",
+  alternates: {
+    canonical: "/proizvodi",
+  },
+};
 
 const navigableCategories = categories.filter((category) => category.name !== "AKCIJE");
 
