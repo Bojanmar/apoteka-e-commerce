@@ -180,6 +180,8 @@ create trigger homepage_sections_set_updated_at
 before update on homepage_sections
 for each row execute function set_updated_at();
 
+alter table orders drop constraint if exists orders_status_allowed;
+
 do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'products_price_non_negative') then
@@ -208,7 +210,7 @@ begin
 
   if not exists (select 1 from pg_constraint where conname = 'orders_status_allowed') then
     alter table orders add constraint orders_status_allowed check (
-      status in ('new', 'confirmed', 'processing', 'packed', 'ready', 'sent', 'shipped', 'completed', 'cancelled')
+      status in ('new', 'payment_pending', 'paid', 'payment_failed', 'confirmed', 'processing', 'packed', 'ready', 'sent', 'shipped', 'completed', 'cancelled')
     );
   end if;
 

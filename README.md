@@ -34,3 +34,26 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Production env vars
+
+Core ecommerce settings:
+
+```bash
+DELIVERY_PRICE=390
+ORDER_DELIVERY_DAYS="1-3 radna dana"
+PAYSPOT_ENABLED=false
+```
+
+Order email settings:
+
+```bash
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=apotekaronline@gmail.com
+SMTP_PASS=<google-app-password-or-domain-mail-password>
+SMTP_FROM="Kalitea plus <apotekaronline@gmail.com>"
+PHARMACY_ORDER_EMAIL=apotekaronline@gmail.com
+```
+
+Card payment stays disabled until Payspot documentation and credentials are added.

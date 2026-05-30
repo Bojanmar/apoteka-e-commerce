@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
+import { getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type SubmittedCartItem = {
@@ -29,7 +31,6 @@ type MetadataRow = {
   sale_end_date: string | null;
 };
 
-const DELIVERY_PRICE = 390;
 const MAX_CART_LINES = 100;
 const MAX_ITEM_QUANTITY = 99;
 
@@ -39,6 +40,11 @@ export async function createOrder(formData: FormData) {
 
   if (!supabase || !submittedItems.length) {
     redirect("/korpa");
+  }
+
+  const customer = getCustomerData(formData);
+  if (!customer) {
+    redirect("/placanje?error=validation");
   }
 
   const productIds = submittedItems.map((item) => item.id);
@@ -88,24 +94,25 @@ export async function createOrder(formData: FormData) {
   }
 
   const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryPrice = subtotal > 0 ? DELIVERY_PRICE : 0;
+  const deliveryPrice = subtotal > 0 ? getDeliveryPrice() : 0;
   const total = subtotal + deliveryPrice;
+  const paymentMethod = normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem"));
 
   const { data: order, error } = await supabase
     .from("orders")
     .insert({
-      customer_name: sanitizeText(formData.get("ime-i-prezime"), 120),
-      phone: sanitizeText(formData.get("telefon"), 40),
-      email: sanitizeText(formData.get("email"), 160),
-      address: sanitizeText(formData.get("adresa"), 240),
-      city: sanitizeText(formData.get("grad"), 120),
-      postal_code: sanitizeText(formData.get("postanski-broj"), 20),
-      payment_method: normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem")),
+      customer_name: customer.name,
+      phone: customer.phone,
+      email: customer.email,
+      address: customer.address,
+      city: customer.city,
+      postal_code: customer.postalCode,
+      payment_method: paymentMethod,
       delivery_price: deliveryPrice,
       subtotal,
       total,
-      status: "new",
-      note: sanitizeText(formData.get("note"), 1000),
+      status: paymentMethod === "kartica" ? "payment_pending" : "new",
+      note: customer.note,
     })
     .select("id")
     .single();
@@ -131,7 +138,36 @@ export async function createOrder(formData: FormData) {
     redirect("/placanje");
   }
 
-  redirect(`/korpa?order=${order.id}`);
+  const emailOrder: OrderEmailData = {
+    id: order.id,
+    customerName: customer.name,
+    phone: customer.phone,
+    email: customer.email,
+    address: customer.address,
+    city: customer.city,
+    postalCode: customer.postalCode,
+    paymentMethod,
+    deliveryPrice,
+    subtotal,
+    total,
+    note: customer.note,
+    items: validatedItems.map((item) => ({
+      name: item.metadata?.custom_title || item.product.name,
+      sku: item.product.sku ?? item.product.slug,
+      price: item.price,
+      quantity: item.quantity,
+    })),
+  };
+
+  if (paymentMethod === "pouzecem") {
+    try {
+      await sendOrderEmails(emailOrder);
+    } catch (emailError) {
+      console.error("Failed to send order emails", emailError);
+    }
+  }
+
+  redirect(`/porudzbina-uspesna?order=${order.id}`);
 }
 
 function parseCartItems(value: string): SubmittedCartItem[] {
@@ -171,8 +207,30 @@ function sanitizeText(value: FormDataEntryValue | null, maxLength: number) {
   return String(value ?? "").trim().slice(0, maxLength);
 }
 
-function normalizePaymentMethod(value: string) {
-  return value === "kartica" ? "kartica" : "pouzecem";
+function getCustomerData(formData: FormData) {
+  const customer = {
+    name: sanitizeText(formData.get("ime-i-prezime"), 120),
+    phone: sanitizeText(formData.get("telefon"), 40),
+    email: sanitizeText(formData.get("email"), 160),
+    address: sanitizeText(formData.get("adresa"), 240),
+    city: sanitizeText(formData.get("grad"), 120),
+    postalCode: sanitizeText(formData.get("postanski-broj"), 20) || null,
+    note: sanitizeText(formData.get("note"), 1000) || null,
+  };
+
+  if (!customer.name || !customer.phone || !customer.email || !customer.address || !customer.city) {
+    return null;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
+    return null;
+  }
+
+  return customer;
+}
+
+function normalizePaymentMethod(value: string): OrderEmailData["paymentMethod"] {
+  return value === "kartica" && isPayspotEnabled() ? "kartica" : "pouzecem";
 }
 
 function isUuid(value: string) {

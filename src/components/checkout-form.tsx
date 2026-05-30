@@ -5,21 +5,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function CheckoutForm() {
+export function CheckoutForm({ error }: { error?: string }) {
   return (
     <form id="checkout-form" action={createOrder} className="grid gap-6 md:gap-5">
+      {error ? (
+        <div className="border border-[#B8892F]/35 bg-[#FFF8EA] px-4 py-3 text-sm leading-6 text-[#7A4F12]">
+          Proverite obavezna polja: ime, telefon, email, adresu i grad.
+        </div>
+      ) : null}
       <CheckoutSection icon={UserRound} title="Kontakt informacije">
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-          <Field label="Ime i prezime" placeholder="Unesite ime" />
-          <Field label="Telefon" placeholder="+381..." />
-          <Field label="Email" placeholder="email@primer.rs" className="md:col-span-2" />
+          <Field label="Ime i prezime" placeholder="Unesite ime" required />
+          <Field label="Telefon" placeholder="+381..." type="tel" required />
+          <Field label="Email" placeholder="email@primer.rs" type="email" className="md:col-span-2" required />
         </div>
       </CheckoutSection>
 
       <CheckoutSection icon={Truck} title="Dostava">
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-          <Field label="Adresa" placeholder="Ulica i broj" className="md:col-span-2" />
-          <Field label="Grad" placeholder="Novi Sad" />
+          <Field label="Adresa" placeholder="Ulica i broj" className="md:col-span-2" required />
+          <Field label="Grad" placeholder="Novi Sad" required />
           <Field label="Postanski broj" placeholder="21000" />
           <div className="md:col-span-2">
             <Label htmlFor="note" className="text-sm text-[#1F2A44]">Napomena za dostavu</Label>
@@ -56,7 +61,19 @@ function CheckoutSection({
   );
 }
 
-function Field({ label, placeholder, className }: { label: string; placeholder: string; className?: string }) {
+function Field({
+  label,
+  placeholder,
+  className,
+  required = false,
+  type = "text",
+}: {
+  label: string;
+  placeholder: string;
+  className?: string;
+  required?: boolean;
+  type?: string;
+}) {
   const id = label.toLowerCase().replaceAll(" ", "-");
 
   return (
@@ -65,6 +82,8 @@ function Field({ label, placeholder, className }: { label: string; placeholder: 
       <Input
         id={id}
         name={id}
+        type={type}
+        required={required}
         placeholder={placeholder}
         className="mt-2 h-12 rounded-[14px] border border-[#ECE6DD] bg-[#FDFCF8]/72 px-4 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#1F2A44]/45 focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:h-10 md:rounded-none md:border-x-0 md:border-b-0 md:border-t md:bg-transparent md:px-0 md:shadow-none md:focus-visible:ring-0"
       />

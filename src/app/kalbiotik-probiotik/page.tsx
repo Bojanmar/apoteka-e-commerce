@@ -20,7 +20,7 @@ export default async function KalbiotikProbiotikPage() {
   const product =
     products.find((item) => item.category.toLowerCase().includes("kalbiotik")) ??
     products.find((item) => item.slug.includes("probiotik"));
-  const productImage = product?.image && !product.image.includes("vitamin-d3") ? product.image : "/images/blog-probiotici.png";
+  const productImage = "/kalbiotik.jpg";
 
   return (
     <PageShell>

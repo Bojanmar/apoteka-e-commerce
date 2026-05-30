@@ -31,7 +31,9 @@ export function Footer() {
           <div className="mt-4 grid gap-3 text-sm text-[#586173]">
             <Link href="/proizvodi">Svi proizvodi</Link>
             <Link href="/korpa">Korpa</Link>
-            <Link href="/placanje">Placanje</Link>
+            <Link href="/dostava-i-placanje">Dostava i placanje</Link>
+            <Link href="/uslovi-kupovine">Uslovi kupovine</Link>
+            <Link href="/reklamacije-i-povracaj">Reklamacije</Link>
             <Link href="/blog">Zdravstveni saveti</Link>
           </div>
         </div>
@@ -53,6 +55,7 @@ export function Footer() {
             <span className="flex gap-2"><MapPin className="h-4 w-4 text-[#B8892F]" /> Košut Lajoša 14a, Nova Crnja</span>
             <span className="flex gap-2"><Phone className="h-4 w-4 text-[#B8892F]" /> +381 23 815 105</span>
             <span className="flex gap-2"><Mail className="h-4 w-4 text-[#B8892F]" /> kalitea.online@gmail.com</span>
+            <Link href="/politika-privatnosti">Politika privatnosti</Link>
           </div>
         </div>
       </div>

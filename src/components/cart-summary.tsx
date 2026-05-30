@@ -35,8 +35,12 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
           </h3>
           <div className="grid gap-2 border-y border-[#ECE6DD]">
             <PaymentOption label="Placanje pouzecem" value="pouzecem" defaultChecked />
-            <PaymentOption label="Karticno placanje" value="kartica" />
+            <div className="flex min-h-12 items-center justify-between gap-4 py-3 text-[15px] font-medium text-[#9C958A]">
+              <span>Karticno placanje</span>
+              <span className="border border-[#ECE6DD] px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-[#B8892F]">Uskoro</span>
+            </div>
           </div>
+          <p className="mt-3 text-xs leading-5 text-[#7A746B]">Placanje karticom ce biti dostupno nakon Payspot integracije.</p>
         </div>
       ) : null}
       <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">
@@ -45,24 +49,26 @@ export function CartSummary({ checkout = false }: { checkout?: boolean }) {
           {formatter.format(total)} <span className="text-base uppercase tracking-[0.16em] text-[#586173]">RSD</span>
         </span>
       </div>
-      <p className="mt-4 text-sm leading-6 text-[#586173]">Cena je informativna za demo. Finalni trosak se potvrdjuje u koraku placanja.</p>
+      <p className="mt-4 text-sm leading-6 text-[#586173]">Placanje pouzecem ukljucuje cenu proizvoda i dostavu.</p>
 
       <div className="mt-6">
         {checkout ? (
-          <input
-            type="hidden"
-            name="cartItems"
-            form="checkout-form"
-            value={JSON.stringify(items.map((item) => ({ id: item.id, slug: item.slug, name: item.name, price: item.price, quantity: item.quantity })))}
-          />
+          <>
+            <input
+              type="hidden"
+              name="cartItems"
+              form="checkout-form"
+              value={JSON.stringify(items.map((item) => ({ id: item.id, slug: item.slug, name: item.name, price: item.price, quantity: item.quantity })))}
+            />
+            <button
+              type="submit"
+              form="checkout-form"
+              className="inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]"
+            >
+              Potvrdi porudzbinu
+            </button>
+          </>
         ) : null}
-        <button
-          type="submit"
-          form="checkout-form"
-          className="inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]"
-        >
-          Potvrdi porudzbinu
-        </button>
       </div>
 
       {!checkout && count > 0 ? (

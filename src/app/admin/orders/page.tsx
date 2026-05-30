@@ -11,8 +11,13 @@ type OrderRow = {
   email: string | null;
   address: string;
   city: string;
+  postal_code: string | null;
+  payment_method: string;
+  delivery_price: number;
+  subtotal: number;
   total: number;
   status: string;
+  note: string | null;
   created_at: string;
 };
 
@@ -36,20 +41,21 @@ export default async function AdminOrdersPage() {
     <AdminShell>
       <div>
         <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#6F8F72]">Orders admin</p>
-        <h2 className="mt-3 text-4xl font-light tracking-[-0.05em]">Porudžbine.</h2>
+        <h2 className="mt-3 text-4xl font-light tracking-[-0.05em]">Porudzbine.</h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B]">
-          Lista će se puniti kada checkout forma bude povezana na `orders` API. Trenutno je pripremljen model i status management.
+          Pregled porudzbina iz checkout toka, sa osnovnim podacima kupca, placanjem i statusom obrade.
         </p>
       </div>
 
-      {!isSupabaseConfigured() ? <EmptyNotice text="Supabase nije povezan, pa nema realnih porudžbina za prikaz." /> : null}
+      {!isSupabaseConfigured() ? <EmptyNotice text="Supabase nije povezan, pa nema realnih porudzbina za prikaz." /> : null}
 
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[980px] text-left text-sm">
           <thead className="border-b border-[#ECE6DD] text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
             <tr>
               <th className="px-4 py-4">Kupac</th>
               <th className="px-4 py-4">Adresa</th>
+              <th className="px-4 py-4">Placanje</th>
               <th className="px-4 py-4">Ukupno</th>
               <th className="px-4 py-4">Status</th>
               <th className="px-4 py-4">Datum</th>
@@ -63,19 +69,36 @@ export default async function AdminOrdersPage() {
                   <p className="mt-1 text-xs text-[#6D665B]">{order.phone}</p>
                   <p className="text-xs text-[#6D665B]">{order.email}</p>
                 </td>
-                <td className="px-4 py-4 text-xs text-[#6D665B]">{order.address}, {order.city}</td>
-                <td className="px-4 py-4 text-[#1F2A44]">{order.total} RSD</td>
+                <td className="px-4 py-4 text-xs text-[#6D665B]">
+                  {order.address}, {order.city} {order.postal_code}
+                  {order.note ? <p className="mt-1 text-[#7A746B]">Napomena: {order.note}</p> : null}
+                </td>
+                <td className="px-4 py-4 text-xs text-[#6D665B]">
+                  <p>{order.payment_method === "kartica" ? "Kartica" : "Pouzecem"}</p>
+                  <p>Dostava: {order.delivery_price} RSD</p>
+                </td>
+                <td className="px-4 py-4 text-[#1F2A44]">
+                  <p>{order.total} RSD</p>
+                  <p className="mt-1 text-xs text-[#6D665B]">Proizvodi: {order.subtotal} RSD</p>
+                </td>
                 <td className="px-4 py-4">
                   <form action={updateOrderStatus} className="flex gap-2">
                     <input type="hidden" name="orderId" value={order.id} />
                     <select name="status" defaultValue={order.status} className="h-9 border border-[#ECE6DD] bg-transparent px-2 text-xs">
                       <option value="new">New</option>
+                      <option value="payment_pending">Payment pending</option>
+                      <option value="paid">Paid</option>
+                      <option value="payment_failed">Payment failed</option>
                       <option value="confirmed">Confirmed</option>
+                      <option value="processing">Processing</option>
                       <option value="packed">Packed</option>
+                      <option value="ready">Ready</option>
                       <option value="sent">Sent</option>
+                      <option value="shipped">Shipped</option>
+                      <option value="completed">Completed</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
-                    <button className="h-9 bg-[#1F2A44] px-3 text-[10px] uppercase tracking-[0.16em] text-white">OK</button>
+                    <button className="h-9 cursor-pointer bg-[#1F2A44] px-3 text-[10px] uppercase tracking-[0.16em] text-white">OK</button>
                   </form>
                 </td>
                 <td className="px-4 py-4 text-xs text-[#6D665B]">{new Date(order.created_at).toLocaleString("sr-RS")}</td>
@@ -83,7 +106,7 @@ export default async function AdminOrdersPage() {
             ))}
             {!orders.length ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-sm text-[#6D665B]">Nema porudžbina.</td>
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#6D665B]">Nema porudzbina.</td>
               </tr>
             ) : null}
           </tbody>
