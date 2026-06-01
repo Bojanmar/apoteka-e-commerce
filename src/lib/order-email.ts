@@ -29,25 +29,29 @@ const formatter = new Intl.NumberFormat("sr-RS", {
   maximumFractionDigits: 2,
 });
 
+const DEFAULT_SMTP_HOST = "smtp.gmail.com";
+const DEFAULT_SMTP_PORT = 465;
+const DEFAULT_SENDER_NAME = "Apoteka Kalitea";
+
 export function isOrderEmailConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS);
+  return Boolean(getSmtpConfig());
 }
 
 export async function sendOrderEmails(order: OrderEmailData) {
-  if (!isOrderEmailConfigured()) {
+  const config = getSmtpConfig();
+
+  if (!config) {
     console.warn("Order emails skipped: SMTP env vars are not configured.");
     return;
   }
 
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-  const pharmacyEmail = process.env.PHARMACY_ORDER_EMAIL || process.env.SMTP_USER;
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: Number(process.env.SMTP_PORT) === 465,
+    host: config.host,
+    port: config.port,
+    secure: config.port === 465,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: config.user,
+      pass: config.pass,
     },
   });
 
@@ -58,7 +62,7 @@ export async function sendOrderEmails(order: OrderEmailData) {
   if (order.email) {
     messages.push(
       transporter.sendMail({
-        from,
+        from: config.from,
         to: order.email,
         subject: customerSubject,
         text: renderCustomerText(order),
@@ -67,11 +71,11 @@ export async function sendOrderEmails(order: OrderEmailData) {
     );
   }
 
-  if (pharmacyEmail) {
+  if (config.pharmacyEmail) {
     messages.push(
       transporter.sendMail({
-        from,
-        to: pharmacyEmail,
+        from: config.from,
+        to: config.pharmacyEmail,
         replyTo: order.email ?? undefined,
         subject: pharmacySubject,
         text: renderPharmacyText(order),
@@ -81,6 +85,28 @@ export async function sendOrderEmails(order: OrderEmailData) {
   }
 
   await Promise.all(messages);
+}
+
+function getSmtpConfig() {
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
+
+  if (!user || !pass) return null;
+
+  const port = Number(process.env.SMTP_PORT || DEFAULT_SMTP_PORT);
+  const safePort = Number.isFinite(port) && port > 0 ? port : DEFAULT_SMTP_PORT;
+  const host = process.env.SMTP_HOST?.trim() || DEFAULT_SMTP_HOST;
+  const from = process.env.SMTP_FROM?.trim() || `${DEFAULT_SENDER_NAME} <${user}>`;
+  const pharmacyEmail = process.env.PHARMACY_ORDER_EMAIL?.trim() || user;
+
+  return {
+    host,
+    port: safePort,
+    user,
+    pass,
+    from,
+    pharmacyEmail,
+  };
 }
 
 function renderCustomerText(order: OrderEmailData) {

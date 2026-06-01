@@ -52,7 +52,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=465
 SMTP_USER=apotekaronline@gmail.com
 SMTP_PASS=<google-app-password-or-domain-mail-password>
-SMTP_FROM="Kalitea plus <apotekaronline@gmail.com>"
+SMTP_FROM="Apoteka Kalitea <apotekaronline@gmail.com>"
 PHARMACY_ORDER_EMAIL=apotekaronline@gmail.com
 ```
 

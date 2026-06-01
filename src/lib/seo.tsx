@@ -5,7 +5,7 @@ export const siteConfig = {
     "Online apoteka Kalitea za vitamine, suplemente, dermokozmetiku, negu, proizvode za mame i bebe i sigurnu porudzbinu uz podrsku farmaceuta.",
   url: getSiteUrl(),
   phone: "+381 23 815 105",
-  email: "kalitea.online@gmail.com",
+  email: "apotekaronline@gmail.com",
   address: {
     streetAddress: "Kosut Lajosa 14a",
     addressLocality: "Nova Crnja",
