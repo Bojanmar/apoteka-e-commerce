@@ -132,7 +132,7 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex min-w-0 shrink-0 items-center md:min-w-[278px]" aria-label="Kalitea plus početna strana">
+        <Link href="/" className="-ml-2 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[278px]" aria-label="Kalitea plus početna strana">
           <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
             <Image
               src="/logo1.jpg"

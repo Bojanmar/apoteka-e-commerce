@@ -31,7 +31,7 @@ const formatDiscount = (discount: string) => {
     ? normalized
     : `Ušteda ${normalized}`;
 };
-const saleBadgeClass = "bg-[#1F2A44] text-white";
+const saleBadgeClass = "rounded-[6px] bg-[#1F2A44] text-white";
 
 const advicePosts = [
   { category: "Probava", title: "Probiotici: kako izabrati pravi preparat?", readTime: "5 min", image: "/images/blog-probiotici.png" },
@@ -102,7 +102,7 @@ function HeroSection() {
               placeholder="Pretražite vitamine, negu kože, bebi program..."
               aria-label="Pretraga u hero sekciji"
             />
-            <Button className="mr-1.5 h-10 w-[104px] rounded-[9px] bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 motion-reduce:transition-none motion-reduce:active:scale-100 md:h-9 md:w-[116px] md:rounded-[4px]">Traži</Button>
+            <Button className="mr-1.5 h-10 w-[104px] rounded-[6px] bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 motion-reduce:transition-none motion-reduce:active:scale-100 md:h-9 md:w-[116px]">Traži</Button>
           </form>
           <div className="mt-4 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
             <span className="mr-1 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
@@ -173,15 +173,15 @@ function HorizontalProduct({ product, compact = false }: { product: Product; com
 
 function DeliveryCard() {
   return (
-    <section className="flex items-center gap-3 bg-[#1F2A44] px-4 py-3 text-white">
-      <span className="grid h-9 w-9 shrink-0 place-items-center border border-white/20 bg-white/10">
+    <section className="flex items-center gap-3 rounded-[6px] bg-[#1F2A44] px-4 py-3 text-white">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] border border-white/20 bg-white/10">
         <Truck className="h-4.5 w-4.5 text-[#FDFCF8]" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#FDFCF8]">Brza online porudžbina</p>
         <h2 className="mt-0.5 text-sm font-light leading-5">Dostava i stručno savetovanje bez buke.</h2>
       </div>
-      <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
+      <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
       </Link>
     </section>
