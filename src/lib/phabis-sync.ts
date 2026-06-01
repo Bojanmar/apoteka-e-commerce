@@ -1,4 +1,4 @@
-import { syncPhabisCatalog } from "@/lib/phabis";
+import { getCronSyncLimit, syncPhabisCatalog, type PhabisSyncOptions } from "@/lib/phabis";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 const STALE_SYNC_MINUTES = 6;
@@ -13,6 +13,24 @@ export type RunPhabisSyncResult = {
   failedCount: number;
   message: string | null;
 };
+
+export async function markStalePhabisSyncsFailed() {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+
+  const staleBefore = new Date(Date.now() - STALE_SYNC_MINUTES * 60 * 1000).toISOString();
+  await supabase
+    .from("sync_logs")
+    .update({
+      status: "failed",
+      finished_at: new Date().toISOString(),
+      failed_count: 1,
+      error_message: `Sync je prekinut ili istekao posle ${STALE_SYNC_MINUTES} minuta.`,
+    })
+    .eq("source", "phabis")
+    .eq("status", "started")
+    .lt("started_at", staleBefore);
+}
 
 function formatSyncError(error: unknown) {
   if (error instanceof Error) return error.message;
@@ -35,24 +53,14 @@ function formatSyncError(error: unknown) {
   return String(error);
 }
 
-export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
+export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<RunPhabisSyncResult> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     throw new Error("Supabase admin nije konfigurisan.");
   }
 
   const staleBefore = new Date(Date.now() - STALE_SYNC_MINUTES * 60 * 1000).toISOString();
-  await supabase
-    .from("sync_logs")
-    .update({
-      status: "failed",
-      finished_at: new Date().toISOString(),
-      failed_count: 1,
-      error_message: `Sync je prekinut ili istekao posle ${STALE_SYNC_MINUTES} minuta.`,
-    })
-    .eq("source", "phabis")
-    .eq("status", "started")
-    .lt("started_at", staleBefore);
+  await markStalePhabisSyncsFailed();
 
   const { data: runningSync, error: runningSyncError } = await supabase
     .from("sync_logs")
@@ -98,7 +106,10 @@ export async function runPhabisSync(): Promise<RunPhabisSyncResult> {
   }
 
   try {
-    const result = await syncPhabisCatalog();
+    const syncOptions = options.source === "cron" && !options.maxProducts
+      ? { ...options, maxProducts: getCronSyncLimit() }
+      : options;
+    const result = await syncPhabisCatalog(syncOptions);
     const finishedAt = new Date().toISOString();
     const status = result.failedCount > 0 ? "partial_success" : "success";
     const message = result.warnings.length ? result.warnings.join(" ") : null;

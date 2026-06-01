@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await runPhabisSync();
+  const result = await runPhabisSync({ source: "cron" });
   const status = result.ok ? 200 : 500;
 
   return Response.json(result, { status });

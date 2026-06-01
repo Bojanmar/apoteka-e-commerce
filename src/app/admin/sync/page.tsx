@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminSyncButton } from "@/components/admin-sync-button";
 import { getPhabisStatus } from "@/lib/phabis";
+import { markStalePhabisSyncsFailed } from "@/lib/phabis-sync";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ type SyncLogRow = {
 async function getSyncLogs(page: number) {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { logs: [] as SyncLogRow[], total: 0 };
+
+  await markStalePhabisSyncsFailed();
 
   const from = (page - 1) * syncLogsPageSize;
   const to = from + syncLogsPageSize - 1;

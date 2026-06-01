@@ -57,3 +57,13 @@ PHARMACY_ORDER_EMAIL=apotekaronline@gmail.com
 ```
 
 Card payment stays disabled until Payspot documentation and credentials are added.
+
+## Phabis cron sync
+
+The scheduled Vercel cron runs with a bounded catalog size so it can finish within serverless limits:
+
+```bash
+PHABIS_CRON_SYNC_LIMIT=1000
+```
+
+If unset, the cron defaults to 1000 products. Manual admin sync still uses `PHABIS_SYNC_LIMIT` when that variable is set.

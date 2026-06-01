@@ -4,6 +4,7 @@ const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
 const DEFAULT_PAGE_LIMIT = 500;
 const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
+const DEFAULT_CRON_SYNC_LIMIT = 1000;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -105,9 +106,26 @@ export type PhabisSyncResult = {
   warnings: string[];
 };
 
-function getPhabisConfig() {
+export type PhabisSyncOptions = {
+  maxProducts?: number | null;
+  source?: "manual" | "cron";
+};
+
+function getPositiveInteger(value: string | undefined, fallback: number | null) {
+  const parsed = Number(value?.trim());
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+export function getCronSyncLimit() {
+  return getPositiveInteger(process.env.PHABIS_CRON_SYNC_LIMIT, DEFAULT_CRON_SYNC_LIMIT);
+}
+
+function getPhabisConfig(options: PhabisSyncOptions = {}) {
   const rawMaxProducts = process.env.PHABIS_SYNC_LIMIT?.trim();
-  const maxProducts = rawMaxProducts ? Math.min(Math.max(Number(rawMaxProducts), 1), 10000) : null;
+  const envMaxProducts = rawMaxProducts ? Math.min(Math.max(Number(rawMaxProducts), 1), 10000) : null;
+  const optionMaxProducts =
+    typeof options.maxProducts === "number" ? Math.min(Math.max(Math.floor(options.maxProducts), 1), 10000) : null;
+  const maxProducts = optionMaxProducts ?? envMaxProducts;
 
   return {
     baseUrl: (process.env.PHABIS_BASE_URL || DEFAULT_BASE_URL).trim(),
@@ -264,8 +282,7 @@ async function getAllPages<T>(method: string, sessionToken: string, limit: numbe
   return rows;
 }
 
-async function getProductImportCandidates(sessionToken: string) {
-  const config = getPhabisConfig();
+async function getProductImportCandidates(sessionToken: string, config = getPhabisConfig()) {
   const productsForImport: PhabisProduct[] = [];
   const inactiveProductIds: string[] = [];
   const seenImportIds = new Set<string>();
@@ -398,10 +415,9 @@ function createProductRows(
   barcodesByProduct: Map<string, string[]>,
   pricesByProduct: Map<string, PhabisPrice>,
   stockByProduct: Map<string, PhabisStock>,
-  syncedAt: string
+  syncedAt: string,
+  config = getPhabisConfig()
 ) {
-  const config = getPhabisConfig();
-
   return products
     .filter((product) => product.ProductPhabisId)
     .map<ProductUpsertRow>((product) => {
@@ -439,8 +455,7 @@ function createProductRows(
     });
 }
 
-async function fetchStock(sessionToken: string, productIds: string[]) {
-  const config = getPhabisConfig();
+async function fetchStock(sessionToken: string, productIds: string[], config = getPhabisConfig()) {
   if (!config.pharmacyId) return [] as PhabisStock[];
 
   const rows: PhabisStock[] = [];
@@ -453,8 +468,7 @@ async function fetchStock(sessionToken: string, productIds: string[]) {
   return rows;
 }
 
-async function fetchPrices(sessionToken: string, limit: number, maxRows?: number) {
-  const config = getPhabisConfig();
+async function fetchPrices(sessionToken: string, limit: number, maxRows: number | undefined, config = getPhabisConfig()) {
   if (!config.pharmacyId) return [] as PhabisPrice[];
 
   return getAllPages<PhabisPrice>("priceExtended", sessionToken, limit, `/${encodeURIComponent(config.pharmacyId)}`, maxRows);
@@ -564,11 +578,10 @@ async function upsertBarcodes(rows: ProductUpsertRow[], barcodesByProduct: Map<s
   }
 }
 
-async function upsertLeaflets(leaflets: PhabisLeaflet[]) {
+async function upsertLeaflets(leaflets: PhabisLeaflet[], config = getPhabisConfig()) {
   const supabase = getSupabaseAdmin();
   if (!supabase || !leaflets.length) return 0;
 
-  const config = getPhabisConfig();
   const filtered = leaflets.filter((leaflet) => {
     if (!leaflet.ProductPhabisId || !leaflet.Price) return false;
     if (!config.pharmacyId) return true;
@@ -617,17 +630,17 @@ async function upsertLeaflets(leaflets: PhabisLeaflet[]) {
   return metadataRows.length;
 }
 
-export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
-  const config = getPhabisConfig();
+export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promise<PhabisSyncResult> {
+  const config = getPhabisConfig(options);
   const warnings: string[] = [];
   const sessionToken = await authorize();
   const syncedAt = new Date().toISOString();
 
-  const candidates = await getProductImportCandidates(sessionToken);
+  const candidates = await getProductImportCandidates(sessionToken, config);
   const [categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
     phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
     getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", config.maxProducts ? Math.max(candidates.scannedCount * 3, config.maxProducts * 3) : undefined),
-    fetchPrices(sessionToken, config.pageLimit, config.maxProducts ? Math.max(candidates.scannedCount, config.maxProducts) : undefined),
+    fetchPrices(sessionToken, config.pageLimit, config.maxProducts ? Math.max(candidates.scannedCount, config.maxProducts) : undefined, config),
     phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
   ]);
 
@@ -636,11 +649,13 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   }
   if (config.maxProducts && config.maxProducts <= TEST_LIMIT_THRESHOLD) {
     warnings.push(`Test sync limit je aktivan: povuceno je najvise ${config.maxProducts} artikala.`);
+  } else if (config.maxProducts && options.source === "cron") {
+    warnings.push(`Cron sync je ogranicen na ${config.maxProducts} artikala da bi zavrsio u okviru Vercel limita.`);
   }
 
   const { productsForImport, inactiveProductIds, skippedInactiveCount } = candidates;
   const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
-  const stockRows = await fetchStock(sessionToken, productIds);
+  const stockRows = await fetchStock(sessionToken, productIds, config);
   const categoryNameByCode = new Map(
     categoriesRaw
       .map((category) => [normalizeText(category.CategoryCode), normalizeText(category.CategoryName)] as const)
@@ -649,13 +664,13 @@ export async function syncPhabisCatalog(): Promise<PhabisSyncResult> {
   const barcodesByProduct = mapBarcodes(barcodes);
   const pricesByProduct = mapByProductId(prices);
   const stockByProduct = mapByProductId(stockRows);
-  const rows = createProductRows(productsForImport, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt);
+  const rows = createProductRows(productsForImport, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt, config);
 
   const removedNonPhabisCount = await removeNonPhabisProducts();
   const upserted = await upsertProducts(rows);
   const deactivatedCount = config.importInactive ? 0 : await deactivatePhabisProducts(inactiveProductIds);
   await upsertBarcodes(rows, barcodesByProduct);
-  const leafletCount = await upsertLeaflets(leaflets);
+  const leafletCount = await upsertLeaflets(leaflets, config);
 
   if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
   if (skippedInactiveCount > 0 && !config.importInactive) warnings.push(`Preskoceno neaktivnih ili iskljucenih Phabis artikala: ${skippedInactiveCount}.`);
