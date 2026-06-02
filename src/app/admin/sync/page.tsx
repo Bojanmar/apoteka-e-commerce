@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminSyncButton } from "@/components/admin-sync-button";
 import { getPhabisStatus } from "@/lib/phabis";
-import { markStalePhabisSyncsFailed } from "@/lib/phabis-sync";
+import { getPhabisSyncState, markStalePhabisSyncsFailed } from "@/lib/phabis-sync";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ async function getSyncLogs(page: number) {
 export default async function AdminSyncPage({ searchParams }: { searchParams: AdminSyncSearchParams }) {
   const params = await searchParams;
   const page = Math.max(Number(params.page ?? 1) || 1, 1);
-  const { logs, total } = await getSyncLogs(page);
+  const [{ logs, total }, syncState] = await Promise.all([getSyncLogs(page), getPhabisSyncState().catch(() => null)]);
   const totalPages = Math.max(Math.ceil(total / syncLogsPageSize), 1);
   const phabisStatus = getPhabisStatus();
   const canSync =
@@ -76,6 +76,12 @@ export default async function AdminSyncPage({ searchParams }: { searchParams: Ad
         <p>Apoteka ID: <strong className="text-[#1F2A44]">{phabisStatus.hasPharmacyId ? "postavljen" : "nije postavljen"}</strong></p>
         <p>Rx import: <strong className="text-[#1F2A44]">{phabisStatus.includeRx ? "ukljucen" : "iskljucen"}</strong></p>
         <p>Neaktivni import: <strong className="text-[#1F2A44]">{phabisStatus.importInactive ? "ukljucen" : "iskljucen"}</strong></p>
+      </div>
+
+      <div className="mt-4 grid gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-3">
+        <p>Batch offset: <strong className="text-[#1F2A44]">{syncState?.cursor_offset ?? 0}</strong></p>
+        <p>Batch size: <strong className="text-[#1F2A44]">{syncState?.batch_size ?? 500}</strong></p>
+        <p>Status ciklusa: <strong className="text-[#1F2A44]">{syncState?.is_complete === false ? "u toku" : "spreman od pocetka"}</strong></p>
       </div>
 
       <div className="mt-8 overflow-x-auto border border-[#ECE6DD] bg-[#FDFCF8]">

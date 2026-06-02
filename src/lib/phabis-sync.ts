@@ -1,7 +1,9 @@
-import { getCronSyncLimit, syncPhabisCatalog, type PhabisSyncOptions } from "@/lib/phabis";
+import { getCronBatchSize, getManualBatchSize, syncPhabisCatalog, type PhabisSyncOptions } from "@/lib/phabis";
+import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 const STALE_SYNC_MINUTES = 6;
+const SYNC_STATE_KEY = "phabis";
 
 export type RunPhabisSyncResult = {
   ok: boolean;
@@ -12,7 +14,85 @@ export type RunPhabisSyncResult = {
   updatedCount: number;
   failedCount: number;
   message: string | null;
+  batchOffset?: number;
+  batchSize?: number;
+  nextOffset?: number;
+  isComplete?: boolean;
 };
+
+export type PhabisSyncState = {
+  key: string;
+  cursor_offset: number;
+  batch_size: number;
+  is_complete: boolean;
+  updated_at: string;
+};
+
+async function ensurePhabisSyncStateTable() {
+  const sql = getPostgresClient();
+  if (!sql) {
+    throw new Error("Postgres nije konfigurisan za batch sync state.");
+  }
+
+  await sql`
+    create table if not exists phabis_sync_state (
+      key text primary key,
+      cursor_offset integer not null default 0,
+      batch_size integer not null default 500,
+      is_complete boolean not null default true,
+      updated_at timestamptz not null default now()
+    )
+  `;
+}
+
+export async function getPhabisSyncState() {
+  const sql = getPostgresClient();
+  if (!sql) return null;
+
+  await ensurePhabisSyncStateTable();
+
+  const rows = await sql<PhabisSyncState[]>`
+    insert into phabis_sync_state (key, cursor_offset, batch_size, is_complete)
+    values (${SYNC_STATE_KEY}, 0, 500, true)
+    on conflict (key) do nothing
+    returning key, cursor_offset, batch_size, is_complete, updated_at
+  `;
+
+  if (rows[0]) return rows[0];
+
+  const existing = await sql<PhabisSyncState[]>`
+    select key, cursor_offset, batch_size, is_complete, updated_at
+    from phabis_sync_state
+    where key = ${SYNC_STATE_KEY}
+    limit 1
+  `;
+
+  return existing[0] ?? null;
+}
+
+async function updatePhabisSyncState({
+  cursorOffset,
+  batchSize,
+  isComplete,
+}: {
+  cursorOffset: number;
+  batchSize: number;
+  isComplete: boolean;
+}) {
+  const sql = getPostgresClient();
+  if (!sql) return;
+
+  await ensurePhabisSyncStateTable();
+  await sql`
+    insert into phabis_sync_state (key, cursor_offset, batch_size, is_complete, updated_at)
+    values (${SYNC_STATE_KEY}, ${cursorOffset}, ${batchSize}, ${isComplete}, now())
+    on conflict (key) do update set
+      cursor_offset = excluded.cursor_offset,
+      batch_size = excluded.batch_size,
+      is_complete = excluded.is_complete,
+      updated_at = now()
+  `;
+}
 
 export async function markStalePhabisSyncsFailed() {
   const supabase = getSupabaseAdmin();
@@ -106,13 +186,38 @@ export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<Ru
   }
 
   try {
-    const syncOptions = options.source === "cron" && !options.maxProducts
-      ? { ...options, maxProducts: getCronSyncLimit() }
-      : options;
+    const shouldUseBatch = options.source === "cron" || options.source === "manual" || typeof options.batchSize === "number";
+    let syncOptions = options;
+
+    if (shouldUseBatch) {
+      const state = await getPhabisSyncState();
+      const batchSize = Math.min(
+        Math.max(
+          Math.floor(options.batchSize ?? (options.source === "manual" ? getManualBatchSize() : getCronBatchSize())),
+          1
+        ),
+        500
+      );
+      const batchOffset = Math.max(Math.floor(options.batchOffset ?? (state?.is_complete ? 0 : state?.cursor_offset ?? 0)), 0);
+      syncOptions = {
+        ...options,
+        batchOffset,
+        batchSize,
+      };
+    }
+
     const result = await syncPhabisCatalog(syncOptions);
     const finishedAt = new Date().toISOString();
     const status = result.failedCount > 0 ? "partial_success" : "success";
     const message = result.warnings.length ? result.warnings.join(" ") : null;
+
+    if (shouldUseBatch && typeof result.nextOffset === "number" && typeof result.batchSize === "number") {
+      await updatePhabisSyncState({
+        cursorOffset: result.isComplete ? 0 : result.nextOffset,
+        batchSize: result.batchSize,
+        isComplete: Boolean(result.isComplete),
+      });
+    }
 
     await supabase
       .from("sync_logs")
@@ -135,6 +240,10 @@ export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<Ru
       updatedCount: result.updatedCount,
       failedCount: result.failedCount,
       message,
+      batchOffset: result.batchOffset,
+      batchSize: result.batchSize,
+      nextOffset: result.nextOffset,
+      isComplete: result.isComplete,
     };
   } catch (error) {
     const finishedAt = new Date().toISOString();

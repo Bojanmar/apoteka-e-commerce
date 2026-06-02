@@ -58,13 +58,13 @@ PHARMACY_ORDER_EMAIL=apotekaronline@gmail.com
 
 Card payment stays disabled until Payspot documentation and credentials are added.
 
-## Phabis cron sync
+## Phabis batch sync
 
-The scheduled Vercel cron runs with a bounded catalog size so it can finish within serverless limits:
+Phabis sync runs in cursor-based batches so each cron/manual request can finish within serverless limits:
 
 ```bash
-PHABIS_CRON_SYNC_LIMIT=1200
-PHABIS_MANUAL_SYNC_LIMIT=1200
+PHABIS_CRON_BATCH_SIZE=500
+PHABIS_MANUAL_BATCH_SIZE=500
 ```
 
-If unset, cron and manual admin sync default to 1200 products. Manual admin sync uses `PHABIS_MANUAL_SYNC_LIMIT` when set, otherwise it falls back to `PHABIS_CRON_SYNC_LIMIT`.
+If unset, cron and manual admin sync default to 500 scanned Phabis rows per request. The cursor is stored in `phabis_sync_state`, and the next run continues from the saved offset. Older `PHABIS_CRON_SYNC_LIMIT` and `PHABIS_MANUAL_SYNC_LIMIT` env vars are still accepted as fallbacks.

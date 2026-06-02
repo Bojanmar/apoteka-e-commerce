@@ -133,6 +133,14 @@ create table if not exists sync_logs (
   error_message text
 );
 
+create table if not exists phabis_sync_state (
+  key text primary key,
+  cursor_offset integer not null default 0,
+  batch_size integer not null default 500,
+  is_complete boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists homepage_sections (
   id uuid primary key default gen_random_uuid(),
   key text unique not null,
@@ -178,6 +186,11 @@ for each row execute function set_updated_at();
 drop trigger if exists homepage_sections_set_updated_at on homepage_sections;
 create trigger homepage_sections_set_updated_at
 before update on homepage_sections
+for each row execute function set_updated_at();
+
+drop trigger if exists phabis_sync_state_set_updated_at on phabis_sync_state;
+create trigger phabis_sync_state_set_updated_at
+before update on phabis_sync_state
 for each row execute function set_updated_at();
 
 alter table orders drop constraint if exists orders_status_allowed;
@@ -248,6 +261,7 @@ create index if not exists product_metadata_sale_idx on product_ecommerce_metada
 create index if not exists orders_status_idx on orders(status);
 create index if not exists orders_created_at_idx on orders(created_at desc);
 create index if not exists order_items_order_id_idx on order_items(order_id);
+create index if not exists phabis_sync_state_updated_at_idx on phabis_sync_state(updated_at desc);
 create index if not exists homepage_section_items_section_sort_idx on homepage_section_items(section_id, sort_order);
 create index if not exists sync_logs_started_at_idx on sync_logs(started_at desc);
 
@@ -257,6 +271,7 @@ alter table product_ecommerce_metadata enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
 alter table sync_logs enable row level security;
+alter table phabis_sync_state enable row level security;
 alter table homepage_sections enable row level security;
 alter table homepage_section_items enable row level security;
 

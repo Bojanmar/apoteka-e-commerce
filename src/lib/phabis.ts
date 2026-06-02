@@ -4,7 +4,7 @@ const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
 const DEFAULT_PAGE_LIMIT = 500;
 const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
-const DEFAULT_SAFE_SYNC_LIMIT = 1200;
+const DEFAULT_SYNC_BATCH_SIZE = 500;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -89,6 +89,13 @@ type ProductUpsertRow = {
   assortment: string | null;
 };
 
+type ExistingProductSnapshot = {
+  phabis_id: string;
+  barcode: string | null;
+  price: number;
+  unit_price: string | null;
+};
+
 type LeafletMetadataUpsertRow = {
   product_id: string;
   badge: string;
@@ -104,11 +111,18 @@ export type PhabisSyncResult = {
   updatedCount: number;
   failedCount: number;
   warnings: string[];
+  scannedCount?: number;
+  batchOffset?: number;
+  batchSize?: number;
+  nextOffset?: number;
+  isComplete?: boolean;
 };
 
 export type PhabisSyncOptions = {
   maxProducts?: number | null;
   source?: "manual" | "cron";
+  batchOffset?: number;
+  batchSize?: number;
 };
 
 function getPositiveInteger(value: string | undefined, fallback: number | null) {
@@ -116,12 +130,12 @@ function getPositiveInteger(value: string | undefined, fallback: number | null) 
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
 }
 
-export function getCronSyncLimit() {
-  return getPositiveInteger(process.env.PHABIS_CRON_SYNC_LIMIT, DEFAULT_SAFE_SYNC_LIMIT);
+export function getCronBatchSize() {
+  return getPositiveInteger(process.env.PHABIS_CRON_BATCH_SIZE || process.env.PHABIS_CRON_SYNC_LIMIT, DEFAULT_SYNC_BATCH_SIZE) ?? DEFAULT_SYNC_BATCH_SIZE;
 }
 
-export function getManualSyncLimit() {
-  return getPositiveInteger(process.env.PHABIS_MANUAL_SYNC_LIMIT, getCronSyncLimit());
+export function getManualBatchSize() {
+  return getPositiveInteger(process.env.PHABIS_MANUAL_BATCH_SIZE || process.env.PHABIS_MANUAL_SYNC_LIMIT, getCronBatchSize()) ?? getCronBatchSize();
 }
 
 function getPhabisConfig(options: PhabisSyncOptions = {}) {
@@ -332,6 +346,42 @@ async function getProductImportCandidates(sessionToken: string, config = getPhab
   };
 }
 
+async function getProductImportBatch(sessionToken: string, offset: number, limit: number, config = getPhabisConfig()) {
+  const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+  const batch = await phabisFetch<PhabisProduct[]>(authPath("ProductExtended", sessionToken), undefined, query);
+  const productsForImport: PhabisProduct[] = [];
+  const inactiveProductIds: string[] = [];
+  const seenImportIds = new Set<string>();
+  const seenInactiveIds = new Set<string>();
+  let skippedInactiveCount = 0;
+
+  for (const product of batch) {
+    if (!product.ProductPhabisId) continue;
+    const phabisId = String(product.ProductPhabisId);
+    const isActive = isProductActive(product, config.includeRx);
+
+    if (!isActive && !seenInactiveIds.has(phabisId)) {
+      inactiveProductIds.push(phabisId);
+      seenInactiveIds.add(phabisId);
+      skippedInactiveCount += 1;
+    }
+
+    if ((config.importInactive || isActive) && !seenImportIds.has(phabisId)) {
+      productsForImport.push(product);
+      seenImportIds.add(phabisId);
+    }
+  }
+
+  return {
+    productsForImport,
+    inactiveProductIds,
+    scannedCount: batch.length,
+    skippedInactiveCount,
+    nextOffset: offset + batch.length,
+    isComplete: batch.length < limit,
+  };
+}
+
 function chunk<T>(items: T[], size: number) {
   const chunks: T[][] = [];
   for (let index = 0; index < items.length; index += size) {
@@ -420,7 +470,8 @@ function createProductRows(
   pricesByProduct: Map<string, PhabisPrice>,
   stockByProduct: Map<string, PhabisStock>,
   syncedAt: string,
-  config = getPhabisConfig()
+  config = getPhabisConfig(),
+  existingProductsByPhabisId = new Map<string, ExistingProductSnapshot>()
 ) {
   return products
     .filter((product) => product.ProductPhabisId)
@@ -428,6 +479,7 @@ function createProductRows(
       const phabisId = String(product.ProductPhabisId);
       const price = pricesByProduct.get(phabisId);
       const stock = stockByProduct.get(phabisId);
+      const existing = existingProductsByPhabisId.get(phabisId);
       const barcodes = barcodesByProduct.get(phabisId) ?? [];
       const name = normalizeText(product.ProductName || product.ProductShortName || `Phabis artikal ${phabisId}`);
       const sku = normalizeText(product.ProductPhabisCode || product.PluCode || phabisId);
@@ -436,19 +488,19 @@ function createProductRows(
       return {
         phabis_id: phabisId,
         sku,
-        barcode: barcodes[0] ?? null,
+        barcode: barcodes[0] ?? existing?.barcode ?? null,
         slug: `${normalizeSlug(name)}-${phabisId}`,
         name,
         description: normalizeText(product.ProductDescription || product.ProductShortName || name) || null,
         category: categoryName || product.CategoryCode || null,
         manufacturer: normalizeText(product.BrandName) || null,
-        price: numberOrNull(price?.ProductPrice ?? stock?.ProductPrice) ?? 0,
+        price: numberOrNull(price?.ProductPrice ?? stock?.ProductPrice) ?? existing?.price ?? 0,
         stock: numberOrNull(stock?.CurrentStock ?? stock?.Stock) ?? 0,
         image_url: null,
         is_active: isProductActive(product, config.includeRx),
         last_synced_at: syncedAt,
         tax_value: numberOrNull(product.TaxValue),
-        unit_price: normalizeText(price?.UnitPrice) || null,
+        unit_price: normalizeText(price?.UnitPrice) || existing?.unit_price || null,
         atc: normalizeText(product.ATC) || null,
         jkl: normalizeText(product.JKL) || null,
         phabis_status_code: numberOrNull(product.fk_st_192 ?? product.Fk_ST_192),
@@ -476,6 +528,24 @@ async function fetchPrices(sessionToken: string, limit: number, maxRows: number 
   if (!config.pharmacyId) return [] as PhabisPrice[];
 
   return getAllPages<PhabisPrice>("priceExtended", sessionToken, limit, `/${encodeURIComponent(config.pharmacyId)}`, maxRows);
+}
+
+async function fetchExistingProductSnapshots(phabisIds: string[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !phabisIds.length) return new Map<string, ExistingProductSnapshot>();
+
+  const rows: ExistingProductSnapshot[] = [];
+  for (const batch of chunk(Array.from(new Set(phabisIds)), 500)) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("phabis_id, barcode, price, unit_price")
+      .in("phabis_id", batch);
+
+    if (error) throw new Error(`Existing products lookup failed: ${formatApiError(error)}`);
+    rows.push(...((data ?? []) as ExistingProductSnapshot[]));
+  }
+
+  return new Map(rows.map((row) => [String(row.phabis_id), row]));
 }
 
 async function upsertProducts(rows: ProductUpsertRow[]) {
@@ -639,6 +709,67 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   const warnings: string[] = [];
   const sessionToken = await authorize();
   const syncedAt = new Date().toISOString();
+  const batchSize = options.batchSize ? Math.min(Math.max(Math.floor(options.batchSize), 1), DEFAULT_PAGE_LIMIT) : null;
+
+  if (batchSize) {
+    const batchOffset = Math.max(Math.floor(options.batchOffset ?? 0), 0);
+    const candidates = await getProductImportBatch(sessionToken, batchOffset, batchSize, config);
+    const [categoriesRaw, leaflets] = await Promise.all([
+      phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
+      phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
+    ]);
+
+    if (!config.pharmacyId) {
+      warnings.push("PHABIS_PHARMACY_ID nije postavljen, lager i cena po apoteci nisu sinhronizovani.");
+    }
+
+    const { productsForImport, inactiveProductIds, skippedInactiveCount } = candidates;
+    const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
+    const [stockRows, existingProductsByPhabisId] = await Promise.all([
+      fetchStock(sessionToken, productIds, config),
+      fetchExistingProductSnapshots(productIds),
+    ]);
+    const categoryNameByCode = new Map(
+      categoriesRaw
+        .map((category) => [normalizeText(category.CategoryCode), normalizeText(category.CategoryName)] as const)
+        .filter(([code, name]) => Boolean(code && name))
+    );
+    const rows = createProductRows(
+      productsForImport,
+      categoryNameByCode,
+      new Map(),
+      new Map(),
+      mapByProductId(stockRows),
+      syncedAt,
+      config,
+      existingProductsByPhabisId
+    );
+
+    const removedNonPhabisCount = batchOffset === 0 ? await removeNonPhabisProducts() : 0;
+    const upserted = await upsertProducts(rows);
+    const deactivatedCount = config.importInactive ? 0 : await deactivatePhabisProducts(inactiveProductIds);
+    const leafletCount = await upsertLeaflets(leaflets, config);
+
+    warnings.push(`Batch sync: obradjen offset ${batchOffset}, velicina batch-a ${batchSize}, skenirano ${candidates.scannedCount}.`);
+    if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
+    if (skippedInactiveCount > 0 && !config.importInactive) warnings.push(`Preskoceno neaktivnih ili iskljucenih Phabis artikala u batch-u: ${skippedInactiveCount}.`);
+    if (deactivatedCount > 0) warnings.push(`Deaktivirano ranije importovanih artikala koji sada nisu aktivni u batch-u: ${deactivatedCount}.`);
+    if (!stockRows.length && productIds.length) warnings.push("Stock nije vratio lager/cenu za artikle u ovom batch-u.");
+    if (leafletCount > 0) warnings.push(`Sinhronizovano akcija/lifleta: ${leafletCount}.`);
+    warnings.push(candidates.isComplete ? "Batch sync je stigao do kraja Phabis liste." : `Sledeci batch pocinje od offset-a ${candidates.nextOffset}.`);
+
+    return {
+      importedCount: rows.length,
+      updatedCount: upserted,
+      failedCount: 0,
+      warnings,
+      scannedCount: candidates.scannedCount,
+      batchOffset,
+      batchSize,
+      nextOffset: candidates.nextOffset,
+      isComplete: candidates.isComplete,
+    };
+  }
 
   const candidates = await getProductImportCandidates(sessionToken, config);
   const [categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
