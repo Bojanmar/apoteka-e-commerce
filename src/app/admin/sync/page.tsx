@@ -80,7 +80,7 @@ export default async function AdminSyncPage({ searchParams }: { searchParams: Ad
 
       <div className="mt-4 grid gap-3 border border-[#ECE6DD] bg-[#FDFCF8] p-5 text-sm leading-7 text-[#6D665B] md:grid-cols-3">
         <p>Batch offset: <strong className="text-[#1F2A44]">{syncState?.cursor_offset ?? 0}</strong></p>
-        <p>Batch size: <strong className="text-[#1F2A44]">{syncState?.batch_size ?? 500}</strong></p>
+        <p>Batch size: <strong className="text-[#1F2A44]">{syncState?.batch_size ?? 5000}</strong></p>
         <p>Status ciklusa: <strong className="text-[#1F2A44]">{syncState?.is_complete === false ? "u toku" : "spreman od pocetka"}</strong></p>
       </div>
 

@@ -1,10 +1,10 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
-const DEFAULT_PAGE_LIMIT = 500;
+const DEFAULT_PAGE_LIMIT = 5000;
 const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
-const DEFAULT_SYNC_BATCH_SIZE = 500;
+const DEFAULT_SYNC_BATCH_SIZE = 5000;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -349,7 +349,8 @@ async function getProductImportCandidates(sessionToken: string, config = getPhab
 async function getProductImportBatch(sessionToken: string, offset: number, limit: number, config = getPhabisConfig()) {
   const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
   const rawBatch = await phabisFetch<PhabisProduct[]>(authPath("ProductExtended", sessionToken), undefined, query);
-  const batch = rawBatch.slice(0, limit);
+  const apiIgnoredPaging = rawBatch.length > limit;
+  const batch = apiIgnoredPaging ? rawBatch.slice(offset, offset + limit) : rawBatch.slice(0, limit);
   const productsForImport: PhabisProduct[] = [];
   const inactiveProductIds: string[] = [];
   const seenImportIds = new Set<string>();
@@ -378,9 +379,10 @@ async function getProductImportBatch(sessionToken: string, offset: number, limit
     inactiveProductIds,
     scannedCount: batch.length,
     rawCount: rawBatch.length,
+    apiIgnoredPaging,
     skippedInactiveCount,
     nextOffset: offset + limit,
-    isComplete: rawBatch.length < limit,
+    isComplete: apiIgnoredPaging ? offset + limit >= rawBatch.length : rawBatch.length < limit,
   };
 }
 
@@ -754,7 +756,9 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
 
     warnings.push(
       `Batch sync: obradjen offset ${batchOffset}, velicina batch-a ${batchSize}, skenirano ${candidates.scannedCount}.` +
-        (candidates.rawCount > batchSize ? ` Phabis je vratio ${candidates.rawCount} redova, obradjeno je prvih ${batchSize}.` : "")
+        (candidates.apiIgnoredPaging
+          ? ` Phabis je vratio ${candidates.rawCount} redova, lokalno je obradjen segment ${batchOffset}-${Math.min(batchOffset + batchSize, candidates.rawCount)}.`
+          : "")
     );
     if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
     if (skippedInactiveCount > 0 && !config.importInactive) warnings.push(`Preskoceno neaktivnih ili iskljucenih Phabis artikala u batch-u: ${skippedInactiveCount}.`);

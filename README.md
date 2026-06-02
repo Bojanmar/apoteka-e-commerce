@@ -63,8 +63,8 @@ Card payment stays disabled until Payspot documentation and credentials are adde
 Phabis sync runs in cursor-based batches so each cron/manual request can finish within serverless limits:
 
 ```bash
-PHABIS_CRON_BATCH_SIZE=500
-PHABIS_MANUAL_BATCH_SIZE=500
+PHABIS_CRON_BATCH_SIZE=5000
+PHABIS_MANUAL_BATCH_SIZE=5000
 ```
 
-If unset, cron and manual admin sync default to 500 scanned Phabis rows per request. The cursor is stored in `phabis_sync_state`, and the next run continues from the saved offset. Older `PHABIS_CRON_SYNC_LIMIT` and `PHABIS_MANUAL_SYNC_LIMIT` env vars are still accepted as fallbacks.
+If unset, cron and manual admin sync default to 5000 scanned Phabis rows per request. The cursor is stored in `phabis_sync_state`, and the next run continues from the saved offset. Older `PHABIS_CRON_SYNC_LIMIT` and `PHABIS_MANUAL_SYNC_LIMIT` env vars are still accepted as fallbacks.

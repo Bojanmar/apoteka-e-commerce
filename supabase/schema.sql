@@ -136,7 +136,7 @@ create table if not exists sync_logs (
 create table if not exists phabis_sync_state (
   key text primary key,
   cursor_offset integer not null default 0,
-  batch_size integer not null default 500,
+  batch_size integer not null default 5000,
   is_complete boolean not null default true,
   updated_at timestamptz not null default now()
 );

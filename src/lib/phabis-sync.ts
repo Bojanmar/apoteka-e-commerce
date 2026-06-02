@@ -38,7 +38,7 @@ async function ensurePhabisSyncStateTable() {
     create table if not exists phabis_sync_state (
       key text primary key,
       cursor_offset integer not null default 0,
-      batch_size integer not null default 500,
+      batch_size integer not null default 5000,
       is_complete boolean not null default true,
       updated_at timestamptz not null default now()
     )
@@ -53,7 +53,7 @@ export async function getPhabisSyncState() {
 
   const rows = await sql<PhabisSyncState[]>`
     insert into phabis_sync_state (key, cursor_offset, batch_size, is_complete)
-    values (${SYNC_STATE_KEY}, 0, 500, true)
+    values (${SYNC_STATE_KEY}, 0, 5000, true)
     on conflict (key) do nothing
     returning key, cursor_offset, batch_size, is_complete, updated_at
   `;
@@ -196,7 +196,7 @@ export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<Ru
           Math.floor(options.batchSize ?? (options.source === "manual" ? getManualBatchSize() : getCronBatchSize())),
           1
         ),
-        500
+        5000
       );
       const batchOffset = Math.max(Math.floor(options.batchOffset ?? (state?.is_complete ? 0 : state?.cursor_offset ?? 0)), 0);
       syncOptions = {
