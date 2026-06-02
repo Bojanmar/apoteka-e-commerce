@@ -348,7 +348,8 @@ async function getProductImportCandidates(sessionToken: string, config = getPhab
 
 async function getProductImportBatch(sessionToken: string, offset: number, limit: number, config = getPhabisConfig()) {
   const query = new URLSearchParams({ offset: String(offset), limit: String(limit) });
-  const batch = await phabisFetch<PhabisProduct[]>(authPath("ProductExtended", sessionToken), undefined, query);
+  const rawBatch = await phabisFetch<PhabisProduct[]>(authPath("ProductExtended", sessionToken), undefined, query);
+  const batch = rawBatch.slice(0, limit);
   const productsForImport: PhabisProduct[] = [];
   const inactiveProductIds: string[] = [];
   const seenImportIds = new Set<string>();
@@ -376,9 +377,10 @@ async function getProductImportBatch(sessionToken: string, offset: number, limit
     productsForImport,
     inactiveProductIds,
     scannedCount: batch.length,
+    rawCount: rawBatch.length,
     skippedInactiveCount,
-    nextOffset: offset + batch.length,
-    isComplete: batch.length < limit,
+    nextOffset: offset + limit,
+    isComplete: rawBatch.length < limit,
   };
 }
 
@@ -750,7 +752,10 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
     const deactivatedCount = config.importInactive ? 0 : await deactivatePhabisProducts(inactiveProductIds);
     const leafletCount = await upsertLeaflets(leaflets, config);
 
-    warnings.push(`Batch sync: obradjen offset ${batchOffset}, velicina batch-a ${batchSize}, skenirano ${candidates.scannedCount}.`);
+    warnings.push(
+      `Batch sync: obradjen offset ${batchOffset}, velicina batch-a ${batchSize}, skenirano ${candidates.scannedCount}.` +
+        (candidates.rawCount > batchSize ? ` Phabis je vratio ${candidates.rawCount} redova, obradjeno je prvih ${batchSize}.` : "")
+    );
     if (removedNonPhabisCount > 0) warnings.push(`Uklonjeno proizvoda koji nisu iz Phabisa: ${removedNonPhabisCount}.`);
     if (skippedInactiveCount > 0 && !config.importInactive) warnings.push(`Preskoceno neaktivnih ili iskljucenih Phabis artikala u batch-u: ${skippedInactiveCount}.`);
     if (deactivatedCount > 0) warnings.push(`Deaktivirano ranije importovanih artikala koji sada nisu aktivni u batch-u: ${deactivatedCount}.`);
