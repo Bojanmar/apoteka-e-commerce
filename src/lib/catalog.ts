@@ -17,6 +17,7 @@ type ProductRow = {
   stock: number;
   image_url: string | null;
   unit_price: string | null;
+  phabis_article_type_code: number | null;
   is_active: boolean;
   last_synced_at: string | null;
 };
@@ -167,6 +168,7 @@ function getMockAdminProducts(): AdminProduct[] {
     stock: product.available ? 10 : 0,
     image_url: product.image ?? null,
     unit_price: product.unitPrice ?? null,
+    phabis_article_type_code: null,
     is_active: product.available,
     last_synced_at: null,
   }));
@@ -190,7 +192,7 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
       (filters.stock === "inactive" && !product.is_active);
     const matchesEcommerce =
       filters.ecommerce === "all" ||
-      (filters.ecommerce === "visible" && !product.metadata?.is_hidden) ||
+      (filters.ecommerce === "visible" && product.metadata?.is_hidden === false) ||
       (filters.ecommerce === "featured" && product.metadata?.is_featured) ||
       (filters.ecommerce === "hidden" && product.metadata?.is_hidden) ||
       (filters.ecommerce === "sale" && product.metadata?.is_on_sale);
@@ -220,6 +222,7 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
     stock: row.stock,
     image_url: row.image_url,
     unit_price: row.unit_price,
+    phabis_article_type_code: row.phabis_article_type_code,
     is_active: row.is_active,
     last_synced_at: row.last_synced_at,
     metadata: row.metadata_product_id
@@ -320,7 +323,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
             )
             and (
               ${filters.ecommerce} = 'all'
-              or (${filters.ecommerce} = 'visible' and coalesce(m.is_hidden, false) = false)
+              or (${filters.ecommerce} = 'visible' and m.is_hidden = false)
               or (${filters.ecommerce} = 'featured' and coalesce(m.is_featured, false) = true)
               or (${filters.ecommerce} = 'hidden' and coalesce(m.is_hidden, false) = true)
               or (${filters.ecommerce} = 'sale' and coalesce(m.is_on_sale, false) = true)
@@ -452,7 +455,8 @@ export async function getCatalogProducts(): Promise<Product[]> {
           p.phabis_id is not null
           and p.is_active = true
           and p.price > 0
-          and coalesce(m.is_hidden, false) = false
+          and p.phabis_article_type_code = 2858
+          and m.is_hidden = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
       `;
 
@@ -465,7 +469,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
   if (!isSupabaseConfigured()) return mockProducts;
 
   const [productsResponse, metadataResponse] = await Promise.all([
-    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&price=gt.0&order=name.asc"),
+    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&price=gt.0&phabis_article_type_code=eq.2858&order=name.asc"),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
   ]);
 
@@ -481,7 +485,7 @@ export async function getCatalogProducts(): Promise<Product[]> {
   const metadataByProductId = new Map((metadataResponse.data ?? []).map((row) => [row.product_id, row]));
   return productsResponse.data
     .map((row) => ({ ...row, metadata: metadataByProductId.get(row.id) }))
-    .filter((product) => product.is_active && product.price > 0 && !product.metadata?.is_hidden)
+    .filter((product) => product.is_active && product.price > 0 && product.phabis_article_type_code === 2858 && product.metadata?.is_hidden === false)
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
 }

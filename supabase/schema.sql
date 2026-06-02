@@ -73,7 +73,7 @@ create table if not exists product_ecommerce_metadata (
   is_featured boolean not null default false,
   featured_section text,
   sort_order integer not null default 0,
-  is_hidden boolean not null default false,
+  is_hidden boolean not null default true,
   is_on_sale boolean not null default false,
   sale_price numeric(12,2),
   sale_start_date timestamptz,

@@ -50,7 +50,7 @@ async function getDashboardStats(): Promise<DashboardStats> {
             select count(*)::int
             from products p
             left join product_ecommerce_metadata m on m.product_id = p.id
-            where p.phabis_id is not null and p.is_active = true and coalesce(m.is_hidden, false) = false
+            where p.phabis_id is not null and p.is_active = true and p.phabis_article_type_code = 2858 and m.is_hidden = false
           ) as visible_webshop_count,
           (select count(*)::int from orders) as orders_count,
           (select status from sync_logs order by started_at desc limit 1) as last_sync_status,
@@ -96,9 +96,10 @@ async function getDashboardStats(): Promise<DashboardStats> {
     supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase
       .from("products")
-      .select("id, product_ecommerce_metadata!left(is_hidden)")
+      .select("id, phabis_article_type_code, product_ecommerce_metadata!left(is_hidden)")
       .not("phabis_id", "is", null)
       .eq("is_active", true)
+      .eq("phabis_article_type_code", 2858)
       .limit(5000),
     supabase.from("sync_logs").select("status, started_at, error_message").order("started_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -110,7 +111,7 @@ async function getDashboardStats(): Promise<DashboardStats> {
     visibleWebshopCount: (visibleRows ?? []).filter((row) => {
       const metadata = row.product_ecommerce_metadata as { is_hidden?: boolean } | { is_hidden?: boolean }[] | null;
       const metadataRow = Array.isArray(metadata) ? metadata[0] : metadata;
-      return metadataRow?.is_hidden !== true;
+      return metadataRow?.is_hidden === false;
     }).length,
     ordersCount: ordersCount ?? 0,
     lastSync: lastSync ? `${lastSync.status} / ${new Date(lastSync.started_at).toLocaleString("sr-RS")}` : null,

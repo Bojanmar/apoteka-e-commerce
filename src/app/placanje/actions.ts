@@ -19,6 +19,7 @@ type ProductRow = {
   stock: number;
   is_active: boolean;
   phabis_id: string | null;
+  phabis_article_type_code: number | null;
 };
 
 type MetadataRow = {
@@ -51,7 +52,7 @@ export async function createOrder(formData: FormData) {
   const [{ data: products, error: productsError }, { data: metadata, error: metadataError }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, sku, slug, name, price, stock, is_active, phabis_id")
+      .select("id, sku, slug, name, price, stock, is_active, phabis_id, phabis_article_type_code")
       .in("id", productIds),
     supabase
       .from("product_ecommerce_metadata")
@@ -71,7 +72,14 @@ export async function createOrder(formData: FormData) {
       const quantity = quantityByProductId.get(product.id) ?? 0;
       const productMetadata = metadataByProductId.get(product.id);
 
-      if (!product.phabis_id || !product.is_active || product.stock <= 0 || productMetadata?.is_hidden || quantity <= 0) {
+      if (
+        !product.phabis_id ||
+        product.phabis_article_type_code !== 2858 ||
+        !product.is_active ||
+        product.stock <= 0 ||
+        productMetadata?.is_hidden !== false ||
+        quantity <= 0
+      ) {
         return null;
       }
 
