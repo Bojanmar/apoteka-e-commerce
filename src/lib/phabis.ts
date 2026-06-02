@@ -4,7 +4,7 @@ const DEFAULT_BASE_URL = "https://proddataapi.phabis.rs/";
 const DEFAULT_PAGE_LIMIT = 500;
 const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
-const DEFAULT_CRON_SYNC_LIMIT = 1000;
+const DEFAULT_SAFE_SYNC_LIMIT = 1200;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const ACTIVE_STATUS_CODE = 851;
 
@@ -117,7 +117,11 @@ function getPositiveInteger(value: string | undefined, fallback: number | null) 
 }
 
 export function getCronSyncLimit() {
-  return getPositiveInteger(process.env.PHABIS_CRON_SYNC_LIMIT, DEFAULT_CRON_SYNC_LIMIT);
+  return getPositiveInteger(process.env.PHABIS_CRON_SYNC_LIMIT, DEFAULT_SAFE_SYNC_LIMIT);
+}
+
+export function getManualSyncLimit() {
+  return getPositiveInteger(process.env.PHABIS_MANUAL_SYNC_LIMIT, getCronSyncLimit());
 }
 
 function getPhabisConfig(options: PhabisSyncOptions = {}) {

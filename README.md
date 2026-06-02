@@ -63,7 +63,8 @@ Card payment stays disabled until Payspot documentation and credentials are adde
 The scheduled Vercel cron runs with a bounded catalog size so it can finish within serverless limits:
 
 ```bash
-PHABIS_CRON_SYNC_LIMIT=1000
+PHABIS_CRON_SYNC_LIMIT=1200
+PHABIS_MANUAL_SYNC_LIMIT=1200
 ```
 
-If unset, the cron defaults to 1000 products. Manual admin sync still uses `PHABIS_SYNC_LIMIT` when that variable is set.
+If unset, cron and manual admin sync default to 1200 products. Manual admin sync uses `PHABIS_MANUAL_SYNC_LIMIT` when set, otherwise it falls back to `PHABIS_CRON_SYNC_LIMIT`.
