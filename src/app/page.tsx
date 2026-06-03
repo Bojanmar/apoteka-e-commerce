@@ -9,7 +9,7 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getCatalogProducts } from "@/lib/catalog";
+import { getCatalogCategorySummaries, getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/seo";
 import type { Product } from "@/types";
@@ -40,13 +40,14 @@ const advicePosts = [
 ];
 
 export default async function Home() {
-  const catalogProducts = (await getCatalogProducts()).filter((product) => product.price > 0);
+  const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
+  const catalogProducts = products.filter((product) => product.price > 0);
   const saleProducts = catalogProducts.filter((product) => product.discount || product.oldPrice);
   const currentProducts = (saleProducts.length ? saleProducts : catalogProducts).slice(0, 3);
   const bestSellers = catalogProducts.slice(0, 5);
 
   return (
-    <PageShell>
+    <PageShell catalogCategories={catalogCategories}>
       <div className="bg-[#FBF8F4] px-3 md:px-6">
         <div className="mx-auto grid max-w-[1480px] gap-6 py-6 md:gap-5 md:py-7 xl:grid-cols-[minmax(0,1.82fr)_minmax(350px,0.78fr)] xl:items-start">
           <div className="min-w-0">

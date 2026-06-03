@@ -20,11 +20,20 @@ export const metadata: Metadata = {
 };
 
 function toTitleCase(value: string) {
-  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return value
+    .toLocaleLowerCase("sr-RS")
+    .split(" ")
+    .map((word) => (word ? `${word[0].toLocaleUpperCase("sr-RS")}${word.slice(1)}` : word))
+    .join(" ");
 }
 
 function normalizeCategoryParam(value: string | undefined) {
   return (value ?? "").replace(/\\+$/g, "").replace(/\s+/g, " ").trim() || undefined;
+}
+
+function isSystemCategory(name: string | undefined) {
+  const normalized = name?.toLocaleUpperCase("sr-RS");
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK";
 }
 
 function productsHref(params: { q?: string; category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {
@@ -50,12 +59,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const params = await searchParams;
   const activeFilter = params?.filter;
   const activeQuery = (params?.q ?? "").trim().toLowerCase();
-  const activeCategory = normalizeCategoryParam(params?.category);
+  const requestedCategory = normalizeCategoryParam(params?.category);
+  const activeCategory = activeFilter === "akcija" || isSystemCategory(requestedCategory) ? undefined : requestedCategory;
   const activeSubcategory = params?.subcategory;
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
-  const groupedCategories = catalogCategories.filter((category) => category.name !== "NELEK");
+  const groupedCategories = catalogCategories.filter((category) => !isSystemCategory(category.name));
   const primaryFilters = [
     { label: "Akcije", key: "akcija", type: "filter", priority: true },
     { label: "Svi proizvodi", key: "all", type: "all" },

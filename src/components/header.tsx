@@ -25,7 +25,16 @@ const navItems = [
 ];
 
 function toTitleCase(value: string) {
-  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return value
+    .toLocaleLowerCase("sr-RS")
+    .split(" ")
+    .map((word) => (word ? `${word[0].toLocaleUpperCase("sr-RS")}${word.slice(1)}` : word))
+    .join(" ");
+}
+
+function isSystemCategory(name: string) {
+  const normalized = name.toLocaleUpperCase("sr-RS");
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK";
 }
 
 function categoryByName(name: string) {
@@ -41,12 +50,12 @@ const trustItems = [
 
 function getHeaderCategories(catalogCategories?: HeaderCategory[]) {
   const dynamicCategories = (catalogCategories ?? [])
-    .filter((category) => category.name && category.name !== "NELEK");
+    .filter((category) => category.name && !isSystemCategory(category.name));
 
   if (dynamicCategories.length) return dynamicCategories;
 
   return categories
-    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI" && category.name !== "NELEK")
+    .filter((category) => !isSystemCategory(category.name) && category.name !== "KRATKI ROKOVI")
     .map((category) => ({ name: category.name, count: category.productCount }));
 }
 

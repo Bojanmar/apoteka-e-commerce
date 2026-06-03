@@ -1,4 +1,5 @@
 import type { Product } from "@/types";
+import { unstable_cache } from "next/cache";
 import { products as mockProducts } from "@/data/products";
 import { getActiveCatalogSource, type CatalogSource } from "@/lib/catalog-settings";
 import { getPostgresClient, getPostgresStatus } from "@/lib/postgres";
@@ -92,6 +93,8 @@ type AdminProductJoinedRow = ProductRow & {
   sale_start_date: string | null;
   sale_end_date: string | null;
 };
+
+const CATALOG_CACHE_TAG = "catalog";
 
 function isSaleActive(metadata?: MetadataRow) {
   if (!metadata?.is_on_sale || !metadata.sale_price || Number(metadata.sale_price) <= 0) return false;
@@ -459,7 +462,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
   };
 }
 
-export async function getCatalogProducts(): Promise<Product[]> {
+async function getCatalogProductsUncached(): Promise<Product[]> {
   const sql = getPostgresClient();
   const activeSource = await getActiveCatalogSource();
 
@@ -538,7 +541,7 @@ export async function getCatalogProductBySlug(slug: string) {
   return products.find((product) => product.slug === slug);
 }
 
-export async function getCatalogCategorySummaries(): Promise<CatalogCategorySummary[]> {
+async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySummary[]> {
   const sql = getPostgresClient();
   const activeSource = await getActiveCatalogSource();
 
@@ -585,4 +588,22 @@ export async function getCatalogCategorySummaries(): Promise<CatalogCategorySumm
   return Array.from(counts.entries())
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sr"));
+}
+
+const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["catalog-products"], {
+  revalidate: 60,
+  tags: [CATALOG_CACHE_TAG],
+});
+
+const getCachedCatalogCategorySummaries = unstable_cache(getCatalogCategorySummariesUncached, ["catalog-category-summaries"], {
+  revalidate: 60,
+  tags: [CATALOG_CACHE_TAG],
+});
+
+export async function getCatalogProducts(): Promise<Product[]> {
+  return getCachedCatalogProducts();
+}
+
+export async function getCatalogCategorySummaries(): Promise<CatalogCategorySummary[]> {
+  return getCachedCatalogCategorySummaries();
 }

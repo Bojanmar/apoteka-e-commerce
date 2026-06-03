@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { runPhabisSync } from "@/lib/phabis-sync";
 
@@ -11,6 +12,7 @@ export async function POST() {
   }
 
   const result = await runPhabisSync({ source: "manual" });
+  if (result.ok) revalidateTag("catalog", { expire: 0 });
   const status = result.ok ? 200 : 500;
 
   return Response.json(result, { status });

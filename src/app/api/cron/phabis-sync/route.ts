@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { runPhabisSync } from "@/lib/phabis-sync";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
   }
 
   const result = await runPhabisSync({ source: "cron" });
+  if (result.ok) revalidateTag("catalog", { expire: 0 });
   const status = result.ok ? 200 : 500;
 
   return Response.json(result, { status });

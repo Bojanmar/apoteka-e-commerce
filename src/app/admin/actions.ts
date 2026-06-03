@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   clearAdminLoginFailures,
@@ -17,6 +18,7 @@ import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/supabase-admin";
 
 const PRODUCT_IMAGE_BUCKET = "product-images";
+const CATALOG_CACHE_TAG = "catalog";
 const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const ALLOWED_ORDER_STATUSES = new Set([
@@ -221,6 +223,7 @@ export async function updateProductMetadata(formData: FormData) {
         sale_end_date = excluded.sale_end_date,
         updated_at = now()
     `;
+    updateTag(CATALOG_CACHE_TAG);
     redirect("/admin/products");
   }
 
@@ -245,6 +248,7 @@ export async function updateProductMetadata(formData: FormData) {
     updated_at: new Date().toISOString(),
   });
 
+  updateTag(CATALOG_CACHE_TAG);
   redirect("/admin/products");
 }
 
@@ -265,6 +269,7 @@ export async function triggerPhabisSync() {
   await requireAdmin();
 
   await runPhabisSync();
+  updateTag(CATALOG_CACHE_TAG);
   redirect("/admin/sync");
 }
 
@@ -273,5 +278,6 @@ export async function updateCatalogSettings(formData: FormData) {
 
   const source = String(formData.get("activeSource") ?? "phabis") as CatalogSource;
   await setActiveCatalogSource(source);
+  updateTag(CATALOG_CACHE_TAG);
   redirect("/admin/settings");
 }
