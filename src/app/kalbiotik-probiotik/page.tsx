@@ -6,9 +6,20 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
+import { KalbiotikOfferSelector } from "@/components/kalbiotik-offer-selector";
 import { getCatalogCategorySummaries } from "@/lib/catalog";
 
 const productImage = "/kalbiotik-box.png";
+const kalbiotikProduct = {
+  id: "ae364a13-9297-467c-a736-b31c6a35bb93",
+  slug: "kalbiotik-sb-10-caps",
+  name: "Kalbiotik SB 10 kapsula",
+  brand: "Kalbiotik SB",
+  category: "KALBIOTIK SB",
+  price: 395.83,
+  available: true,
+  image: productImage,
+};
 
 const tickerItems = [
   "6 milijardi CFU po kapsuli",
@@ -104,6 +115,8 @@ export default async function KalbiotikProbiotikPage() {
 
         <Marquee />
       </section>
+
+      <KalbiotikOfferSelector product={kalbiotikProduct} />
 
       <section className="bg-[#FDFCF8] px-4 py-14 md:px-6 md:py-20">
         <div className="mx-auto grid max-w-[1480px] gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
