@@ -116,26 +116,26 @@ export default async function KalbiotikProbiotikPage() {
         <Marquee />
       </section>
 
-      <KalbiotikOfferSelector product={kalbiotikProduct} />
-
-      <section className="bg-[#FDFCF8] px-4 py-14 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-[1480px] gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
-          <div>
+      <section className="bg-[#FDFCF8] px-4 py-10 md:px-6 md:py-14">
+        <div className="mx-auto grid max-w-[1320px] gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(460px,1.12fr)] lg:items-start">
+          <div className="lg:sticky lg:top-24">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B8892F]">Zasto se koristi</p>
-            <h2 className="mt-4 text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-6xl">
+            <h2 className="mt-4 text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">
               Za trenutke kada stomaku treba urednija rutina.
             </h2>
-          </div>
-          <p className="max-w-3xl text-base leading-8 text-[#5F5A52]">
-            Kalbiotik SB kombinuje probiotsku kulturu i inulin. Stranica je pisana jednostavno, da kupac odmah razume
-            sta proizvod jeste, kada se najcesce trazi i kada treba potraziti farmaceutski savet.
-          </p>
-        </div>
+            <p className="mt-5 max-w-2xl text-base leading-8 text-[#5F5A52]">
+              Kalbiotik SB kombinuje probiotsku kulturu i inulin. Stranica je pisana jednostavno, da kupac odmah razume
+              sta proizvod jeste, kada se najcesce trazi i kada treba potraziti farmaceutski savet.
+            </p>
 
-        <div className="mx-auto mt-10 grid max-w-[1480px] gap-4 md:grid-cols-3">
-          {benefits.map((benefit) => (
-            <BenefitCard key={benefit.title} {...benefit} />
-          ))}
+            <div className="mt-7 grid gap-3">
+              {benefits.map((benefit) => (
+                <BenefitCard key={benefit.title} {...benefit} />
+              ))}
+            </div>
+          </div>
+
+          <KalbiotikOfferSelector product={kalbiotikProduct} className="lg:pt-2" />
         </div>
       </section>
     </PageShell>
@@ -161,10 +161,10 @@ function Marquee() {
 
 function BenefitCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
-    <article className="min-h-[250px] border border-[#ECE6DD] bg-[#FBF8F4] p-6 md:p-7">
-      <Icon className="h-6 w-6 text-[#6F8F72]" />
-      <h3 className="mt-6 text-2xl font-medium tracking-[-0.03em] text-[#1F2A44]">{title}</h3>
-      <p className="mt-4 text-sm leading-7 text-[#5F5A52]">{text}</p>
+    <article className="border border-[#ECE6DD] bg-[#FBF8F4] p-5 md:p-6">
+      <Icon className="h-5 w-5 text-[#6F8F72]" />
+      <h3 className="mt-4 text-xl font-medium tracking-[-0.03em] text-[#1F2A44]">{title}</h3>
+      <p className="mt-3 text-sm leading-6 text-[#5F5A52]">{text}</p>
     </article>
   );
 }
