@@ -41,8 +41,7 @@ const trustItems = [
 
 function getHeaderCategories(catalogCategories?: HeaderCategory[]) {
   const dynamicCategories = (catalogCategories ?? [])
-    .filter((category) => category.name && category.name !== "NELEK")
-    .slice(0, 6);
+    .filter((category) => category.name && category.name !== "NELEK");
 
   if (dynamicCategories.length) return dynamicCategories;
 
@@ -62,6 +61,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
   const showCategoryNav = pathname === "/";
 
   const headerCategories = getHeaderCategories(catalogCategories);
+  const featuredHomeCategories = headerCategories.slice(0, 6);
   const productMenuItems = [
     { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
     { label: "Akcije", href: "/proizvodi?filter=akcija" },
@@ -73,6 +73,15 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
   ];
   const categoryNavItems = [
     { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid, priority: true },
+    { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
+    ...featuredHomeCategories.map((category) => ({
+      label: toTitleCase(category.name),
+      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+      icon: categoryByName(category.name)?.icon ?? LayoutGrid,
+    })),
+  ];
+  const mobileCategoryItems = [
+    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid },
     { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
     ...headerCategories.map((category) => ({
       label: toTitleCase(category.name),
@@ -137,7 +146,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
             <div className="mt-8 border-t border-[#ECE6DD] pt-5 lg:hidden">
               <p className="px-3 text-[10px] font-medium uppercase tracking-[0.22em] text-[#6F8F72]">Kategorije</p>
               <nav className="mt-3 grid gap-1">
-                {categoryNavItems.map((item) => {
+                {mobileCategoryItems.map((item) => {
                   const Icon = item.icon;
 
                   return (
@@ -182,8 +191,8 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
                   <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", isProductsMenuOpen && "rotate-180")} />
                 </button>
                 {isProductsMenuOpen ? (
-                  <div className="absolute left-1/2 top-full z-[9999] mt-3 w-[300px] -translate-x-1/2 border border-[#ECE6DD] bg-[#FDFCF8] p-4 shadow-[0_24px_64px_rgba(31,42,68,0.16)]">
-                    <div className="grid gap-2">
+                  <div className="absolute left-1/2 top-full z-[9999] mt-3 max-h-[560px] w-[min(940px,calc(100vw-3rem))] -translate-x-1/2 overflow-y-auto border border-[#ECE6DD] bg-[#FDFCF8] p-5 shadow-[0_24px_64px_rgba(31,42,68,0.16)]">
+                    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
                       {productMenuItems.map((menuItem, index) => (
                         <Link
                           key={menuItem.href}

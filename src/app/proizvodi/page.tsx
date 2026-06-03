@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
@@ -54,16 +55,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
-  const featuredCategories = catalogCategories.filter((category) => category.name !== "NELEK").slice(0, 6);
-  const categoryFilters = [
+  const groupedCategories = catalogCategories.filter((category) => category.name !== "NELEK");
+  const primaryFilters = [
     { label: "Akcije", key: "akcija", type: "filter", priority: true },
     { label: "Svi proizvodi", key: "all", type: "all" },
-    ...featuredCategories.map((category) => ({
-      label: toTitleCase(category.name),
-      key: category.name,
-      type: "category",
-    })),
   ];
+  const activeCategoryLabel = activeCategory ? toTitleCase(activeCategory) : "Kategorije";
   const perPage = Number(activeView);
   const requestedPage = Number(params?.page ?? "1");
   const filteredProducts = products.filter((product, index) => {
@@ -109,34 +106,25 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 flex-1">
                 <nav className="flex min-w-0 flex-wrap items-center gap-2.5 pr-0 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-4 xl:gap-5">
-                  {categoryFilters.map((filter) => {
+                  {primaryFilters.map((filter) => {
                     const isAll = filter.type === "all";
                     const isFilter = filter.type === "filter";
                     const active = isAll
                       ? !activeCategory && !activeSubcategory && !activeFilter
                       : isFilter
                         ? activeFilter === filter.key
-                        : activeCategory === filter.key;
+                        : false;
                     const href = isAll
                       ? productsHref({ q: params?.q, sort: activeSort, view: activeView })
-                      : isFilter
-                        ? productsHref({
-                            q: params?.q,
-                            category: activeCategory,
-                            subcategory: activeSubcategory,
-                            filter: active ? undefined : filter.key,
-                            sort: activeSort,
-                            view: activeView,
-                            page: 1,
-                          })
-                        : productsHref({
-                            q: params?.q,
-                            category: active ? undefined : filter.key,
-                            filter: undefined,
-                            sort: activeSort,
-                            view: activeView,
-                            page: 1,
-                          });
+                      : productsHref({
+                          q: params?.q,
+                          category: activeCategory,
+                          subcategory: activeSubcategory,
+                          filter: active ? undefined : filter.key,
+                          sort: activeSort,
+                          view: activeView,
+                          page: 1,
+                        });
 
                     return (
                       <Link
@@ -152,6 +140,46 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                       </Link>
                     );
                   })}
+                  <details className="group relative shrink-0">
+                    <summary
+                      className={cn(
+                        "flex cursor-pointer list-none items-center gap-2 rounded-[14px] bg-[#FDFCF8]/65 px-3 py-2 text-[#1F2A44] opacity-70 shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:bg-[rgba(111,143,114,0.06)] hover:text-[#6F8F72] hover:opacity-100 md:rounded-none md:bg-transparent md:shadow-none",
+                        activeCategory && "bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:bg-[#1F2A44] hover:text-white md:rounded-[14px] md:bg-[#1F2A44] md:text-white md:shadow-[0_10px_24px_rgba(31,42,68,0.16)]"
+                      )}
+                    >
+                      <span>{activeCategoryLabel}</span>
+                      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" />
+                    </summary>
+                    <div className="absolute left-0 top-full z-30 mt-4 max-h-[520px] w-[min(1024px,calc(100vw-2rem))] overflow-y-auto border border-[#ECE6DD] bg-[#FDFCF8] p-5 text-[#1F2A44] shadow-[0_24px_64px_rgba(31,42,68,0.14)]">
+                      <div className="grid gap-x-9 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {groupedCategories.map((category) => {
+                          const active = activeCategory === category.name;
+                          const href = productsHref({
+                            q: params?.q,
+                            category: active ? undefined : category.name,
+                            filter: undefined,
+                            sort: activeSort,
+                            view: activeView,
+                            page: 1,
+                          });
+
+                          return (
+                            <Link
+                              key={category.name}
+                              href={href}
+                              className={cn(
+                                "grid grid-cols-[1fr_auto] items-start gap-4 px-3 py-2.5 transition hover:bg-[#FBF8F4] hover:text-[#6F8F72]",
+                                active && "bg-[#1F2A44] text-white hover:bg-[#1F2A44] hover:text-white"
+                              )}
+                            >
+                              <span className="leading-snug">{toTitleCase(category.name)}</span>
+                              <span className="text-[11px] opacity-60">{category.count}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </details>
                 </nav>
               </div>
 

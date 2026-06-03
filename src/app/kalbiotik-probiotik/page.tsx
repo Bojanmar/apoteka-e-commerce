@@ -71,31 +71,31 @@ export default async function KalbiotikProbiotikPage() {
       `}</style>
 
       <section className="overflow-hidden bg-[#F7F9F3]">
-        <div className="relative px-4 py-8 md:px-6 md:py-10">
+        <div className="relative px-4 pb-4 pt-8 md:px-6 md:pb-5 md:pt-8">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(111,143,114,0.16),transparent_34%),radial-gradient(ellipse_at_50%_72%,rgba(221,234,241,0.96),transparent_48%),linear-gradient(180deg,#FDFCF8_0%,#EEF5EA_52%,#DDEAF1_100%)]" />
-          <div className="absolute left-0 top-20 h-px w-full bg-[#6F8F72]/25" />
+          <div className="absolute left-0 top-14 h-px w-full bg-[#6F8F72]/25" />
 
           <div className="relative mx-auto flex max-w-[1480px] flex-col items-center text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Kalitea preporuka</p>
-            <h1 className="mt-4 max-w-4xl text-5xl font-light tracking-[-0.055em] text-[#1F2A44] md:text-6xl">
+            <p className="absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72] md:text-[11px]">Kalitea preporuka</p>
+            <h1 className="mt-6 max-w-4xl text-4xl font-light tracking-[-0.045em] text-[#1F2A44] md:mt-7 md:text-5xl">
               Kalbiotik SB
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-[#5F5A52] md:text-lg md:leading-8">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F5A52] md:text-base md:leading-7">
               Sinbiotska ravnoteza u jasnom probiotskom izboru: 6 milijardi CFU po kapsuli, inulin i podrska
               digestivnom traktu.
             </p>
 
-            <div className="relative mt-6 w-full max-w-[700px]">
+            <div className="relative mt-4 w-full max-w-[560px]">
               <div className="absolute left-1/2 top-1/2 h-[92%] w-[96%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(253,252,248,0.92)_0%,rgba(221,234,241,0.82)_48%,rgba(111,143,114,0)_74%)] blur-2xl" />
-              <div className="absolute bottom-4 left-1/2 h-14 w-[58%] -translate-x-1/2 rounded-full bg-[#1F2A44]/20 blur-3xl" />
-              <div className="relative mx-auto aspect-[1.54/1] w-full max-w-[620px]">
+              <div className="absolute bottom-3 left-1/2 h-10 w-[58%] -translate-x-1/2 rounded-full bg-[#1F2A44]/20 blur-3xl" />
+              <div className="relative mx-auto aspect-[1.54/1] w-full max-w-[500px]">
                 <Image
                   src={productImage}
                   alt="Kalbiotik SB probiotik"
                   fill
                   priority
-                  sizes="(min-width: 1024px) 620px, 92vw"
-                  className="object-contain drop-shadow-[0_34px_58px_rgba(31,42,68,0.24)]"
+                  sizes="(min-width: 1024px) 500px, 86vw"
+                  className="object-contain drop-shadow-[0_26px_48px_rgba(31,42,68,0.24)]"
                 />
               </div>
             </div>
@@ -133,7 +133,7 @@ function Marquee() {
   const repeated = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems];
 
   return (
-    <div className="relative overflow-hidden border-y border-[#D7C9B7] bg-[#FDFCF8]/95 py-4">
+    <div className="relative overflow-hidden border-y border-[#D7C9B7] bg-[#FDFCF8]/95 py-3">
       <div className="kalbiotik-marquee-track flex w-max items-center gap-8 whitespace-nowrap">
         {repeated.map((item, index) => (
           <div key={`${item}-${index}`} className="flex items-center gap-8 text-sm font-medium text-[#1F2A44] md:text-base">
