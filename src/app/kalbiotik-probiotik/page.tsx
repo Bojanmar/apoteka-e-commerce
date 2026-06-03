@@ -10,6 +10,7 @@ import { KalbiotikOfferSelector } from "@/components/kalbiotik-offer-selector";
 import { getCatalogCategorySummaries } from "@/lib/catalog";
 
 const productImage = "/kalbiotik-box.png";
+const heroImage = "/kalbiotik.jpg";
 const kalbiotikProduct = {
   id: "ae364a13-9297-467c-a736-b31c6a35bb93",
   slug: "kalbiotik-sb-10-caps",
@@ -82,7 +83,7 @@ export default async function KalbiotikProbiotikPage() {
       `}</style>
 
       <section className="overflow-hidden bg-[#F7F9F3]">
-        <div className="relative px-4 pb-4 pt-8 md:px-6 md:pb-5 md:pt-8">
+        <div className="relative px-4 pb-7 pt-8 md:px-6 md:pb-8 md:pt-8">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(111,143,114,0.16),transparent_34%),radial-gradient(ellipse_at_50%_72%,rgba(221,234,241,0.96),transparent_48%),linear-gradient(180deg,#FDFCF8_0%,#EEF5EA_52%,#DDEAF1_100%)]" />
           <div className="absolute left-0 top-14 h-px w-full bg-[#6F8F72]/25" />
 
@@ -96,17 +97,17 @@ export default async function KalbiotikProbiotikPage() {
               digestivnom traktu.
             </p>
 
-            <div className="relative mt-4 w-full max-w-[560px]">
-              <div className="absolute left-1/2 top-1/2 h-[92%] w-[96%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(253,252,248,0.92)_0%,rgba(221,234,241,0.82)_48%,rgba(111,143,114,0)_74%)] blur-2xl" />
-              <div className="absolute bottom-3 left-1/2 h-10 w-[58%] -translate-x-1/2 rounded-full bg-[#1F2A44]/20 blur-3xl" />
-              <div className="relative mx-auto aspect-[1.54/1] w-full max-w-[500px]">
+            <div className="relative mt-5 w-full max-w-[500px] md:mt-6">
+              <div className="absolute left-1/2 top-1/2 h-[88%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(253,252,248,0.92)_0%,rgba(221,234,241,0.72)_50%,rgba(111,143,114,0)_74%)] blur-2xl" />
+              <div className="absolute bottom-4 left-1/2 h-8 w-[54%] -translate-x-1/2 rounded-full bg-[#1F2A44]/14 blur-3xl" />
+              <div className="relative mx-auto aspect-[4/3] w-full max-w-[440px] md:max-w-[460px]">
                 <Image
-                  src={productImage}
+                  src={heroImage}
                   alt="Kalbiotik SB probiotik"
                   fill
                   priority
-                  sizes="(min-width: 1024px) 500px, 86vw"
-                  className="object-contain drop-shadow-[0_26px_48px_rgba(31,42,68,0.24)]"
+                  sizes="(min-width: 1024px) 460px, 84vw"
+                  className="object-contain mix-blend-multiply drop-shadow-[0_20px_36px_rgba(31,42,68,0.18)]"
                 />
               </div>
             </div>
