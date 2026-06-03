@@ -11,6 +11,7 @@ import {
   requireAdmin,
   setAdminSession,
 } from "@/lib/admin-auth";
+import { setActiveCatalogSource, type CatalogSource } from "@/lib/catalog-settings";
 import { runPhabisSync } from "@/lib/phabis-sync";
 import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/supabase-admin";
@@ -265,4 +266,12 @@ export async function triggerPhabisSync() {
 
   await runPhabisSync();
   redirect("/admin/sync");
+}
+
+export async function updateCatalogSettings(formData: FormData) {
+  await requireAdmin();
+
+  const source = String(formData.get("activeSource") ?? "phabis") as CatalogSource;
+  await setActiveCatalogSource(source);
+  redirect("/admin/settings");
 }

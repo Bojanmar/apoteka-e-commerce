@@ -1,11 +1,14 @@
 import type { Product } from "@/types";
 import { products as mockProducts } from "@/data/products";
+import { getActiveCatalogSource, type CatalogSource } from "@/lib/catalog-settings";
 import { getPostgresClient, getPostgresStatus } from "@/lib/postgres";
 import { getSupabaseAdminKey, getSupabaseAdminStatus, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 type ProductRow = {
   id: string;
+  source: CatalogSource | string | null;
   phabis_id: string | null;
+  wp_id: string | null;
   sku: string | null;
   barcode: string | null;
   slug: string;
@@ -61,8 +64,14 @@ export type AdminProductsQuery = {
   category?: string;
   stock?: string;
   ecommerce?: string;
+  source?: string;
   page?: number;
   pageSize?: number;
+};
+
+export type CatalogCategorySummary = {
+  name: string;
+  count: number;
 };
 
 type AdminProductJoinedRow = ProductRow & {
@@ -147,6 +156,7 @@ function normalizeAdminQuery(options?: AdminProductsQuery) {
     category: options?.category ?? "all",
     stock: options?.stock ?? "all",
     ecommerce: options?.ecommerce ?? "all",
+    source: options?.source ?? "all",
     page,
     pageSize,
     offset: (page - 1) * pageSize,
@@ -157,6 +167,8 @@ function getMockAdminProducts(): AdminProduct[] {
   return mockProducts.map((product) => ({
     id: product.id,
     phabis_id: null,
+    source: "mock",
+    wp_id: null,
     sku: product.id,
     barcode: null,
     slug: product.slug,
@@ -197,7 +209,9 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
       (filters.ecommerce === "hidden" && product.metadata?.is_hidden) ||
       (filters.ecommerce === "sale" && product.metadata?.is_on_sale);
 
-    return matchesQuery && matchesCategory && matchesStock && matchesEcommerce;
+    const matchesSource = filters.source === "all" ? true : product.source === filters.source;
+
+    return matchesQuery && matchesCategory && matchesStock && matchesEcommerce && matchesSource;
   });
 
   return {
@@ -210,7 +224,9 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
 function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
   return {
     id: row.id,
+    source: row.source,
     phabis_id: row.phabis_id,
+    wp_id: row.wp_id,
     sku: row.sku,
     barcode: row.barcode,
     slug: row.slug,
@@ -303,7 +319,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
           from products p
           left join product_ecommerce_metadata m on m.product_id = p.id
           where
-            p.phabis_id is not null
+            (${filters.source} = 'all' or p.source = ${filters.source})
             and
             (${filters.query} = '' or lower(
               coalesce(p.name, '') || ' ' ||
@@ -332,7 +348,13 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
           limit ${filters.pageSize}
           offset ${filters.offset}
         `,
-        sql<{ category: string }[]>`select distinct category from products where phabis_id is not null and category is not null order by category asc`,
+        sql<{ category: string }[]>`
+          select distinct category
+          from products
+          where (${filters.source} = 'all' or source = ${filters.source})
+            and category is not null
+          order by category asc
+        `,
       ]);
 
       return {
@@ -379,9 +401,15 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
   }
 
   const [productsResponse, metadataResponse, categoriesResponse] = await Promise.all([
-    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&order=name.asc"),
+    fetchSupabaseTable<ProductRow>(
+      "products",
+      `select=*&order=name.asc${filters.source === "all" ? "" : `&source=eq.${encodeURIComponent(filters.source)}`}`
+    ),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
-    fetchSupabaseTable<{ category: string }>("products", "select=category&phabis_id=not.is.null&category=not.is.null"),
+    fetchSupabaseTable<{ category: string }>(
+      "products",
+      `select=category&category=not.is.null${filters.source === "all" ? "" : `&source=eq.${encodeURIComponent(filters.source)}`}`
+    ),
   ]);
 
   const rows = productsResponse.data;
@@ -428,6 +456,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
 
 export async function getCatalogProducts(): Promise<Product[]> {
   const sql = getPostgresClient();
+  const activeSource = await getActiveCatalogSource();
 
   if (sql) {
     try {
@@ -452,10 +481,10 @@ export async function getCatalogProducts(): Promise<Product[]> {
         from products p
         left join product_ecommerce_metadata m on m.product_id = p.id
         where
-          p.phabis_id is not null
+          p.source = ${activeSource}
           and p.is_active = true
           and p.price > 0
-          and p.phabis_article_type_code = 2858
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858)
           and m.is_hidden = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
       `;
@@ -469,7 +498,12 @@ export async function getCatalogProducts(): Promise<Product[]> {
   if (!isSupabaseConfigured()) return mockProducts;
 
   const [productsResponse, metadataResponse] = await Promise.all([
-    fetchSupabaseTable<ProductRow>("products", "select=*&phabis_id=not.is.null&is_active=eq.true&price=gt.0&phabis_article_type_code=eq.2858&order=name.asc"),
+    fetchSupabaseTable<ProductRow>(
+      "products",
+      activeSource === "wordpress"
+        ? "select=*&source=eq.wordpress&is_active=eq.true&price=gt.0&order=name.asc"
+        : "select=*&source=eq.phabis&is_active=eq.true&price=gt.0&phabis_article_type_code=eq.2858&order=name.asc"
+    ),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
   ]);
 
@@ -485,7 +519,11 @@ export async function getCatalogProducts(): Promise<Product[]> {
   const metadataByProductId = new Map((metadataResponse.data ?? []).map((row) => [row.product_id, row]));
   return productsResponse.data
     .map((row) => ({ ...row, metadata: metadataByProductId.get(row.id) }))
-    .filter((product) => product.is_active && product.price > 0 && product.phabis_article_type_code === 2858 && product.metadata?.is_hidden === false)
+    .filter((product) => {
+      const matchesSource = product.source === activeSource;
+      const isSellableSource = activeSource === "wordpress" || product.phabis_article_type_code === 2858;
+      return matchesSource && product.is_active && product.price > 0 && isSellableSource && product.metadata?.is_hidden === false;
+    })
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
 }
@@ -493,4 +531,44 @@ export async function getCatalogProducts(): Promise<Product[]> {
 export async function getCatalogProductBySlug(slug: string) {
   const products = await getCatalogProducts();
   return products.find((product) => product.slug === slug);
+}
+
+export async function getCatalogCategorySummaries(): Promise<CatalogCategorySummary[]> {
+  const sql = getPostgresClient();
+  const activeSource = await getActiveCatalogSource();
+
+  if (sql) {
+    try {
+      const rows = await sql<{ name: string; count: number | string }[]>`
+        select category as name, count(*)::int as count
+        from products p
+        left join product_ecommerce_metadata m on m.product_id = p.id
+        where
+          p.source = ${activeSource}
+          and p.is_active = true
+          and p.price > 0
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858)
+          and m.is_hidden = false
+          and p.category is not null
+          and p.category <> 'NELEK'
+        group by p.category
+        order by count(*) desc, p.category asc
+      `;
+
+      return rows.map((row) => ({ name: row.name, count: Number(row.count) }));
+    } catch (error) {
+      console.error("Failed to load catalog category summaries", error);
+    }
+  }
+
+  const products = await getCatalogProducts();
+  const counts = new Map<string, number>();
+  for (const product of products) {
+    if (!product.category || product.category === "NELEK") continue;
+    counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+  }
+
+  return Array.from(counts.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sr"));
 }

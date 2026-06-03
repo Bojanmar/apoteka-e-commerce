@@ -14,6 +14,7 @@ type AdminProductsSearchParams = Promise<{
   category?: string;
   stock?: string;
   ecommerce?: string;
+  source?: string;
   page?: string;
 }>;
 
@@ -56,6 +57,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const category = filters.category ?? "all";
   const stock = filters.stock ?? "active";
   const ecommerce = filters.ecommerce ?? "all";
+  const source = filters.source ?? "all";
   const page = Math.max(Number(filters.page ?? 1) || 1, 1);
   const pageSize = 25;
   const { products, total, categories, status, postgresStatus, error, metadataError } = await getAdminProductsResult({
@@ -63,6 +65,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     category,
     stock,
     ecommerce,
+    source,
     page,
     pageSize,
   });
@@ -75,6 +78,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     if (category !== "all") params.set("category", category);
     if (stock !== "active") params.set("stock", stock);
     if (ecommerce !== "all") params.set("ecommerce", ecommerce);
+    if (source !== "all") params.set("source", source);
     if (nextPage > 1) params.set("page", String(nextPage));
     const suffix = params.toString();
     return suffix ? `/admin/products?${suffix}` : "/admin/products";
@@ -106,7 +110,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-4 border border-[#ECE6DD] bg-[#FDFCF8] p-4 lg:grid-cols-[1.35fr_0.8fr_0.8fr_0.8fr_auto]">
+      <div className="mt-8 grid gap-4 border border-[#ECE6DD] bg-[#FDFCF8] p-4 lg:grid-cols-[1.35fr_0.8fr_0.8fr_0.8fr_0.8fr_auto]">
         <form id="admin-product-filters" className="contents">
           <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
             Pretraga
@@ -135,6 +139,14 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               <option value="out-of-stock">Nema na stanju</option>
               <option value="no-price">Aktivni bez cene</option>
               <option value="inactive">Neaktivni</option>
+            </select>
+          </label>
+          <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
+            Izvor
+            <select name="source" defaultValue={source} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
+              <option value="all">Svi izvori</option>
+              <option value="wordpress">WordPress</option>
+              <option value="phabis">Phabis</option>
             </select>
           </label>
           <label className="grid gap-2 text-[10px] uppercase tracking-[0.2em] text-[#6F8F72]">
@@ -202,7 +214,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <td className="px-4 py-4 text-xs leading-6 text-[#6D665B]">
                   <p>SKU: {product.sku ?? "-"}</p>
                   <p>Barkod: {product.barcode ?? "-"}</p>
+                  <p>Izvor: {product.source ?? "-"}</p>
                   <p>Phabis: {product.phabis_id ?? "-"}</p>
+                  <p>WP: {product.wp_id ?? "-"}</p>
                 </td>
                 <td className="px-4 py-4 text-sm text-[#1F2A44]">
                   <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">Phabis cena</p>

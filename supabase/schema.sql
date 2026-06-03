@@ -5,7 +5,7 @@ values (
   'product-images',
   'product-images',
   true,
-  5242880,
+  15728640,
   array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
 )
 on conflict (id) do update set
@@ -18,6 +18,9 @@ create table if not exists products (
   phabis_id text unique,
   sku text unique,
   barcode text,
+  source text not null default 'phabis',
+  wp_id text unique,
+  wp_permalink text,
   slug text unique not null,
   name text not null,
   description text,
@@ -35,6 +38,7 @@ create table if not exists products (
   medical_device boolean,
   assortment text,
   is_active boolean not null default true,
+  source_updated_at timestamptz,
   last_synced_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -52,6 +56,43 @@ alter table products add column if not exists phabis_status_code integer;
 alter table products add column if not exists phabis_article_type_code integer;
 alter table products add column if not exists medical_device boolean;
 alter table products add column if not exists assortment text;
+alter table products add column if not exists source text not null default 'phabis';
+alter table products add column if not exists wp_id text unique;
+alter table products add column if not exists wp_permalink text;
+alter table products add column if not exists source_updated_at timestamptz;
+
+create table if not exists wordpress_products_raw (
+  wp_id text primary key,
+  sku text,
+  name text not null,
+  slug text,
+  type text,
+  published boolean not null default true,
+  visibility text,
+  short_description text,
+  description text,
+  regular_price numeric(12,2) not null default 0,
+  sale_price numeric(12,2),
+  stock numeric(12,3) not null default 0,
+  in_stock boolean not null default false,
+  categories text[] not null default '{}',
+  tags text[] not null default '{}',
+  brands text[] not null default '{}',
+  images text[] not null default '{}',
+  raw_json jsonb not null default '{}'::jsonb,
+  imported_at timestamptz not null default now()
+);
+
+create table if not exists catalog_settings (
+  key text primary key,
+  active_source text not null default 'phabis',
+  updated_at timestamptz not null default now(),
+  constraint catalog_settings_active_source_allowed check (active_source in ('phabis', 'wordpress'))
+);
+
+insert into catalog_settings (key, active_source)
+values ('catalog', 'phabis')
+on conflict (key) do nothing;
 
 create table if not exists product_barcodes (
   id uuid primary key default gen_random_uuid(),
@@ -193,6 +234,11 @@ create trigger phabis_sync_state_set_updated_at
 before update on phabis_sync_state
 for each row execute function set_updated_at();
 
+drop trigger if exists catalog_settings_set_updated_at on catalog_settings;
+create trigger catalog_settings_set_updated_at
+before update on catalog_settings
+for each row execute function set_updated_at();
+
 alter table orders drop constraint if exists orders_status_allowed;
 
 do $$
@@ -252,6 +298,7 @@ create index if not exists products_barcode_idx on products(barcode);
 create index if not exists products_is_active_idx on products(is_active);
 create index if not exists products_phabis_id_idx on products(phabis_id);
 create index if not exists products_sku_idx on products(sku);
+create index if not exists products_source_idx on products(source);
 create index if not exists products_updated_at_idx on products(updated_at desc);
 create index if not exists product_barcodes_product_id_idx on product_barcodes(product_id);
 create index if not exists product_barcodes_barcode_idx on product_barcodes(barcode);
@@ -274,15 +321,20 @@ alter table sync_logs enable row level security;
 alter table phabis_sync_state enable row level security;
 alter table homepage_sections enable row level security;
 alter table homepage_section_items enable row level security;
+alter table wordpress_products_raw enable row level security;
+alter table catalog_settings enable row level security;
 
 grant usage on schema public to anon, authenticated;
-grant select on products, product_barcodes, product_ecommerce_metadata, homepage_sections, homepage_section_items to anon, authenticated;
+grant select on products, product_barcodes, product_ecommerce_metadata, homepage_sections, homepage_section_items, catalog_settings to anon, authenticated;
 
 drop policy if exists "Public can read active products" on products;
 create policy "Public can read active products"
 on products for select
 to anon, authenticated
-using (is_active = true and phabis_id is not null);
+using (
+  is_active = true
+  and source = (select active_source from catalog_settings where key = 'catalog')
+);
 
 drop policy if exists "Public can read active product barcodes" on product_barcodes;
 create policy "Public can read active product barcodes"
@@ -294,7 +346,7 @@ using (
     from products
     where products.id = product_barcodes.product_id
       and products.is_active = true
-      and products.phabis_id is not null
+      and products.source = (select active_source from catalog_settings where key = 'catalog')
   )
 );
 
@@ -309,7 +361,7 @@ using (
     from products
     where products.id = product_ecommerce_metadata.product_id
       and products.is_active = true
-      and products.phabis_id is not null
+      and products.source = (select active_source from catalog_settings where key = 'catalog')
   )
 );
 
@@ -335,9 +387,15 @@ using (
     from products
     where products.id = homepage_section_items.product_id
       and products.is_active = true
-      and products.phabis_id is not null
+      and products.source = (select active_source from catalog_settings where key = 'catalog')
   )
 );
+
+drop policy if exists "Public can read catalog settings" on catalog_settings;
+create policy "Public can read catalog settings"
+on catalog_settings for select
+to anon, authenticated
+using (key = 'catalog');
 
 drop policy if exists "Public can read product images" on storage.objects;
 create policy "Public can read product images"

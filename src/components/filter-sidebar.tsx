@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { categories } from "@/data/categories";
 import { cn } from "@/lib/utils";
+
+type FilterCategory = {
+  name: string;
+  count: number;
+  subcategories?: string[];
+};
 
 function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -28,14 +33,16 @@ export function FilterSidebar({
   activeSort,
   activeSubcategory,
   activeView,
+  categories,
 }: {
   activeCategory?: string;
   activeFilter?: string;
   activeSort?: string;
   activeSubcategory?: string;
   activeView?: string;
+  categories?: FilterCategory[];
 }) {
-  const visibleCategories = categories.filter((category) => category.name !== "AKCIJE");
+  const visibleCategories = (categories ?? []).filter((category) => category.name !== "AKCIJE" && category.name !== "NELEK");
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
   const view = activeView === "4" ? "4" : activeView === "8" ? "8" : undefined;
   const sortOptions = [
@@ -95,9 +102,9 @@ export function FilterSidebar({
           <div className="grid gap-3">
             {visibleCategories.map((category) => (
               <FilterOption
-                key={category.id}
+                key={category.name}
                 label={toTitleCase(category.name)}
-                count={category.productCount}
+                count={category.count}
                 href={productsHref({
                   category: activeCategory === category.name ? undefined : category.name,
                   filter: activeFilter,

@@ -6,8 +6,7 @@ import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-grid";
-import { categories } from "@/data/categories";
-import { getCatalogProducts } from "@/lib/catalog";
+import { getCatalogCategorySummaries, getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -20,26 +19,14 @@ export const metadata: Metadata = {
   },
 };
 
-const navigableCategories = categories.filter((category) => category.name !== "AKCIJE");
-
 function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-const categoryFilters = [
-  { label: "Akcije", key: "akcija", type: "filter", priority: true },
-  { label: "Kratki Rokovi", key: "KRATKI ROKOVI", type: "category", priority: true },
-  { label: "Svi proizvodi", key: "all", type: "all" },
-  ...navigableCategories.map((category) => ({
-    label: toTitleCase(category.name),
-    key: category.name,
-    type: "category",
-  })).filter((filter) => filter.key !== "KRATKI ROKOVI"),
-];
-
-function productsHref(params: { category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {
+function productsHref(params: { q?: string; category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {
   const searchParams = new URLSearchParams();
 
+  if (params.q) searchParams.set("q", params.q);
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
   if (params.filter) searchParams.set("filter", params.filter);
@@ -52,20 +39,39 @@ function productsHref(params: { category?: string; subcategory?: string; filter?
 }
 
 type ProductsPageProps = {
-  searchParams?: Promise<{ filter?: string; category?: string; subcategory?: string; sort?: string; view?: string; page?: string }>;
+  searchParams?: Promise<{ q?: string; filter?: string; category?: string; subcategory?: string; sort?: string; view?: string; page?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const activeFilter = params?.filter;
+  const activeQuery = (params?.q ?? "").trim().toLowerCase();
   const activeCategory = params?.category;
   const activeSubcategory = params?.subcategory;
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
-  const products = await getCatalogProducts();
+  const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
+  const categoryFilters = [
+    { label: "Akcije", key: "akcija", type: "filter", priority: true },
+    { label: "Svi proizvodi", key: "all", type: "all" },
+    ...catalogCategories
+      .filter((category) => category.name !== "NELEK")
+      .map((category) => ({
+        label: toTitleCase(category.name),
+        key: category.name,
+        type: "category",
+      })),
+  ];
   const perPage = Number(activeView);
   const requestedPage = Number(params?.page ?? "1");
   const filteredProducts = products.filter((product, index) => {
+    if (activeQuery) {
+      const searchable = [product.name, product.brand, product.category, product.description, product.unitPrice]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!searchable.includes(activeQuery)) return false;
+    }
     if (activeCategory && product.category !== activeCategory) return false;
     if (activeFilter === "akcija") return Boolean(product.discount);
     if (activeFilter === "dostupno") return product.available;
@@ -89,9 +95,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   ).sort((a, b) => a - b);
 
   return (
-    <PageShell>
+    <PageShell catalogCategories={catalogCategories}>
       <section className="bg-[#FBF8F4] px-3 py-6 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
+          {activeQuery ? (
+            <div className="mb-5 border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-3 text-sm text-[#6D665B]">
+              Pretraga: <strong className="text-[#1F2A44]">{params?.q}</strong>
+            </div>
+          ) : null}
           <div className="border-b border-[#D7C9B7] pb-5 md:pb-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 flex-1">
@@ -105,9 +116,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                         ? activeFilter === filter.key
                         : activeCategory === filter.key;
                     const href = isAll
-                      ? productsHref({ sort: activeSort, view: activeView })
+                      ? productsHref({ q: params?.q, sort: activeSort, view: activeView })
                       : isFilter
                         ? productsHref({
+                            q: params?.q,
                             category: activeCategory,
                             subcategory: activeSubcategory,
                             filter: active ? undefined : filter.key,
@@ -116,6 +128,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                             page: 1,
                           })
                         : productsHref({
+                            q: params?.q,
                             category: active ? undefined : filter.key,
                             filter: activeFilter,
                             sort: activeSort,
@@ -144,13 +157,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </div>
 
               <div className="flex shrink-0 items-center justify-end gap-6">
-                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} />
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={catalogCategories} />
                 <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>
                   {["4", "8"].map((view) => (
                     <Link
                       key={view}
-                      href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
+                      href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
                       className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
                     >
                       {view}
@@ -173,7 +186,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <span key={page} className="inline-flex items-center gap-5">
                   {index > 0 && page - paginationPages[index - 1] > 1 ? <span className="opacity-35">...</span> : null}
                   <Link
-                    href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
+                    href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
                     className={cn("opacity-45 transition hover:opacity-100", activePage === page && "opacity-100")}
                     aria-current={activePage === page ? "page" : undefined}
                   >

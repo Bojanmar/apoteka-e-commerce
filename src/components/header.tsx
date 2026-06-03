@@ -2,14 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CreditCard, LayoutGrid, Menu, ShieldCheck, ShoppingBag, Truck, UsersRound } from "lucide-react";
+import { ChevronDown, CreditCard, LayoutGrid, Menu, Search, ShieldCheck, ShoppingBag, Truck, UsersRound, X } from "lucide-react";
 import { CategorySegmentedNav } from "@/components/category-segmented-nav";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
+
+type HeaderCategory = {
+  name: string;
+  count?: number;
+};
 
 const navItems = [
   { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
@@ -26,19 +32,6 @@ function categoryByName(name: string) {
   return categories.find((category) => category.name === name);
 }
 
-const productMenuItems = [
-  { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
-  { label: "Akcije", href: "/proizvodi?filter=akcija" },
-  { label: "Kratki rokovi", href: "/proizvodi?category=KRATKI%20ROKOVI" },
-  { label: "Svi proizvodi", href: "/proizvodi" },
-  ...categories
-    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI")
-    .map((category) => ({
-    label: toTitleCase(category.name),
-    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-  })),
-];
-
 const trustItems = [
   { label: "Licencirana online apoteka", icon: ShieldCheck },
   { label: "Brza i sigurna dostava", icon: Truck },
@@ -46,26 +39,53 @@ const trustItems = [
   { label: "Sigurno plaćanje", icon: CreditCard },
 ];
 
-const categoryNavItems = [
-  { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid, priority: true },
-  { label: "Kratki rokovi", href: "/proizvodi?category=KRATKI%20ROKOVI", icon: categoryByName("KRATKI ROKOVI")?.icon ?? LayoutGrid, priority: true },
-  { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
-  ...categories
-    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI")
-    .map((category) => ({
-      label: toTitleCase(category.name),
-      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-      icon: category.icon,
-    })),
-];
+function getHeaderCategories(catalogCategories?: HeaderCategory[]) {
+  const dynamicCategories = (catalogCategories ?? [])
+    .filter((category) => category.name && category.name !== "NELEK")
+    .slice(0, 12);
 
-export function Header() {
+  if (dynamicCategories.length) return dynamicCategories;
+
+  return categories
+    .filter((category) => category.name !== "AKCIJE" && category.name !== "KRATKI ROKOVI" && category.name !== "NELEK")
+    .map((category) => ({ name: category.name, count: category.productCount }));
+}
+
+export function Header({ catalogCategories }: { catalogCategories?: HeaderCategory[] }) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const { count } = useCart();
   const productsMenuRef = useRef<HTMLDivElement | null>(null);
   const showCategoryNav = pathname === "/";
+
+  const headerCategories = getHeaderCategories(catalogCategories);
+  const productMenuItems = [
+    { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
+    { label: "Akcije", href: "/proizvodi?filter=akcija" },
+    { label: "Svi proizvodi", href: "/proizvodi" },
+    ...headerCategories.map((category) => ({
+      label: toTitleCase(category.name),
+      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+    })),
+  ];
+  const categoryNavItems = [
+    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid, priority: true },
+    { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
+    ...headerCategories.map((category) => ({
+      label: toTitleCase(category.name),
+      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+      icon: categoryByName(category.name)?.icon ?? LayoutGrid,
+    })),
+  ];
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    window.location.href = query ? `/proizvodi?q=${encodeURIComponent(query)}` : "/proizvodi";
+  };
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12);
@@ -200,6 +220,15 @@ export function Header() {
             <span className="absolute left-1/2 top-1.5 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
             <span className="absolute left-1.5 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
           </Link>
+          <button
+            type="button"
+            aria-label="Otvori pretragu"
+            title="Pretraga"
+            className="grid h-9 w-9 place-items-center rounded-full text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
+            onClick={() => setIsSearchOpen(true)}
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>
@@ -211,6 +240,45 @@ export function Header() {
       {showCategoryNav ? (
         <div className="relative z-10 hidden border-t border-[#ECE6DD]/55 md:block">
           <CategorySegmentedNav items={categoryNavItems} />
+        </div>
+      ) : null}
+
+      {isSearchOpen ? (
+        <div className="fixed inset-0 z-[500] bg-black/35" role="dialog" aria-modal="true" aria-label="Pretraga">
+          <div className="border-b border-[#ECE6DD] bg-[#FDFCF8] px-5 py-8 shadow-[0_24px_80px_rgba(31,42,68,0.18)] md:px-8 md:py-12">
+            <div className="mx-auto max-w-[1180px]">
+              <div className="flex items-center justify-between gap-4">
+                <form onSubmit={submitSearch} className="flex min-w-0 flex-1 items-center gap-4">
+                  <Search className="h-6 w-6 shrink-0 text-[#1F2A44]" />
+                  <input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Pretraži proizvode"
+                    className="h-12 min-w-0 flex-1 bg-transparent text-xl font-medium text-[#1F2A44] outline-none placeholder:text-[#8A8177] md:text-2xl"
+                  />
+                </form>
+                <button
+                  type="button"
+                  aria-label="Zatvori pretragu"
+                  className="grid h-10 w-10 place-items-center text-[#1F2A44] transition hover:bg-[#EEF1E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
+                  onClick={() => setIsSearchOpen(false)}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="mt-10 border-t border-[#D7C9B7] pt-6">
+                <p className="text-base font-semibold text-[#1F2A44]">Popularne pretrage</p>
+                <nav className="mt-6 grid gap-5 text-sm font-medium uppercase tracking-[0.08em] text-[#1F2A44]">
+                  {["Probiotik", "Vitamin C", "Magnezijum", "Bebe", "Kosa"].map((item) => (
+                    <Link key={item} href={`/proizvodi?q=${encodeURIComponent(item)}`} onClick={() => setIsSearchOpen(false)} className="w-fit transition hover:text-[#6F8F72]">
+                      {item}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
     </header>
