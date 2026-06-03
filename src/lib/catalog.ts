@@ -102,12 +102,17 @@ function isSaleActive(metadata?: MetadataRow) {
   return (!starts || starts <= now) && (!ends || ends >= now);
 }
 
+function normalizeCategoryName(value: string | null | undefined) {
+  return (value ?? "").replace(/\\+$/g, "").replace(/\s+/g, " ").trim();
+}
+
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
   const salePrice = Number(metadata?.sale_price ?? 0);
   const regularPrice = Number(row.price);
   const hasSale = isSaleActive(metadata) && salePrice < regularPrice;
   const title = metadata?.custom_title || row.name;
+  const category = normalizeCategoryName(metadata?.featured_section || row.category) || "APOTEKA";
   const description = metadata?.custom_description || row.description || "";
   const price = hasSale ? salePrice : regularPrice;
   const saleSavings = hasSale ? Math.max(regularPrice - salePrice, 0) : 0;
@@ -117,7 +122,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     slug: row.slug,
     name: title,
     brand: row.manufacturer || "Apotekar",
-    category: metadata?.featured_section || row.category || "APOTEKA",
+    category,
     description,
     price,
     unitPrice: row.unit_price || undefined,
@@ -555,7 +560,16 @@ export async function getCatalogCategorySummaries(): Promise<CatalogCategorySumm
         order by count(*) desc, p.category asc
       `;
 
-      return rows.map((row) => ({ name: row.name, count: Number(row.count) }));
+      const counts = new Map<string, number>();
+      for (const row of rows) {
+        const name = normalizeCategoryName(row.name);
+        if (!name || name === "NELEK") continue;
+        counts.set(name, (counts.get(name) ?? 0) + Number(row.count));
+      }
+
+      return Array.from(counts.entries())
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sr"));
     } catch (error) {
       console.error("Failed to load catalog category summaries", error);
     }

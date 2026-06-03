@@ -42,7 +42,7 @@ const trustItems = [
 function getHeaderCategories(catalogCategories?: HeaderCategory[]) {
   const dynamicCategories = (catalogCategories ?? [])
     .filter((category) => category.name && category.name !== "NELEK")
-    .slice(0, 12);
+    .slice(0, 6);
 
   if (dynamicCategories.length) return dynamicCategories;
 
