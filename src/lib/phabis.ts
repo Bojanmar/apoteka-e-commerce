@@ -6,6 +6,7 @@ const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
 const DEFAULT_SYNC_BATCH_SIZE = 5000;
 const RX_ARTICLE_TYPE_CODE = 2856;
+const NELEK_ARTICLE_TYPE_CODE = 2858;
 const ACTIVE_STATUS_CODE = 851;
 
 type PhabisCategory = {
@@ -488,6 +489,8 @@ function createProductRows(
       const name = normalizeText(product.ProductName || product.ProductShortName || `Phabis artikal ${phabisId}`);
       const sku = normalizeText(product.ProductPhabisCode || product.PluCode || phabisId);
       const categoryName = product.CategoryCode ? categories.get(product.CategoryCode) : null;
+      const articleTypeCode = numberOrNull(product.Fk_St_469);
+      const category = categoryName || product.CategoryCode || (articleTypeCode === NELEK_ARTICLE_TYPE_CODE ? "NELEK" : null);
 
       return {
         phabis_id: phabisId,
@@ -496,7 +499,7 @@ function createProductRows(
         slug: `${normalizeSlug(name)}-${phabisId}`,
         name,
         description: normalizeText(product.ProductDescription || product.ProductShortName || name) || null,
-        category: categoryName || product.CategoryCode || null,
+        category,
         manufacturer: normalizeText(product.BrandName) || null,
         price: numberOrNull(price?.ProductPrice ?? stock?.ProductPrice) ?? existing?.price ?? 0,
         stock: numberOrNull(stock?.CurrentStock ?? stock?.Stock) ?? 0,
@@ -508,7 +511,7 @@ function createProductRows(
         atc: normalizeText(product.ATC) || null,
         jkl: normalizeText(product.JKL) || null,
         phabis_status_code: numberOrNull(product.fk_st_192 ?? product.Fk_ST_192),
-        phabis_article_type_code: numberOrNull(product.Fk_St_469),
+        phabis_article_type_code: articleTypeCode,
         medical_device: product.MedicalDevice === true || product.MedicalDevice === 1,
         assortment: normalizeText(product.Assortment) || null,
       };
