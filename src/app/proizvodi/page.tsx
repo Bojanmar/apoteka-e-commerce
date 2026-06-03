@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { PageShell } from "@/components/page-shell";
@@ -51,17 +51,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
-  const categoryFilters = [
+  const primaryFilters = [
     { label: "Akcije", key: "akcija", type: "filter", priority: true },
     { label: "Svi proizvodi", key: "all", type: "all" },
-    ...catalogCategories
-      .filter((category) => category.name !== "NELEK")
-      .map((category) => ({
-        label: toTitleCase(category.name),
-        key: category.name,
-        type: "category",
-      })),
   ];
+  const groupedCategories = catalogCategories.filter((category) => category.name !== "NELEK");
+  const activeCategoryLabel = activeCategory ? toTitleCase(activeCategory) : "Kategorije";
   const perPage = Number(activeView);
   const requestedPage = Number(params?.page ?? "1");
   const filteredProducts = products.filter((product, index) => {
@@ -106,8 +101,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <div className="border-b border-[#D7C9B7] pb-5 md:pb-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
               <div className="relative min-w-0 flex-1">
-                <nav className="flex min-w-0 gap-2.5 overflow-x-auto pr-10 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-6 md:pr-0 xl:gap-7">
-                  {categoryFilters.map((filter) => {
+                <nav className="flex min-w-0 flex-wrap items-center gap-2.5 pr-0 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-4 xl:gap-5">
+                  {primaryFilters.map((filter) => {
                     const isAll = filter.type === "all";
                     const isFilter = filter.type === "filter";
                     const active = isAll
@@ -150,10 +145,42 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                       </Link>
                     );
                   })}
+                  <details className="group/category-dropdown relative">
+                    <summary
+                      className={cn(
+                        "flex h-9 cursor-pointer list-none items-center gap-2 rounded-[14px] bg-[#FDFCF8]/65 px-3 text-[#1F2A44] opacity-80 shadow-[0_8px_20px_rgba(31,42,68,0.025)] transition duration-200 ease-out hover:bg-[rgba(111,143,114,0.06)] hover:text-[#6F8F72] hover:opacity-100 [&::-webkit-details-marker]:hidden",
+                        activeCategory && "bg-[#1F2A44] text-white opacity-100 shadow-[0_10px_24px_rgba(31,42,68,0.16)] hover:bg-[#1F2A44] hover:text-white"
+                      )}
+                    >
+                      {activeCategoryLabel}
+                      <ChevronDown className="h-3.5 w-3.5 transition group-open/category-dropdown:rotate-180" />
+                    </summary>
+                    <div className="absolute left-0 top-full z-40 mt-3 max-h-[420px] w-[min(820px,calc(100vw-2rem))] overflow-y-auto border border-[#ECE6DD] bg-[#FDFCF8] p-4 text-left shadow-[0_24px_64px_rgba(31,42,68,0.16)]">
+                      <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                        {groupedCategories.map((category) => (
+                          <Link
+                            key={category.name}
+                            href={productsHref({
+                              q: params?.q,
+                              category: activeCategory === category.name ? undefined : category.name,
+                              filter: activeFilter,
+                              sort: activeSort,
+                              view: activeView,
+                              page: 1,
+                            })}
+                            className={cn(
+                              "flex min-h-10 items-center justify-between gap-4 px-3 py-2 text-[11px] uppercase tracking-[0.11em] text-[#1F2A44] transition hover:bg-[#FBF8F4] hover:text-[#6F8F72]",
+                              activeCategory === category.name && "bg-[#1F2A44] text-white hover:bg-[#1F2A44] hover:text-white"
+                            )}
+                          >
+                            <span>{toTitleCase(category.name)}</span>
+                            <span className="text-[10px] opacity-60">{category.count}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
                 </nav>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-[#FBF8F4] via-[#FBF8F4] to-transparent pl-7 pr-1 md:hidden">
-                  <ChevronRight className="h-4 w-4 text-[#6F8F72]" />
-                </div>
               </div>
 
               <div className="flex shrink-0 items-center justify-end gap-6">
