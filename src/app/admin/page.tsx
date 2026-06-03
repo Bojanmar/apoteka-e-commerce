@@ -224,6 +224,21 @@ export default async function AdminPage() {
         <IntegrationCard />
       </div>
 
+      <section className="mt-6 border border-[#ECE6DD] bg-[#FDFCF8] p-5">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#6F8F72]">Kako se citaju kartice</p>
+        <div className="mt-4 grid gap-x-8 gap-y-4 text-xs leading-6 text-[#6D665B] md:grid-cols-2 xl:grid-cols-3">
+          <MetricExplanation label="Phabis katalog" text="Ukupan broj redova iz Phabis Back office izvestaja koji smo koristili kao kontrolni katalog." />
+          <MetricExplanation label="U nasoj bazi" text="Artikli koje nasa integracija prati iz Phabisa posle namernog izostavljanja lekova/Rx." />
+          <MetricExplanation label="Lek/Rx ne uvodimo" text="Razlika izmedju Phabis kataloga i nase baze. To su lekovi/Rx i nisu polazni skup za webshop." />
+          <MetricExplanation label="Nelek za izbor" text="Glavni polazni skup za webshop: Nelek artikli koji imaju i lager i cenu. Iz ovoga rucno biramo sta ide online." />
+          <MetricExplanation label="Na lageru" text="Svi aktivni artikli sa stanjem vecim od nule, bez obzira da li su Nelek, OTC ili Ostalo." />
+          <MetricExplanation label="Sa cenom" text="Svi aktivni artikli koji imaju cenu vecu od nule. Ne moraju svi istovremeno imati lager." />
+          <MetricExplanation label="Lager bez cene" text="Kontrolna kartica kvaliteta integracije. Idealno je 0, jer ne sme postojati artikal na stanju bez cene." />
+          <MetricExplanation label="Na webshopu" text="Samo proizvodi koje smo rucno ukljucili za javni webshop prikaz." />
+          <MetricExplanation label="Aktivni bez cene" text="Aktivni Phabis artikli bez cene, uglavnom bez lagera. Ne idu u javnu prodaju." />
+        </div>
+      </section>
+
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <AdminLink href="/admin/products" title="Products admin" text="Metadata, SEO, webshop prikaz, kategorije i akcijske cene." />
         <AdminLink href="/admin/orders" title="Orders admin" text="Pregled i status porudzbina kada checkout pocne da upisuje bazu." />
@@ -279,6 +294,15 @@ function IntegrationCard() {
       <p className="mt-2 text-xs leading-5 text-[#6D665B]">
         Nelek je uvezen, lek/Rx je izostavljen, a lager bez cene je kontrolna nula.
       </p>
+    </div>
+  );
+}
+
+function MetricExplanation({ label, text }: { label: string; text: string }) {
+  return (
+    <div>
+      <p className="font-medium text-[#1F2A44]">{label}</p>
+      <p className="mt-1">{text}</p>
     </div>
   );
 }
