@@ -33,7 +33,7 @@ function normalizeCategoryParam(value: string | undefined) {
 
 function isSystemCategory(name: string | undefined) {
   const normalized = name?.toLocaleUpperCase("sr-RS");
-  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK";
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
 }
 
 function productsHref(params: { q?: string; category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {

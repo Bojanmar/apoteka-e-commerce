@@ -109,6 +109,11 @@ function normalizeCategoryName(value: string | null | undefined) {
   return (value ?? "").replace(/\\+$/g, "").replace(/\s+/g, " ").trim();
 }
 
+function isCatalogSystemCategory(value: string | null | undefined) {
+  const normalized = normalizeCategoryName(value).toLocaleUpperCase("sr-RS");
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
+}
+
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
   const salePrice = Number(metadata?.sale_price ?? 0);
@@ -566,7 +571,7 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
       const counts = new Map<string, number>();
       for (const row of rows) {
         const name = normalizeCategoryName(row.name);
-        if (!name || name === "NELEK") continue;
+        if (!name || isCatalogSystemCategory(name)) continue;
         counts.set(name, (counts.get(name) ?? 0) + Number(row.count));
       }
 
@@ -581,7 +586,7 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
   const products = await getCatalogProducts();
   const counts = new Map<string, number>();
   for (const product of products) {
-    if (!product.category || product.category === "NELEK") continue;
+    if (!product.category || isCatalogSystemCategory(product.category)) continue;
     counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
   }
 
@@ -595,7 +600,7 @@ const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["ca
   tags: [CATALOG_CACHE_TAG],
 });
 
-const getCachedCatalogCategorySummaries = unstable_cache(getCatalogCategorySummariesUncached, ["catalog-category-summaries"], {
+const getCachedCatalogCategorySummaries = unstable_cache(getCatalogCategorySummariesUncached, ["catalog-category-summaries-v2"], {
   revalidate: 60,
   tags: [CATALOG_CACHE_TAG],
 });

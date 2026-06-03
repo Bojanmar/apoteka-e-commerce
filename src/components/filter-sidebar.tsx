@@ -11,7 +11,16 @@ type FilterCategory = {
 };
 
 function toTitleCase(value: string) {
-  return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return value
+    .toLocaleLowerCase("sr-RS")
+    .split(" ")
+    .map((word) => (word ? `${word[0].toLocaleUpperCase("sr-RS")}${word.slice(1)}` : word))
+    .join(" ");
+}
+
+function isSystemCategory(name: string) {
+  const normalized = name.toLocaleUpperCase("sr-RS");
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
 }
 
 function productsHref(params: { category?: string; subcategory?: string; filter?: string; sort?: string; view?: string }) {
@@ -42,7 +51,7 @@ export function FilterSidebar({
   activeView?: string;
   categories?: FilterCategory[];
 }) {
-  const visibleCategories = (categories ?? []).filter((category) => category.name !== "AKCIJE" && category.name !== "NELEK");
+  const visibleCategories = (categories ?? []).filter((category) => !isSystemCategory(category.name));
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
   const view = activeView === "4" ? "4" : activeView === "8" ? "8" : undefined;
   const sortOptions = [

@@ -5,7 +5,28 @@ import Link from "next/link";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, CreditCard, LayoutGrid, Menu, Search, ShieldCheck, ShoppingBag, Truck, UsersRound, X } from "lucide-react";
+import {
+  Baby,
+  BadgePercent,
+  ChevronDown,
+  CreditCard,
+  FlaskConical,
+  HeartPulse,
+  Leaf,
+  LayoutGrid,
+  Menu,
+  Pill,
+  Search,
+  ShieldCheck,
+  ShieldPlus,
+  ShoppingBag,
+  Sparkles,
+  Stethoscope,
+  Tablets,
+  Truck,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { CategorySegmentedNav } from "@/components/category-segmented-nav";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
@@ -34,11 +55,28 @@ function toTitleCase(value: string) {
 
 function isSystemCategory(name: string) {
   const normalized = name.toLocaleUpperCase("sr-RS");
-  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK";
+  return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
 }
 
 function categoryByName(name: string) {
   return categories.find((category) => category.name === name);
+}
+
+function iconForCategory(name: string) {
+  const normalized = name.toLocaleLowerCase("sr-RS");
+  const staticCategory = categoryByName(name);
+  if (staticCategory) return staticCategory.icon;
+  if (normalized.includes("deč") || normalized.includes("dec") || normalized.includes("bebe") || normalized.includes("hrana")) return Baby;
+  if (normalized.includes("kozmet") || normalized.includes("nega") || normalized.includes("koža") || normalized.includes("koza")) return Sparkles;
+  if (normalized.includes("vitamin") || normalized.includes("mineral") || normalized.includes("imunitet")) return ShieldPlus;
+  if (normalized.includes("prehlad") || normalized.includes("kašalj") || normalized.includes("kasalj")) return HeartPulse;
+  if (normalized.includes("čaj") || normalized.includes("caj")) return Leaf;
+  if (normalized.includes("oprema") || normalized.includes("aparat") || normalized.includes("materijal")) return Stethoscope;
+  if (normalized.includes("probiotic") || normalized.includes("enzim")) return FlaskConical;
+  if (normalized.includes("srce") || normalized.includes("hemoroid")) return HeartPulse;
+  if (normalized.includes("kosti")) return ShieldCheck;
+  if (normalized.includes("lek") || normalized.includes("apotek")) return Pill;
+  return Tablets;
 }
 
 const trustItems = [
@@ -81,21 +119,21 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
     })),
   ];
   const categoryNavItems = [
-    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid, priority: true },
+    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: BadgePercent, priority: true },
     { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
     ...featuredHomeCategories.map((category) => ({
       label: toTitleCase(category.name),
       href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-      icon: categoryByName(category.name)?.icon ?? LayoutGrid,
+      icon: iconForCategory(category.name),
     })),
   ];
   const mobileCategoryItems = [
-    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: categoryByName("AKCIJE")?.icon ?? LayoutGrid },
+    { label: "Akcije", href: "/proizvodi?filter=akcija", icon: BadgePercent },
     { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
     ...headerCategories.map((category) => ({
       label: toTitleCase(category.name),
       href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-      icon: categoryByName(category.name)?.icon ?? LayoutGrid,
+      icon: iconForCategory(category.name),
     })),
   ];
 
