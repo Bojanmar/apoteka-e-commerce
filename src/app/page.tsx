@@ -1,14 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import {
-  Tablets,
-  Truck,
-} from "lucide-react";
+import { Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { getCatalogCategorySummaries, getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/seo";
@@ -79,39 +74,50 @@ function HeroSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
-      <div aria-hidden="true" className="pharmacy-hero-cross pointer-events-none absolute left-[20%] top-8 z-0 hidden h-52 w-52 text-[#6F8F72] md:block lg:left-[28%] lg:top-7 lg:h-56 lg:w-56">
-        <span className="absolute left-1/2 top-0 h-full w-[32%] -translate-x-1/2 rounded-[18px] bg-current" />
-        <span className="absolute left-0 top-1/2 h-[32%] w-full -translate-y-1/2 rounded-[18px] bg-current" />
-      </div>
-
       <div className="relative z-10 grid h-full gap-7 py-8 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:items-center">
         <div className="flex max-w-[560px] flex-col justify-center">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-12 top-1/2 z-0 hidden h-[320px] w-[620px] -translate-y-1/2 opacity-[0.18] mix-blend-multiply md:block">
+            <Image
+              src="/images/hero-target.png"
+              alt=""
+              fill
+              priority
+              sizes="620px"
+              className="object-contain object-left-center [mask-image:linear-gradient(to_right,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.4)_46%,transparent_100%)]"
+            />
+          </div>
+          <div className="relative z-10">
           <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6F8F72]">
-            Digitalna apoteka
+            Kalitea online apoteka preporučuje
           </p>
           <h1 className="mt-4 text-[26px] font-light leading-[1.08] text-[#1F2A44] md:text-[39px] md:leading-[1.12] xl:text-[41px]">
-            Pouzdana online apoteka
-            <span className="block text-[#1F2A44]">za svakodnevnu negu i zdravlje.</span>
+            Kalbiotik SB za dane
+            <span className="block text-[#1F2A44]">kada stomaku treba rutina.</span>
           </h1>
           <p className="mt-4 max-w-[520px] text-sm leading-6 text-[#6D665B]">
-            Pronađite vitamine, dermokozmetiku, bebi program i kućnu apoteku uz preglednu kupovinu i podršku farmaceuta.
+            Probiotska kultura i inulin u jasnom izboru paketa, uz podršku Kalitea farmaceuta i sigurnu online porudžbinu.
           </p>
-          <form className="mt-6 flex min-h-[54px] w-full max-w-[560px] items-center rounded-[12px] border border-[#ECE6DD]/90 bg-[#FDFCF8]/80 py-1.5 pl-4 shadow-[0_10px_28px_rgba(31,42,68,0.035)] transition duration-200 ease-out focus-within:border-[#1F2A44]/35 focus-within:shadow-[0_14px_34px_rgba(111,143,114,0.12)] motion-reduce:transition-none md:min-h-12 md:rounded-[6px] md:py-1 md:shadow-none">
-            <Tablets className="h-4 w-4 text-[#6F8F72]" aria-hidden="true" />
-            <Input
-              className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 text-xs shadow-none placeholder:text-[#6D665B] focus-visible:ring-0 md:text-sm"
-              placeholder="Pretražite vitamine, negu kože, bebi program..."
-              aria-label="Pretraga u hero sekciji"
-            />
-            <Button className="mr-1.5 h-10 w-[104px] rounded-[6px] bg-[#1F2A44] px-0 text-[10px] uppercase tracking-[0.16em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 motion-reduce:transition-none motion-reduce:active:scale-100 md:h-9 md:w-[116px]">Traži</Button>
-          </form>
-          <div className="mt-4 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
-            <span className="mr-1 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#1F2A44]">Popularno</span>
-            {["Vitamin D", "Magnezijum", "Kolagen", "Za imunitet", "Bebi nega"].map((chip) => (
-              <Link key={chip} href="/proizvodi" className="whitespace-nowrap border-b border-[#ECE6DD] pb-0.5 text-[10.5px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/kalbiotik-probiotik"
+              className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[#1F2A44] px-5 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
+            >
+              Izaberi paket
+            </Link>
+            <Link
+              href="/kalbiotik-probiotik"
+              className="inline-flex h-11 items-center justify-center rounded-[6px] border border-[#D7C9B7] px-5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
+            >
+              Saznaj više
+            </Link>
+          </div>
+          <div className="mt-5 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
+            {["6 milijardi CFU", "Inulin", "10 kapsula", "Za decu 3+ i odrasle"].map((chip) => (
+              <Link key={chip} href="/kalbiotik-probiotik" className="whitespace-nowrap border-b border-[#ECE6DD] pb-0.5 text-[10.5px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
               </Link>
             ))}
+          </div>
           </div>
         </div>
 
@@ -263,15 +269,22 @@ function EducationSection() {
 
 function HeroPhotoScene() {
   return (
-    <div className="relative h-[320px] w-full max-w-[490px]">
-      <Image
-        src="/images/hero-target.png"
-        alt="Apotekarski proizvodi na mermernoj podlozi"
-        fill
-        priority
-        sizes="(min-width: 1024px) 34vw, 100vw"
-        className="object-contain object-center mix-blend-multiply [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.9)_18%,black_38%,black_78%,transparent_100%)]"
-      />
+    <div className="relative h-[320px] w-full max-w-[520px]">
+      <div aria-hidden="true" className="absolute bottom-1 left-1/2 h-24 w-[72%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.12),transparent_66%)] blur-xl" />
+      <Link
+        href="/kalbiotik-probiotik"
+        className="group absolute inset-x-0 bottom-4 mx-auto h-[230px] w-[410px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 xl:h-[246px] xl:w-[440px]"
+        aria-label="Kalbiotik SB probiotik"
+      >
+        <Image
+          src="/kalbiotik-box.png"
+          alt="Kalbiotik SB probiotik"
+          fill
+          priority
+          sizes="(min-width: 1280px) 440px, 410px"
+          className="object-contain object-center mix-blend-multiply drop-shadow-[0_22px_24px_rgba(31,42,68,0.18)] transition duration-200 ease-out group-hover:scale-[1.018]"
+        />
+      </Link>
     </div>
   );
 }
