@@ -116,26 +116,26 @@ export default async function KalbiotikProbiotikPage() {
         <Marquee />
       </section>
 
-      <section className="bg-[#FDFCF8] px-4 py-10 md:px-6 md:py-14">
-        <div className="mx-auto grid max-w-[1320px] gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(460px,1.12fr)] lg:items-start">
-          <div className="lg:sticky lg:top-24">
+      <section className="bg-[#FDFCF8] px-4 py-10 md:px-6 md:py-12">
+        <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(440px,1fr)] lg:items-start lg:gap-10">
+          <div className="lg:pt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B8892F]">Zasto se koristi</p>
-            <h2 className="mt-4 text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">
+            <h2 className="mt-4 max-w-xl text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">
               Za trenutke kada stomaku treba urednija rutina.
             </h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-[#5F5A52]">
+            <p className="mt-5 max-w-xl text-base leading-8 text-[#5F5A52]">
               Kalbiotik SB kombinuje probiotsku kulturu i inulin. Stranica je pisana jednostavno, da kupac odmah razume
               sta proizvod jeste, kada se najcesce trazi i kada treba potraziti farmaceutski savet.
             </p>
 
-            <div className="mt-7 grid gap-3">
+            <div className="mt-8 divide-y divide-[#E7DED1] border-y border-[#E7DED1]">
               {benefits.map((benefit) => (
-                <BenefitCard key={benefit.title} {...benefit} />
+                <BenefitPoint key={benefit.title} {...benefit} />
               ))}
             </div>
           </div>
 
-          <KalbiotikOfferSelector product={kalbiotikProduct} className="lg:pt-2" />
+          <KalbiotikOfferSelector product={kalbiotikProduct} />
         </div>
       </section>
     </PageShell>
@@ -159,12 +159,16 @@ function Marquee() {
   );
 }
 
-function BenefitCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
+function BenefitPoint({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
-    <article className="border border-[#ECE6DD] bg-[#FBF8F4] p-5 md:p-6">
-      <Icon className="h-5 w-5 text-[#6F8F72]" />
-      <h3 className="mt-4 text-xl font-medium tracking-[-0.03em] text-[#1F2A44]">{title}</h3>
-      <p className="mt-3 text-sm leading-6 text-[#5F5A52]">{text}</p>
+    <article className="grid gap-3 py-5 sm:grid-cols-[36px_1fr]">
+      <span className="grid h-9 w-9 place-items-center border border-[#D8D1C6] bg-[#FBF8F4]">
+        <Icon className="h-4.5 w-4.5 text-[#6F8F72]" />
+      </span>
+      <span>
+        <h3 className="text-lg font-medium tracking-[-0.03em] text-[#1F2A44]">{title}</h3>
+        <p className="mt-2 text-sm leading-6 text-[#5F5A52]">{text}</p>
+      </span>
     </article>
   );
 }
