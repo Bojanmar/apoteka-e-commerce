@@ -10,7 +10,6 @@ import { KalbiotikOfferSelector } from "@/components/kalbiotik-offer-selector";
 import { getCatalogCategorySummaries } from "@/lib/catalog";
 
 const productImage = "/kalbiotik-box.png";
-const heroImage = "/kalbiotik.jpg";
 const kalbiotikProduct = {
   id: "ae364a13-9297-467c-a736-b31c6a35bb93",
   slug: "kalbiotik-sb-10-caps",
@@ -100,14 +99,14 @@ export default async function KalbiotikProbiotikPage() {
             <div className="relative mt-5 w-full max-w-[500px] md:mt-6">
               <div className="absolute left-1/2 top-1/2 h-[88%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(253,252,248,0.92)_0%,rgba(221,234,241,0.72)_50%,rgba(111,143,114,0)_74%)] blur-2xl" />
               <div className="absolute bottom-4 left-1/2 h-8 w-[54%] -translate-x-1/2 rounded-full bg-[#1F2A44]/14 blur-3xl" />
-              <div className="relative mx-auto aspect-[4/3] w-full max-w-[440px] md:max-w-[460px]">
+              <div className="relative mx-auto aspect-[1.54/1] w-full max-w-[440px] md:max-w-[460px]">
                 <Image
-                  src={heroImage}
+                  src={productImage}
                   alt="Kalbiotik SB probiotik"
                   fill
                   priority
                   sizes="(min-width: 1024px) 460px, 84vw"
-                  className="object-contain mix-blend-multiply drop-shadow-[0_20px_36px_rgba(31,42,68,0.18)]"
+                  className="object-contain drop-shadow-[0_0_1px_rgba(31,42,68,0.32)] drop-shadow-[0_18px_34px_rgba(31,42,68,0.2)]"
                 />
               </div>
             </div>
