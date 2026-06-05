@@ -1,6 +1,7 @@
 import { CartSummary } from "@/components/cart-summary";
 import { CheckoutForm } from "@/components/checkout-form";
 import { PageShell } from "@/components/page-shell";
+import { getDeliveryPrice } from "@/lib/order-settings";
 
 export const metadata = {
   title: "Placanje",
@@ -16,14 +17,15 @@ export default async function CheckoutPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const params = await searchParams;
+  const deliveryPrice = getDeliveryPrice();
 
   return (
     <PageShell>
       <section className="bg-[#FBF8F4] px-3 py-3 md:px-6 md:py-6">
-        <div className="mx-auto max-w-[1480px]">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_424px] lg:gap-10">
+        <div className="mx-auto max-w-[1210px]">
+          <div className="grid justify-center gap-6 lg:grid-cols-[minmax(0,650px)_424px] lg:gap-12">
             <CheckoutForm error={params.error} />
-            <CartSummary checkout />
+            <CartSummary checkout deliveryPrice={deliveryPrice} />
           </div>
         </div>
       </section>

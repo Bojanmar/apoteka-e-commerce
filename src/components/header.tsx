@@ -106,6 +106,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
   const { count } = useCart();
   const productsMenuRef = useRef<HTMLDivElement | null>(null);
   const showCategoryNav = pathname === "/";
+  const isCheckoutPage = pathname === "/placanje";
 
   const headerCategories = getHeaderCategories(catalogCategories);
   const featuredHomeCategories = headerCategories.slice(0, 6);
@@ -163,6 +164,27 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
 
     return () => window.removeEventListener("mousedown", handlePointerDown);
   }, []);
+
+  if (isCheckoutPage) {
+    return (
+      <header className="border-b border-[#F0E6D2] bg-[#FDFCF8]">
+        <div className="mx-auto flex min-h-[72px] max-w-[1210px] items-center justify-center px-3 py-2 md:min-h-[82px] md:px-6">
+          <Link href="/" className="flex items-center justify-center" aria-label="Kalitea plus pocetna strana">
+            <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
+              <Image
+                src="/logo1.jpg"
+                alt="Kalitea plus logo"
+                width={240}
+                height={137}
+                priority
+                className="h-full w-full scale-[1.85] object-contain object-center"
+              />
+            </span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header
