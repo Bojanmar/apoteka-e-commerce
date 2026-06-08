@@ -23,9 +23,6 @@ const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const ALLOWED_ORDER_STATUSES = new Set([
   "new",
-  "payment_pending",
-  "paid",
-  "payment_failed",
   "confirmed",
   "processing",
   "packed",

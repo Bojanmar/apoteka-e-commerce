@@ -1,0 +1,127 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { absoluteUrl } from "@/lib/seo";
+
+const PAYSPOT_TEST_SUBMIT_URL = "https://test.nsgway.rs:50009/api/ecommerce/submit";
+const PAYSPOT_PRODUCTION_SUBMIT_URL = "https://www.nsgway.rs:50010/api/ecommerce/submit";
+const RSD_CURRENCY_CODE = "941";
+
+export type PayspotCallbackData = {
+  orderID: string;
+  shopID?: string;
+  authNumber?: string;
+  amount: string;
+  currency: string;
+  transactionID?: string;
+  result: string;
+  transactionDate?: string;
+  hash: string;
+  maskedPan?: string;
+  expiryDate?: string;
+  cardBrand?: string;
+  terminalID?: string;
+};
+
+export function isPayspotConfigured() {
+  return Boolean(
+    process.env.PAYSPOT_COMPANY_ID?.trim() &&
+      process.env.PAYSPOT_SECRET_KEY?.trim() &&
+      process.env.PAYSPOT_CALLBACK_SECRET?.trim()
+  );
+}
+
+export function getPayspotSubmitFields(order: {
+  id: string;
+  total: number;
+  email: string;
+  accessToken: string;
+}) {
+  const companyID = requireEnv("PAYSPOT_COMPANY_ID");
+  const secretKey = requireEnv("PAYSPOT_SECRET_KEY");
+  const rnd = randomBytes(15).toString("base64url").slice(0, 20);
+  const currentDate = formatUtcDate(new Date());
+  const merchantOrderAmount = formatPayspotAmount(order.total);
+  const resultQuery = `order=${order.id}&token=${encodeURIComponent(order.accessToken)}`;
+
+  return {
+    action:
+      process.env.PAYSPOT_ENV?.trim().toLowerCase() === "production"
+        ? PAYSPOT_PRODUCTION_SUBMIT_URL
+        : PAYSPOT_TEST_SUBMIT_URL,
+    fields: {
+      companyId: companyID,
+      merchantOrderID: order.id,
+      merchantOrderAmount,
+      merchantCurrencyCode: RSD_CURRENCY_CODE,
+      language: "1",
+      email: order.email,
+      successURL: absoluteUrl(`/placanje/uspesno?${resultQuery}`),
+      cancelURL: absoluteUrl(`/placanje/otkazano?${resultQuery}`),
+      errorURL: absoluteUrl(`/placanje/neuspesno?${resultQuery}`),
+      returnURL: absoluteUrl(`/placanje/rezultat?${resultQuery}`),
+      requestType: "11",
+      paymentPurpose: `Porudzbina ${order.id.slice(0, 8).toUpperCase()}`,
+      timeout: "600",
+      currentDate,
+      rnd,
+      hash: createPayspotHash([rnd, currentDate, order.id, merchantOrderAmount, secretKey]),
+    },
+  };
+}
+
+export function verifyPayspotCardCallback(data: PayspotCallbackData) {
+  const secret = process.env.PAYSPOT_CALLBACK_SECRET?.trim();
+  if (!secret || !data.hash || !data.orderID || !data.shopID || !data.amount || !data.result) return false;
+
+  const expected = createPayspotHash([data.orderID, data.shopID, data.amount, data.result, secret]);
+  const expectedBuffer = Buffer.from(expected);
+  const receivedBuffer = Buffer.from(data.hash);
+
+  return expectedBuffer.length === receivedBuffer.length && timingSafeEqual(expectedBuffer, receivedBuffer);
+}
+
+export function normalizePayspotCallback(input: Record<string, unknown>): PayspotCallbackData {
+  return {
+    orderID: stringValue(input.orderID ?? input.orderId),
+    shopID: optionalString(input.shopID ?? input.shopId),
+    authNumber: optionalString(input.authNumber ?? input.authorizationNumber),
+    amount: stringValue(input.amount),
+    currency: stringValue(input.currency),
+    transactionID: optionalString(input.transactionID ?? input.transactionId),
+    result: stringValue(input.result),
+    transactionDate: optionalString(input.transactionDate),
+    hash: stringValue(input.hash),
+    maskedPan: optionalString(input.maskedPan),
+    expiryDate: optionalString(input.expiryDate),
+    cardBrand: optionalString(input.cardBrand),
+    terminalID: optionalString(input.terminalID ?? input.terminalId),
+  };
+}
+
+export function formatPayspotAmount(value: number | string) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0) throw new Error("Invalid Payspot amount.");
+  return amount.toFixed(2);
+}
+
+function createPayspotHash(parts: string[]) {
+  return createHash("sha512").update(parts.join("|"), "utf8").digest("base64");
+}
+
+function formatUtcDate(date: Date) {
+  return date.toISOString().replace("T", " ").slice(0, 19);
+}
+
+function requireEnv(name: string) {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} is not configured.`);
+  return value;
+}
+
+function stringValue(value: unknown) {
+  return String(value ?? "").trim();
+}
+
+function optionalString(value: unknown) {
+  const normalized = stringValue(value);
+  return normalized || undefined;
+}

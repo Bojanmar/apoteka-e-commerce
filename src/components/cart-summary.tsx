@@ -65,6 +65,7 @@ export function CartSummary({ checkout = false, deliveryPrice = 390 }: { checkou
         </span>
       </div>
       <p className="mt-4 text-sm leading-6 text-[#586173]">Ukupno ukljucuje cenu proizvoda i dostavu.</p>
+      <p className="mt-1 text-xs leading-5 text-[#7A746B]">PDV je ukljucen u prikazane cene.</p>
 
       <div className="mt-6">
         {checkout ? (
@@ -80,7 +81,7 @@ export function CartSummary({ checkout = false, deliveryPrice = 390 }: { checkou
               form="checkout-form"
               className="inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]"
             >
-              Potvrdi porudzbinu
+              Potvrdi porudzbinu sa obavezom placanja
             </button>
           </>
         ) : null}

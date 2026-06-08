@@ -139,6 +139,7 @@ create table if not exists orders (
   total numeric(12,2) not null default 0,
   status text not null default 'new',
   note text,
+  access_token_hash text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -147,6 +148,8 @@ alter table orders
   alter column delivery_price type numeric(12,2) using delivery_price::numeric,
   alter column subtotal type numeric(12,2) using subtotal::numeric,
   alter column total type numeric(12,2) using total::numeric;
+
+alter table orders add column if not exists access_token_hash text;
 
 create table if not exists order_items (
   id uuid primary key default gen_random_uuid(),
@@ -161,6 +164,33 @@ create table if not exists order_items (
 alter table order_items
   alter column price_snapshot type numeric(12,2) using price_snapshot::numeric,
   alter column quantity type numeric(12,3) using quantity::numeric;
+
+create table if not exists payment_transactions (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders(id) on delete cascade,
+  provider text not null default 'payspot',
+  provider_order_id text not null,
+  transaction_id text,
+  shop_id text,
+  terminal_id text,
+  authorization_number text,
+  amount numeric(12,2) not null,
+  currency text not null default '941',
+  result text not null,
+  transaction_status text,
+  transaction_date text,
+  masked_pan text,
+  card_brand text,
+  raw_callback jsonb not null default '{}'::jsonb,
+  hash_verified boolean not null default false,
+  email_sent_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(provider, provider_order_id)
+);
+
+alter table payment_transactions
+  alter column amount type numeric(12,2) using amount::numeric;
 
 create table if not exists sync_logs (
   id uuid primary key default gen_random_uuid(),
@@ -224,6 +254,11 @@ create trigger orders_set_updated_at
 before update on orders
 for each row execute function set_updated_at();
 
+drop trigger if exists payment_transactions_set_updated_at on payment_transactions;
+create trigger payment_transactions_set_updated_at
+before update on payment_transactions
+for each row execute function set_updated_at();
+
 drop trigger if exists homepage_sections_set_updated_at on homepage_sections;
 create trigger homepage_sections_set_updated_at
 before update on homepage_sections
@@ -285,6 +320,10 @@ begin
     );
   end if;
 
+  if not exists (select 1 from pg_constraint where conname = 'payment_transactions_amount_non_negative') then
+    alter table payment_transactions add constraint payment_transactions_amount_non_negative check (amount >= 0);
+  end if;
+
   if not exists (select 1 from pg_constraint where conname = 'sync_logs_status_allowed') then
     alter table sync_logs add constraint sync_logs_status_allowed check (
       status in ('started', 'success', 'partial_success', 'failed')
@@ -308,6 +347,10 @@ create index if not exists product_metadata_sale_idx on product_ecommerce_metada
 create index if not exists orders_status_idx on orders(status);
 create index if not exists orders_created_at_idx on orders(created_at desc);
 create index if not exists order_items_order_id_idx on order_items(order_id);
+create index if not exists payment_transactions_order_id_idx on payment_transactions(order_id);
+create unique index if not exists payment_transactions_transaction_id_unique_idx
+  on payment_transactions(provider, transaction_id)
+  where transaction_id is not null;
 create index if not exists phabis_sync_state_updated_at_idx on phabis_sync_state(updated_at desc);
 create index if not exists homepage_section_items_section_sort_idx on homepage_section_items(section_id, sort_order);
 create index if not exists sync_logs_started_at_idx on sync_logs(started_at desc);
@@ -317,6 +360,7 @@ alter table product_barcodes enable row level security;
 alter table product_ecommerce_metadata enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
+alter table payment_transactions enable row level security;
 alter table sync_logs enable row level security;
 alter table phabis_sync_state enable row level security;
 alter table homepage_sections enable row level security;

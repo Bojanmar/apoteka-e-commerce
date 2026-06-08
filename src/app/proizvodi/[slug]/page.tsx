@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Minus, Plus, ShieldAlert, Truck } from "lucide-react";
+import { ShieldAlert, Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
@@ -121,11 +121,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
               {product.unitPrice ? <p className="mt-2 text-sm text-[#6D665B]">{product.unitPrice}</p> : null}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <div className="flex h-13 w-36 items-center justify-between border border-[#ECE6DD] px-4">
-                  <button aria-label="Smanji količinu"><Minus className="h-4 w-4" /></button>
-                  <span className="font-semibold">1</span>
-                  <button aria-label="Povećaj količinu"><Plus className="h-4 w-4" /></button>
-                </div>
                 <AddToCartButton product={product} className="h-13 flex-1" />
               </div>
               <div className="mt-6 grid gap-3 text-sm text-[#6D665B] sm:grid-cols-2">

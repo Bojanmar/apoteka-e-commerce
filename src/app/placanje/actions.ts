@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getActiveCatalogSource } from "@/lib/catalog-settings";
 import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
+import { createOrderAccessToken } from "@/lib/order-access";
 import { getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -38,15 +39,20 @@ const MAX_CART_LINES = 100;
 const MAX_ITEM_QUANTITY = 99;
 
 export async function createOrder(formData: FormData) {
+  if (String(formData.get("website") ?? "").trim()) {
+    redirect("/");
+  }
+
   const supabase = getSupabaseAdmin();
-  const submittedItems = parseCartItems(String(formData.get("cartItems") ?? "[]"));
+  const rawCartItems = String(formData.get("cartItems") ?? "[]");
+  const submittedItems = rawCartItems.length <= 20_000 ? parseCartItems(rawCartItems) : [];
 
   if (!supabase || !submittedItems.length) {
     redirect("/korpa");
   }
 
   const customer = getCustomerData(formData);
-  if (!customer) {
+  if (!customer || formData.get("termsAccepted") !== "on") {
     redirect("/placanje?error=validation");
   }
 
@@ -106,10 +112,11 @@ export async function createOrder(formData: FormData) {
     redirect("/korpa");
   }
 
+  const paymentMethod = normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem"));
   const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryPrice = subtotal > 0 ? getDeliveryPrice() : 0;
   const total = subtotal + deliveryPrice;
-  const paymentMethod = normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem"));
+  const orderAccess = createOrderAccessToken();
 
   const { data: order, error } = await supabase
     .from("orders")
@@ -126,6 +133,7 @@ export async function createOrder(formData: FormData) {
       total,
       status: paymentMethod === "kartica" ? "payment_pending" : "new",
       note: customer.note,
+      access_token_hash: orderAccess.hash,
     })
     .select("id")
     .single();
@@ -148,6 +156,8 @@ export async function createOrder(formData: FormData) {
 
   if (itemsError) {
     console.error("Failed to create order items", itemsError);
+    const { error: cleanupError } = await supabase.from("orders").delete().eq("id", order.id);
+    if (cleanupError) console.error("Failed to clean up incomplete order", cleanupError);
     redirect("/placanje");
   }
 
@@ -180,7 +190,11 @@ export async function createOrder(formData: FormData) {
     }
   }
 
-  redirect(`/porudzbina-uspesna?order=${order.id}`);
+  redirect(
+    paymentMethod === "kartica"
+      ? `/placanje/payspot?order=${order.id}&token=${encodeURIComponent(orderAccess.token)}`
+      : `/porudzbina-uspesna?order=${order.id}`
+  );
 }
 
 function parseCartItems(value: string): SubmittedCartItem[] {
@@ -217,7 +231,10 @@ function getCheckoutPrice(product: ProductRow, metadata?: MetadataRow) {
 }
 
 function sanitizeText(value: FormDataEntryValue | null, maxLength: number) {
-  return String(value ?? "").trim().slice(0, maxLength);
+  return String(value ?? "")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, maxLength);
 }
 
 function getCustomerData(formData: FormData) {

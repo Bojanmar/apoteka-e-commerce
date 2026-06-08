@@ -1,4 +1,5 @@
 import { LegalPage } from "@/components/legal-page";
+import { getMerchantInfo } from "@/lib/merchant-info";
 
 export const metadata = {
   title: "Uslovi kupovine | Kalitea plus",
@@ -9,6 +10,8 @@ export const metadata = {
 };
 
 export default function TermsPage() {
+  const merchant = getMerchantInfo();
+
   return (
     <LegalPage
       eyebrow="Kupovina"
@@ -16,10 +19,19 @@ export default function TermsPage() {
       intro="Ova stranica opisuje osnovna pravila porucivanja putem online apoteke Kalitea plus."
       sections={[
         {
+          title: "Podaci o trgovcu",
+          paragraphs: [
+            `Pun naziv: ${merchant.legalName}. Adresa: ${merchant.address}.`,
+            `Maticni broj: ${merchant.registrationNumber}. PIB: ${merchant.pib}. Sifra delatnosti: ${merchant.activityCode}.`,
+            `Web adresa: ${merchant.website}. Kontakt telefon: ${merchant.phone}. Kontakt email: ${merchant.email}.`,
+          ],
+        },
+        {
           title: "Porucivanje",
           paragraphs: [
             "Kupac porudzbinu kreira izborom proizvoda, unosom kontakt podataka i potvrdom checkout forme.",
-            "Nakon uspesne porudzbine kupac dobija email potvrdu, a apoteka dobija podatke potrebne za obradu porudzbine.",
+            "Neposredno pre potvrde kupcu su prikazani proizvodi, kolicine, pojedinacne cene, dostava i ukupan iznos. PDV je ukljucen u prikazane cene.",
+            "Kupac mora eksplicitno prihvatiti ove uslove pre potvrde porudzbine sa obavezom placanja.",
           ],
         },
         {
@@ -30,10 +42,25 @@ export default function TermsPage() {
           ],
         },
         {
-          title: "Potvrda porudzbine",
+          title: "Karticno placanje i potvrda",
           paragraphs: [
-            "Porudzbina se smatra primljenom kada je evidentirana u sistemu i kada kupac dobije potvrdu na email adresu.",
-            "Apoteka moze kontaktirati kupca radi provere dostupnosti, adrese ili drugih detalja porudzbine.",
+            "Sva karticna placanja izvrsavaju se u lokalnoj valuti Republike Srbije, dinarima (RSD).",
+            "Prilikom unosenja podataka o platnoj kartici poverljive informacije prenose se u zasticenoj formi. Podaci o platnoj kartici ni u jednom trenutku nisu dostupni sistemu trgovca.",
+            "Nakon uspesnog karticnog placanja kupcu se na sajtu i emailom dostavlja potvrda sa specifikacijom porudzbine i podacima o transakciji.",
+          ],
+        },
+        {
+          title: "Povracaj sredstava",
+          paragraphs: [
+            "U slucaju povracaja robe i sredstava kupcu koji je prethodno platio karticom, povracaj se vrsi iskljucivo preko iste karticne metode, odnosno banka na zahtev trgovca vrsi povracaj na racun korisnika platne kartice.",
+            "Zahtev za reklamaciju ili povracaj podnosi se putem navedenog kontakt telefona ili email adrese, uz broj porudzbine i opis zahteva.",
+          ],
+        },
+        {
+          title: "Ogranicenja prodaje i isporuke",
+          paragraphs: [
+            "Webshop karticnim putem nudi samo proizvode cija je prodaja putem interneta dozvoljena. Lekovi i druge zakonom zabranjene kategorije nisu predmet karticne online prodaje.",
+            "Isporuka se trenutno obavlja na teritoriji Republike Srbije. Kupac ne moze menjati adresu dostave nakon uspesnog karticnog placanja bez prethodne provere trgovca.",
           ],
         },
       ]}

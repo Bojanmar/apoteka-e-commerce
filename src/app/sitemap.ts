@@ -14,6 +14,7 @@ const staticRoutes = [
   { path: "/uslovi-kupovine", priority: 0.5, changeFrequency: "monthly" as const },
   { path: "/politika-privatnosti", priority: 0.45, changeFrequency: "yearly" as const },
   { path: "/reklamacije-i-povracaj", priority: 0.45, changeFrequency: "monthly" as const },
+  { path: "/obrazac-za-odustanak", priority: 0.4, changeFrequency: "monthly" as const },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

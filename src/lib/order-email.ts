@@ -24,6 +24,15 @@ export type OrderEmailData = {
   items: OrderEmailItem[];
 };
 
+export type PaymentConfirmationData = {
+  transactionId: string;
+  authorizationNumber: string;
+  transactionDate: string;
+  result: string;
+  maskedPan?: string;
+  cardBrand?: string;
+};
+
 const formatter = new Intl.NumberFormat("sr-RS", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
@@ -85,6 +94,77 @@ export async function sendOrderEmails(order: OrderEmailData) {
   }
 
   await Promise.all(messages);
+}
+
+export async function sendPaymentConfirmationEmails(order: OrderEmailData, payment: PaymentConfirmationData) {
+  const config = getSmtpConfig();
+
+  if (!config) {
+    console.warn("Payment confirmation emails skipped: SMTP env vars are not configured.");
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.port === 465,
+    auth: {
+      user: config.user,
+      pass: config.pass,
+    },
+  });
+
+  const messages = [];
+  if (order.email) {
+    messages.push(
+      transporter.sendMail({
+        from: config.from,
+        to: order.email,
+        subject: `Potvrda placanja #${shortOrderId(order.id)} - Kalitea plus`,
+        text: renderPaymentConfirmationText(order, payment),
+        html: renderPaymentConfirmationHtml(order, payment),
+      })
+    );
+  }
+
+  if (config.pharmacyEmail) {
+    messages.push(
+      transporter.sendMail({
+        from: config.from,
+        to: config.pharmacyEmail,
+        replyTo: order.email ?? undefined,
+        subject: `Placena porudzbina #${shortOrderId(order.id)} - ${order.customerName}`,
+        text: renderPharmacyText(order),
+        html: renderPharmacyHtml(order),
+      })
+    );
+  }
+
+  await Promise.all(messages);
+}
+
+export async function sendContactEmail(message: { name: string; email: string; text: string }) {
+  const config = getSmtpConfig();
+  if (!config?.pharmacyEmail) throw new Error("Contact email is not configured.");
+
+  const transporter = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.port === 465,
+    auth: {
+      user: config.user,
+      pass: config.pass,
+    },
+  });
+
+  await transporter.sendMail({
+    from: config.from,
+    to: config.pharmacyEmail,
+    replyTo: message.email,
+    subject: `Kontakt sa sajta - ${message.name}`,
+    text: [`Ime: ${message.name}`, `Email: ${message.email}`, "", message.text].join("\n"),
+    html: `<p><strong>Ime:</strong> ${escapeHtml(message.name)}</p><p><strong>Email:</strong> ${escapeHtml(message.email)}</p><p>${escapeHtml(message.text).replaceAll("\n", "<br>")}</p>`,
+  });
 }
 
 function getSmtpConfig() {
@@ -154,6 +234,38 @@ function renderPharmacyText(order: OrderEmailData) {
   ].join("\n");
 }
 
+function renderPaymentConfirmationText(order: OrderEmailData, payment: PaymentConfirmationData) {
+  return [
+    `Postovani/a ${order.customerName},`,
+    "",
+    "Transakcija je uspesna. Racun vase platne kartice je zaduzen.",
+    "",
+    `Broj porudzbine: ${shortOrderId(order.id)}`,
+    `ID transakcije: ${payment.transactionId}`,
+    `Vreme transakcije: ${payment.transactionDate}`,
+    `Status transakcije: ${payment.result}`,
+    `Autorizacioni broj: ${payment.authorizationNumber}`,
+    payment.cardBrand || payment.maskedPan
+      ? `Podaci o kartici: ${[payment.cardBrand, payment.maskedPan].filter(Boolean).join(", ")}`
+      : "",
+    "",
+    "Stavke:",
+    ...order.items.map((item) => `- ${item.name} x ${formatQuantity(item.quantity)} = ${formatPrice(item.price * item.quantity)}`),
+    "",
+    `Medjuzbir: ${formatPrice(order.subtotal)}`,
+    `Dostava: ${formatPrice(order.deliveryPrice)}`,
+    `Ukupno: ${formatPrice(order.total)} (PDV je ukljucen u cenu)`,
+    "",
+    `Kupac: ${order.customerName}, ${order.email ?? "-"}`,
+    `Adresa za dostavu: ${order.address}, ${order.city}${order.postalCode ? ` ${order.postalCode}` : ""}`,
+    "",
+    merchantDetailsText(),
+    `Obrazac za odustanak: ${getSiteUrl()}/obrazac-za-odustanak`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function renderCustomerHtml(order: OrderEmailData) {
   return renderOrderHtml({
     title: "Porudzbina je uspesno primljena",
@@ -172,16 +284,46 @@ function renderPharmacyHtml(order: OrderEmailData) {
   });
 }
 
+function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentConfirmationData) {
+  const transactionDetails = `
+    <div style="margin:0 0 20px;padding:14px;border:1px solid #ece6dd;background:#fbf8f4;">
+      <strong>Transakcija je uspesna. Racun vase platne kartice je zaduzen.</strong><br>
+      ID transakcije: ${escapeHtml(payment.transactionId)}<br>
+      Vreme transakcije: ${escapeHtml(payment.transactionDate)}<br>
+      Status: ${escapeHtml(payment.result)}<br>
+      Autorizacioni broj: ${escapeHtml(payment.authorizationNumber)}<br>
+      ${
+        payment.cardBrand || payment.maskedPan
+          ? `Kartica: ${escapeHtml([payment.cardBrand, payment.maskedPan].filter(Boolean).join(", "))}<br>`
+          : ""
+      }
+    </div>`;
+
+  return renderOrderHtml({
+    title: `Potvrda placanja #${shortOrderId(order.id)}`,
+    intro: `Postovani/a ${escapeHtml(order.customerName)}, uspesno ste izvrsili placanje.`,
+    order,
+    showCustomer: false,
+    extraHtml: transactionDetails,
+    footerHtml: `<p style="margin:12px 0 0;color:#7a746b;font-size:12px;">${escapeHtml(merchantDetailsText())}</p>
+      <p style="margin:8px 0 0;font-size:12px;"><a href="${getSiteUrl()}/obrazac-za-odustanak">Obrazac za odustanak</a></p>`,
+  });
+}
+
 function renderOrderHtml({
   title,
   intro,
   order,
   showCustomer,
+  extraHtml = "",
+  footerHtml = "",
 }: {
   title: string;
   intro: string;
   order: OrderEmailData;
   showCustomer: boolean;
+  extraHtml?: string;
+  footerHtml?: string;
 }) {
   const rows = order.items
     .map(
@@ -200,6 +342,7 @@ function renderOrderHtml({
         <p style="margin:0 0 8px;color:#6f8f72;letter-spacing:3px;text-transform:uppercase;font-size:11px;">Kalitea plus</p>
         <h1 style="margin:0 0 12px;font-size:28px;font-weight:400;">${escapeHtml(title)}</h1>
         <p style="margin:0 0 20px;color:#5f5a52;">${intro}</p>
+        ${extraHtml}
         ${
           showCustomer
             ? `<div style="margin:0 0 20px;padding:14px;border:1px solid #ece6dd;background:#fbf8f4;">
@@ -224,7 +367,9 @@ function renderOrderHtml({
         <p style="margin:0;text-align:right;">Medjuzbir: <strong>${formatPrice(order.subtotal)}</strong></p>
         <p style="margin:4px 0 0;text-align:right;">Dostava: <strong>${formatPrice(order.deliveryPrice)}</strong></p>
         <p style="margin:8px 0 0;text-align:right;font-size:20px;">Ukupno: <strong>${formatPrice(order.total)}</strong></p>
+        <p style="margin:6px 0 0;text-align:right;color:#7a746b;font-size:12px;">PDV je ukljucen u cenu.</p>
         <p style="margin:24px 0 0;color:#7a746b;font-size:12px;">Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
+        ${footerHtml}
       </div>
     </div>`;
 }
@@ -251,6 +396,17 @@ function formatQuantity(value: number) {
 
 function shortOrderId(value: string) {
   return value.slice(0, 8).toUpperCase();
+}
+
+function merchantDetailsText() {
+  const name = process.env.MERCHANT_LEGAL_NAME?.trim() || "Apotekarska ustanova Kalitea Plus";
+  const pib = process.env.MERCHANT_PIB?.trim() || "115592494";
+  const address = process.env.MERCHANT_ADDRESS?.trim() || "Kosut Lajosa 14a, Nova Crnja";
+  return `Trgovac: ${name}, ${pib}, ${address}`;
+}
+
+function getSiteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://apotekar-online.rs").replace(/\/$/, "");
 }
 
 function escapeHtml(value: string) {
