@@ -36,6 +36,13 @@ export default function PrivacyPage() {
             "Podaci se ne koriste za neodobren marketing bez posebne saglasnosti kupca.",
           ],
         },
+        {
+          title: "Podaci kartice i treca lica",
+          paragraphs: [
+            "Podaci platne kartice unose se na zasticenoj stranici pruzaoca platnih usluga i nisu dostupni niti se cuvaju u sistemu trgovca.",
+            "Podaci kupca mogu biti prosledjeni samo partnerima potrebnim za placanje, obradu i dostavu porudzbine, kao i nadleznim organima kada postoji zakonska obaveza.",
+          ],
+        },
       ]}
     />
   );

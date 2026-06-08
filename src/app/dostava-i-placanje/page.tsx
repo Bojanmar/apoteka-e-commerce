@@ -23,6 +23,7 @@ export default function DeliveryPaymentPage() {
           paragraphs: [
             `Ocekivano vreme dostave je ${getDeliveryDays()}, osim u slucaju praznika, vikenda ili posebnih operativnih okolnosti.`,
             `Cena dostave je trenutno ${deliveryPrice} RSD, dok klijent ne potvrdi drugaciji iznos.`,
+            "Isporuka se trenutno obavlja na teritoriji Republike Srbije. Za poznata ogranicenja, posebne uslove ili nemogucnost dostave trgovac ce kontaktirati kupca pre slanja.",
           ],
         },
         {
@@ -35,8 +36,8 @@ export default function DeliveryPaymentPage() {
         {
           title: "Karticno placanje",
           paragraphs: [
-            "Karticno placanje je trenutno oznaceno kao uskoro i nije dostupno kupcima.",
-            "Nakon Payspot integracije porudzbina ce se potvrditi i email ce se slati nakon uspesne potvrde placanja.",
+            "Karticno placanje se obavlja preusmeravanjem na zasticenu Payspot stranicu. Podaci platne kartice nisu dostupni nasem sistemu.",
+            "Sva placanja se izvrsavaju u dinarima (RSD). Nakon uspesnog placanja kupac dobija potvrdu na sajtu i email adresu.",
           ],
         },
       ]}

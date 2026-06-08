@@ -21,21 +21,41 @@ type OrderRow = {
   created_at: string;
 };
 
+type PaymentRow = {
+  order_id: string;
+  transaction_id: string | null;
+  authorization_number: string | null;
+  result: string;
+  transaction_date: string | null;
+  masked_pan: string | null;
+  card_brand: string | null;
+};
+
 async function getOrders() {
   const supabase = getSupabaseAdmin();
-  if (!supabase) return [] as OrderRow[];
+  if (!supabase) return { orders: [] as OrderRow[], payments: new Map<string, PaymentRow>() };
 
-  const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
-  if (error) {
-    console.error("Failed to load orders", error);
-    return [];
+  const [{ data: orders, error: ordersError }, { data: payments, error: paymentsError }] = await Promise.all([
+    supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(100),
+    supabase
+      .from("payment_transactions")
+      .select("order_id, transaction_id, authorization_number, result, transaction_date, masked_pan, card_brand"),
+  ]);
+
+  if (ordersError) {
+    console.error("Failed to load orders", ordersError);
+    return { orders: [] as OrderRow[], payments: new Map<string, PaymentRow>() };
   }
+  if (paymentsError) console.error("Failed to load payment transactions", paymentsError);
 
-  return (data ?? []) as OrderRow[];
+  return {
+    orders: (orders ?? []) as OrderRow[],
+    payments: new Map(((payments ?? []) as PaymentRow[]).map((payment) => [payment.order_id, payment])),
+  };
 }
 
 export default async function AdminOrdersPage() {
-  const orders = await getOrders();
+  const { orders, payments } = await getOrders();
 
   return (
     <AdminShell>
@@ -76,6 +96,14 @@ export default async function AdminOrdersPage() {
                 <td className="px-4 py-4 text-xs text-[#6D665B]">
                   <p>{order.payment_method === "kartica" ? "Kartica" : "Pouzecem"}</p>
                   <p>Dostava: {order.delivery_price} RSD</p>
+                  {payments.get(order.id) ? (
+                    <>
+                      <p className="mt-2">Transakcija: {payments.get(order.id)?.transaction_id || "-"}</p>
+                      <p>Autorizacija: {payments.get(order.id)?.authorization_number || "-"}</p>
+                      <p>Rezultat: {payments.get(order.id)?.result}</p>
+                      <p>{[payments.get(order.id)?.card_brand, payments.get(order.id)?.masked_pan].filter(Boolean).join(" ")}</p>
+                    </>
+                  ) : null}
                 </td>
                 <td className="px-4 py-4 text-[#1F2A44]">
                   <p>{order.total} RSD</p>
@@ -85,10 +113,10 @@ export default async function AdminOrdersPage() {
                   <form action={updateOrderStatus} className="flex gap-2">
                     <input type="hidden" name="orderId" value={order.id} />
                     <select name="status" defaultValue={order.status} className="h-9 border border-[#ECE6DD] bg-transparent px-2 text-xs">
+                      {["payment_pending", "paid", "payment_failed"].includes(order.status) ? (
+                        <option value={order.status} disabled>{order.status.replace("_", " ")}</option>
+                      ) : null}
                       <option value="new">New</option>
-                      <option value="payment_pending">Payment pending</option>
-                      <option value="paid">Paid</option>
-                      <option value="payment_failed">Payment failed</option>
                       <option value="confirmed">Confirmed</option>
                       <option value="processing">Processing</option>
                       <option value="packed">Packed</option>

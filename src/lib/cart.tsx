@@ -33,23 +33,35 @@ const CartContext = createContext<CartContextValue | null>(null);
 const storageKey = "apotekar-cart";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window === "undefined") return [];
-
-    const stored = window.localStorage.getItem(storageKey);
-    if (!stored) return [];
-
-    try {
-      return JSON.parse(stored) as CartItem[];
-    } catch {
-      window.localStorage.removeItem(storageKey);
-      return [];
-    }
-  });
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [hasLoadedStorage, setHasLoadedStorage] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    const stored = window.localStorage.getItem(storageKey);
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) setItems(parsed as CartItem[]);
+        } catch {
+          window.localStorage.removeItem(storageKey);
+        }
+      }
+      setHasLoadedStorage(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedStorage) return;
     window.localStorage.setItem(storageKey, JSON.stringify(items));
-  }, [items]);
+  }, [hasLoadedStorage, items]);
 
   const value = useMemo<CartContextValue>(() => {
     const addItem = (product: AddableProduct, quantity = 1) => {

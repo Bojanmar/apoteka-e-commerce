@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { locations } from "@/data/locations";
+import { sendContactMessage } from "@/app/kontakt/actions";
 
 export const metadata: Metadata = {
   title: "Kontakt i lokacije",
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
+  const params = await searchParams;
+
   return (
     <PageShell>
       <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
@@ -73,15 +76,21 @@ export default function ContactPage() {
             <p className="text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6F8F72]">Poruka</p>
             <div className="mx-auto mt-5 max-w-3xl border border-[#ECE6DD] bg-[#FDFCF8] px-5 py-7 shadow-[0_18px_52px_rgba(76,61,43,0.045)] md:px-8 md:py-8">
               <h2 className="text-center text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Posaljite upit.</h2>
-              <form className="mt-6 grid gap-5">
+              <form action={sendContactMessage} className="mt-6 grid gap-5">
+                <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                {params.sent ? <p className="text-center text-sm text-[#315C45]">Poruka je uspesno poslata.</p> : null}
+                {params.error ? <p className="text-center text-sm text-red-700">Poruka nije poslata. Proverite polja ili pokusajte ponovo.</p> : null}
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field id="name" label="Ime i prezime" />
-                  <Field id="email" label="Email" type="email" />
+                  <Field id="name" label="Ime i prezime" required />
+                  <Field id="email" label="Email" type="email" required />
                 </div>
                 <div>
                   <Label htmlFor="message" className="text-sm text-[#1F2A44]">Poruka</Label>
                   <Textarea
                     id="message"
+                    name="message"
+                    required
+                    maxLength={3000}
                     className="mt-2 min-h-36 rounded-none border-x-0 border-b-0 border-t border-[#ECE6DD] bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
                   />
                 </div>
@@ -95,13 +104,16 @@ export default function ContactPage() {
   );
 }
 
-function Field({ id, label, type = "text" }: { id: string; label: string; type?: string }) {
+function Field({ id, label, type = "text", required = false }: { id: string; label: string; type?: string; required?: boolean }) {
   return (
     <div>
       <Label htmlFor={id} className="text-sm text-[#1F2A44]">{label}</Label>
       <Input
         id={id}
+        name={id}
         type={type}
+        required={required}
+        maxLength={type === "email" ? 160 : 120}
         className="mt-2 h-12 rounded-none border-x-0 border-b-0 border-t border-[#ECE6DD] bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
       />
     </div>

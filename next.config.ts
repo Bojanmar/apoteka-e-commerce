@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -36,9 +39,9 @@ const nextConfig: NextConfig = {
           "default-src 'self'",
           "base-uri 'self'",
           "frame-ancestors 'none'",
-          "form-action 'self'",
+          "form-action 'self' https://test.nsgway.rs:50009 https://www.nsgway.rs:50010",
           "object-src 'none'",
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+          `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob: https:",
           "font-src 'self' data:",

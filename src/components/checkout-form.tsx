@@ -1,4 +1,5 @@
 import { CreditCard, MapPin, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ export function CheckoutForm({ error }: { error?: string }) {
 
   return (
     <form id="checkout-form" action={createOrder} className="grid gap-5 md:gap-6">
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       {error ? (
         <div className="border border-[#B8892F]/35 bg-[#FFF8EA] px-4 py-3 text-sm leading-6 text-[#7A4F12] shadow-[0_14px_34px_rgba(76,61,43,0.04)]">
           Proverite obavezna polja: ime, telefon, email, adresu i grad.
@@ -88,6 +90,17 @@ export function CheckoutForm({ error }: { error?: string }) {
           <BillingOption label="Koristi drugu adresu za placanje" value="different" badge="Uskoro" disabled />
         </div>
       </CheckoutSection>
+
+      <label className="flex cursor-pointer items-start gap-3 border border-[#D8D1C6] bg-[#FDFCF8] px-4 py-4 text-sm leading-6 text-[#586173]">
+        <input name="termsAccepted" type="checkbox" required className="mt-1 h-4 w-4 accent-[#1F2A44]" />
+        <span>
+          Saglasan/a sam sa{" "}
+          <Link href="/uslovi-kupovine" target="_blank" className="font-medium text-[#1F2A44] underline underline-offset-3">
+            Uslovima kupovine
+          </Link>{" "}
+          i potvrdjujem porudzbinu sa obavezom placanja.
+        </span>
+      </label>
     </form>
   );
 }

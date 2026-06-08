@@ -30,6 +30,20 @@ export default function ReturnsPage() {
           ],
         },
         {
+          title: "Povracaj karticnog placanja",
+          paragraphs: [
+            "Kod porudzbine placene karticom, odobren povracaj sredstava izvrsava se iskljucivo na racun kartice kojom je izvrseno originalno placanje.",
+            "Rok obrade povracaja zavisi od banke i karticne organizacije. Trgovac ce kupcu dostaviti potvrdu o pokrenutom povracaju.",
+          ],
+        },
+        {
+          title: "Odustanak od kupovine",
+          paragraphs: [
+            "Kupac moze podneti izjavu o odustanku u skladu sa vazecim propisima, uz uvazavanje zakonskih izuzetaka za robu koja zbog svoje prirode, zdravlja ili higijenskih razloga nije podobna za vracanje.",
+            "Obrazac za odustanak dostupan je na posebnoj stranici sajta i moze se poslati na kontakt email trgovca.",
+          ],
+        },
+        {
           title: "Ostecena posiljka",
           paragraphs: [
             "Ako je posiljka vidno ostecena prilikom preuzimanja, kupac treba da sacuva ambalazu i odmah obavesti apoteku.",

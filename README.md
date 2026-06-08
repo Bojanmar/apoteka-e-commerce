@@ -45,6 +45,38 @@ ORDER_DELIVERY_DAYS="1-3 radna dana"
 PAYSPOT_ENABLED=false
 ```
 
+Payspot UPC test integration:
+
+```bash
+PAYSPOT_ENV=test
+PAYSPOT_COMPANY_ID=<provided-by-payspot>
+PAYSPOT_SECRET_KEY=<submit-hash-secret>
+PAYSPOT_CALLBACK_SECRET=<callback-hash-secret>
+PAYSPOT_TERMINAL_ID=<provided-by-payspot-if-required>
+NEXT_PUBLIC_SITE_URL=https://apoteka-e-commerce.vercel.app
+```
+
+Test callback URL:
+
+```text
+https://apoteka-e-commerce.vercel.app/api/payspot/callback
+```
+
+Keep `PAYSPOT_ENABLED=false` until the Payspot credentials are configured, the latest
+`supabase/schema.sql` migration is applied, and the callback flow is verified.
+
+Merchant details shown in the terms and payment confirmation:
+
+```bash
+MERCHANT_LEGAL_NAME="Apotekarska ustanova Kalitea Plus"
+MERCHANT_ADDRESS="Kosut Lajosa 14a, Nova Crnja"
+MERCHANT_ACTIVITY_CODE=4773
+MERCHANT_REGISTRATION_NUMBER=26002460
+MERCHANT_PIB=115592494
+MERCHANT_PHONE="+381 23 815 105"
+MERCHANT_EMAIL=apotekaronline@gmail.com
+```
+
 Order email settings:
 
 ```bash
@@ -56,7 +88,7 @@ SMTP_FROM="Apoteka Kalitea <apotekaronline@gmail.com>"
 PHARMACY_ORDER_EMAIL=apotekaronline@gmail.com
 ```
 
-Card payment stays disabled until Payspot documentation and credentials are added.
+Card payment stays disabled until Payspot credentials are added and the full test flow is approved.
 
 ## Phabis batch sync
 

@@ -2,10 +2,11 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-const cookieName = "apotekar-admin";
+const cookieName = process.env.NODE_ENV === "production" ? "__Host-apotekar-admin" : "apotekar-admin";
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const maxLoginAttempts = 5;
 const loginWindowMs = 15 * 60 * 1000;
+const sessionDurationSeconds = 60 * 60 * 8;
 
 function getAdminSecret() {
   return process.env.ADMIN_AUTH_SECRET || process.env.ADMIN_PASSWORD || "";
@@ -20,7 +21,7 @@ function sign(value: string) {
 }
 
 function createToken() {
-  const value = "admin";
+  const value = `admin:${Math.floor(Date.now() / 1000)}`;
   return `${value}.${sign(value)}`;
 }
 
@@ -29,6 +30,12 @@ function isValidToken(token?: string) {
   if (!token) return false;
   const [value, signature] = token.split(".");
   if (!value || !signature) return false;
+  const [role, issuedAtValue] = value.split(":");
+  const issuedAt = Number(issuedAtValue);
+  const now = Math.floor(Date.now() / 1000);
+  if (role !== "admin" || !Number.isFinite(issuedAt) || issuedAt > now + 60 || now - issuedAt > sessionDurationSeconds) {
+    return false;
+  }
 
   const expected = sign(value);
   const signatureBuffer = Buffer.from(signature);
@@ -58,7 +65,7 @@ export async function setAdminSession() {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 8,
+    maxAge: sessionDurationSeconds,
     path: "/",
   });
 }
@@ -71,8 +78,9 @@ export async function clearAdminSession() {
 export function isPasswordValid(password: string) {
   if (!isAdminAuthConfigured()) return false;
 
-  const expected = process.env.ADMIN_PASSWORD;
-  return password === expected;
+  const receivedBuffer = Buffer.from(password);
+  const expectedBuffer = Buffer.from(process.env.ADMIN_PASSWORD ?? "");
+  return receivedBuffer.length === expectedBuffer.length && timingSafeEqual(receivedBuffer, expectedBuffer);
 }
 
 export function isAdminLoginLocked(identifier: string) {
