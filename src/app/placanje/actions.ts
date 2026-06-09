@@ -5,7 +5,7 @@ import { getActiveCatalogSource } from "@/lib/catalog-settings";
 import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
 import { createOrderAccessToken } from "@/lib/order-access";
 import { getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
-import { getKalbiotikUnitPrice, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
+import { getKalbiotikUnitPrice, isKalbiotikQuantityAllowed, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type SubmittedCartItem = {
@@ -97,7 +97,9 @@ export async function createOrder(formData: FormData) {
       }
 
       const safeQuantity = Math.min(quantity, Math.floor(Number(product.stock)), MAX_ITEM_QUANTITY);
-      if (safeQuantity <= 0) return null;
+      if (safeQuantity <= 0 || (product.id === KALBIOTIK_PRODUCT_ID && !isKalbiotikQuantityAllowed(safeQuantity))) {
+        return null;
+      }
 
       const price =
         product.id === KALBIOTIK_PRODUCT_ID

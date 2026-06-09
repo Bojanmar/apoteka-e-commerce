@@ -6,6 +6,7 @@ import { Minus, Plus, X } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageShell } from "@/components/page-shell";
 import { useCart } from "@/lib/cart";
+import { KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
@@ -49,15 +50,24 @@ export default function CartPage() {
                             <h2 className="mt-2 text-lg font-light leading-tight tracking-[-0.02em] text-[#1F2A44]">{item.name}</h2>
                           </Link>
                           <p className="mt-2 text-sm text-[#6D665B]">{item.category}</p>
-                          <div className="mt-5 inline-flex items-center border border-[#ECE6DD] bg-[#FDFCF8]">
-                            <button type="button" onClick={() => decrementItem(item.id)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Smanji kolicinu">
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="grid h-9 min-w-10 place-items-center text-sm text-[#1F2A44]">{item.quantity}</span>
-                            <button type="button" onClick={() => addItem(item)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Povecaj kolicinu">
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
+                          {item.id === KALBIOTIK_PRODUCT_ID ? (
+                            <Link
+                              href="/kalbiotik-probiotik"
+                              className="mt-5 inline-flex h-9 items-center border border-[#ECE6DD] bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] transition hover:border-[#1F2A44]"
+                            >
+                              Promeni paket
+                            </Link>
+                          ) : (
+                            <div className="mt-5 inline-flex items-center border border-[#ECE6DD] bg-[#FDFCF8]">
+                              <button type="button" onClick={() => decrementItem(item.id)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Smanji kolicinu">
+                                <Minus className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="grid h-9 min-w-10 place-items-center text-sm text-[#1F2A44]">{item.quantity}</span>
+                              <button type="button" onClick={() => addItem(item)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Povecaj kolicinu">
+                                <Plus className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                         <div className="col-span-2 flex items-start justify-between gap-4 md:col-span-1 md:min-w-[150px] md:flex-col md:items-end">
                           <p className="text-sm text-[#1F2A44]">{formatter.format(item.price * item.quantity)} RSD</p>
