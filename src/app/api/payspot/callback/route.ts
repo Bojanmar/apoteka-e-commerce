@@ -9,6 +9,22 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
+export async function GET() {
+  return Response.json(
+    {
+      success: true,
+      service: "payspot-callback",
+      status: "ready",
+      callbackMethod: "POST",
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}
+
 export async function POST(request: Request) {
   let raw: Record<string, unknown>;
   try {
