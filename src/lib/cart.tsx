@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Product } from "@/types";
+import { getKalbiotikUnitPrice, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 
 export type CartItem = {
   id: string;
@@ -69,19 +70,40 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const existing = current.find((item) => item.id === product.id);
 
         if (existing) {
-          return current.map((item) =>
-            item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
-          );
+          return current.map((item) => {
+            if (item.id !== product.id) return item;
+            const nextQuantity = item.quantity + quantity;
+            return {
+              ...item,
+              quantity: nextQuantity,
+              price: item.id === KALBIOTIK_PRODUCT_ID ? getKalbiotikUnitPrice(nextQuantity) : item.price,
+            };
+          });
         }
 
-        return [...current, { ...product, quantity }];
+        return [
+          ...current,
+          {
+            ...product,
+            quantity,
+            price: product.id === KALBIOTIK_PRODUCT_ID ? getKalbiotikUnitPrice(quantity) : product.price,
+          },
+        ];
       });
     };
 
     const decrementItem = (id: string) => {
       setItems((current) =>
         current
-          .map((item) => (item.id === id ? { ...item, quantity: item.quantity - 1 } : item))
+          .map((item) => {
+            if (item.id !== id) return item;
+            const nextQuantity = item.quantity - 1;
+            return {
+              ...item,
+              quantity: nextQuantity,
+              price: item.id === KALBIOTIK_PRODUCT_ID ? getKalbiotikUnitPrice(nextQuantity) : item.price,
+            };
+          })
           .filter((item) => item.quantity > 0)
       );
     };
