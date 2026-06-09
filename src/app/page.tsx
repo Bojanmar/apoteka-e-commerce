@@ -186,7 +186,7 @@ function DeliveryCard() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#FDFCF8]">Brza online porudžbina</p>
-        <h2 className="mt-0.5 text-sm font-light leading-5">Dostava i stručno savetovanje bez buke.</h2>
+        <h2 className="mt-0.5 text-sm font-light leading-5">Dostava i stručno savetovanje na jednom mestu.</h2>
       </div>
       <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
