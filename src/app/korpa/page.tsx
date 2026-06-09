@@ -11,7 +11,7 @@ const formatter = new Intl.NumberFormat("sr-RS");
 
 export default function CartPage() {
   const { items, subtotal, decrementItem, addItem, removeItem } = useCart();
-  const delivery = items.length ? 390 : 0;
+  const delivery = items.length ? 400 : 0;
   const total = subtotal + delivery;
 
   return (

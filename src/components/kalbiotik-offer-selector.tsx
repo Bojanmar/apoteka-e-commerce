@@ -16,6 +16,7 @@ type OfferOption = {
   label: string;
   capsules: number;
   packs: number;
+  total: number;
   badge?: string;
   bullets: string[];
 };
@@ -26,26 +27,29 @@ const formatter = new Intl.NumberFormat("sr-RS", {
 
 const options: OfferOption[] = [
   {
-    id: "1-month",
-    label: "1 mesec",
+    id: "1-pack",
+    label: "Jedno pakovanje",
+    capsules: 10,
+    packs: 1,
+    total: 590,
+    bullets: ["1 pakovanje Kalbiotik SB 10 kapsula", "Praktican izbor za probu"],
+  },
+  {
+    id: "3-packs",
+    label: "Mesecna terapija",
     capsules: 30,
     packs: 3,
-    bullets: ["3 pakovanja Kalbiotik SB 10 kapsula", "Rutina za 30 dana"],
-  },
-  {
-    id: "3-months",
-    label: "3 meseca",
-    capsules: 90,
-    packs: 9,
+    total: 1590,
     badge: "Najcesci izbor",
-    bullets: ["9 pakovanja Kalbiotik SB 10 kapsula", "Plan za 90 dana", "Manje ponavljanja porudzbine"],
+    bullets: ["3 pakovanja Kalbiotik SB 10 kapsula", "Rutina za 30 dana", "Usteda 180 RSD"],
   },
   {
-    id: "6-months",
-    label: "6 meseci",
-    capsules: 180,
-    packs: 18,
-    bullets: ["18 pakovanja Kalbiotik SB 10 kapsula", "Plan za 180 dana", "Prakticno za porodicnu zalihu"],
+    id: "6-packs",
+    label: "Sest pakovanja",
+    capsules: 60,
+    packs: 6,
+    total: 2790,
+    bullets: ["6 pakovanja Kalbiotik SB 10 kapsula", "Plan za 60 dana", "Usteda 750 RSD"],
   },
 ];
 
@@ -62,14 +66,14 @@ export function KalbiotikOfferSelector({ product, className }: { product: Kalbio
       name: product.name,
       brand: product.brand,
       category: product.category,
-      price: product.price,
+      price: selected.total / selected.packs,
       oldPrice: product.oldPrice,
       image: product.image,
     }),
-    [product]
+    [product, selected]
   );
 
-  const total = selected.packs * product.price;
+  const total = selected.total;
   const pricePerCapsule = total / selected.capsules;
   const hasKalbiotikInCart = items.some((item) => item.id === product.id);
 
@@ -92,14 +96,14 @@ export function KalbiotikOfferSelector({ product, className }: { product: Kalbio
           <h2 className="mt-1 text-2xl font-medium tracking-[-0.04em] text-[#1F2A44]">Izaberi paket</h2>
         </div>
         <p className="text-right text-sm text-[#6D665B]">
-          1 pakovanje: <span className="font-medium text-[#1F2A44]">{formatter.format(product.price)} RSD</span>
+          1 pakovanje: <span className="font-medium text-[#1F2A44]">590 RSD</span>
         </p>
       </div>
 
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {options.map((option) => {
           const isSelected = option.id === selected.id;
-          const optionTotal = option.packs * product.price;
+          const optionTotal = option.total;
           const optionUnit = optionTotal / option.capsules;
 
           return (

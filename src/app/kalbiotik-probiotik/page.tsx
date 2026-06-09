@@ -8,15 +8,16 @@ import type { LucideIcon } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { KalbiotikOfferSelector } from "@/components/kalbiotik-offer-selector";
 import { getCatalogCategorySummaries } from "@/lib/catalog";
+import { KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 
 const productImage = "/kalbiotik-box.png";
 const kalbiotikProduct = {
-  id: "ae364a13-9297-467c-a736-b31c6a35bb93",
+  id: KALBIOTIK_PRODUCT_ID,
   slug: "kalbiotik-sb-10-caps",
   name: "Kalbiotik SB 10 kapsula",
   brand: "Kalbiotik SB",
   category: "KALBIOTIK SB",
-  price: 395.83,
+  price: 590,
   available: true,
   image: productImage,
 };

@@ -4,6 +4,7 @@ import { products as mockProducts } from "@/data/products";
 import { getActiveCatalogSource, type CatalogSource } from "@/lib/catalog-settings";
 import { getPostgresClient, getPostgresStatus } from "@/lib/postgres";
 import { getSupabaseAdminKey, getSupabaseAdminStatus, isSupabaseConfigured } from "@/lib/supabase-admin";
+import { KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 
 type ProductRow = {
   id: string;
@@ -117,10 +118,13 @@ function isCatalogSystemCategory(value: string | null | undefined) {
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
   const salePrice = Number(metadata?.sale_price ?? 0);
-  const regularPrice = Number(row.price);
+  const regularPrice = row.id === KALBIOTIK_PRODUCT_ID ? 590 : Number(row.price);
   const hasSale = isSaleActive(metadata) && salePrice < regularPrice;
   const title = metadata?.custom_title || row.name;
-  const category = normalizeCategoryName(metadata?.featured_section || row.category) || "APOTEKA";
+  const category =
+    row.id === KALBIOTIK_PRODUCT_ID
+      ? "KALBIOTIK SB"
+      : normalizeCategoryName(metadata?.featured_section || row.category) || "APOTEKA";
   const description = metadata?.custom_description || row.description || "";
   const price = hasSale ? salePrice : regularPrice;
   const saleSavings = hasSale ? Math.max(regularPrice - salePrice, 0) : 0;
@@ -129,7 +133,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     id: row.id,
     slug: row.slug,
     name: title,
-    brand: row.manufacturer || "Apotekar",
+    brand: row.id === KALBIOTIK_PRODUCT_ID ? "Kalbiotik SB" : row.manufacturer || "Apotekar",
     category,
     description,
     price,
@@ -494,10 +498,10 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
         from products p
         left join product_ecommerce_metadata m on m.product_id = p.id
         where
-          p.source = ${activeSource}
+          (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
           and p.price > 0
-          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858)
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
       `;
@@ -557,10 +561,10 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
         from products p
         left join product_ecommerce_metadata m on m.product_id = p.id
         where
-          p.source = ${activeSource}
+          (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
           and p.price > 0
-          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858)
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
           and p.category is not null
           and p.category <> 'NELEK'

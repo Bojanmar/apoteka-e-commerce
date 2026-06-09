@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
-export function CartSummary({ checkout = false, deliveryPrice = 390 }: { checkout?: boolean; deliveryPrice?: number }) {
+export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkout?: boolean; deliveryPrice?: number }) {
   const { subtotal, count, items } = useCart();
   const delivery = count > 0 ? deliveryPrice : 0;
   const total = subtotal + delivery;

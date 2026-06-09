@@ -5,6 +5,7 @@ import { getActiveCatalogSource } from "@/lib/catalog-settings";
 import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
 import { createOrderAccessToken } from "@/lib/order-access";
 import { getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
+import { getKalbiotikUnitPrice, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type SubmittedCartItem = {
@@ -81,8 +82,9 @@ export async function createOrder(formData: FormData) {
       const quantity = quantityByProductId.get(product.id) ?? 0;
       const productMetadata = metadataByProductId.get(product.id);
       const isValidSource =
-        product.source === activeSource &&
-        (activeSource === "wordpress" || (product.phabis_id && product.phabis_article_type_code === 2858));
+        product.id === KALBIOTIK_PRODUCT_ID ||
+        (product.source === activeSource &&
+          (activeSource === "wordpress" || (product.phabis_id && product.phabis_article_type_code === 2858)));
 
       if (
         !isValidSource ||
@@ -97,7 +99,10 @@ export async function createOrder(formData: FormData) {
       const safeQuantity = Math.min(quantity, Math.floor(Number(product.stock)), MAX_ITEM_QUANTITY);
       if (safeQuantity <= 0) return null;
 
-      const price = getCheckoutPrice(product, productMetadata);
+      const price =
+        product.id === KALBIOTIK_PRODUCT_ID
+          ? getKalbiotikUnitPrice(safeQuantity)
+          : getCheckoutPrice(product, productMetadata);
 
       return {
         product,

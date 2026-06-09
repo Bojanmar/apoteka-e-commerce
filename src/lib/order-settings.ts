@@ -1,4 +1,4 @@
-export const DEFAULT_DELIVERY_PRICE = 390;
+export const DEFAULT_DELIVERY_PRICE = 400;
 export const DEFAULT_DELIVERY_DAYS = "1-3 radna dana";
 
 export function getDeliveryPrice() {

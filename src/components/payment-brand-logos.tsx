@@ -16,6 +16,20 @@ export function PaymentBrandLogos({
         height={42}
         className="h-auto w-[240px] max-w-full"
       />
+      <Image
+        src="/payments/apple-pay-mark.svg"
+        alt="Apple Pay"
+        width={100}
+        height={40}
+        className="h-8 w-auto"
+      />
+      <Image
+        src="/payments/google-pay-mark.svg"
+        alt="Google Pay"
+        width={100}
+        height={40}
+        className="h-8 w-auto"
+      />
       {showSecurity ? (
         <>
           <Image
