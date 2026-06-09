@@ -37,8 +37,8 @@ export default function TermsPage() {
         {
           title: "Cene i dostupnost",
           paragraphs: [
-            "Phabis sistem je izvor istine za osnovne podatke, redovnu cenu i lager proizvoda.",
-            "Webshop akcijske cene, opisi, slike i vidljivost proizvoda uredjuju se kroz admin panel.",
+            "Sve cene na sajtu iskazane su u dinarima (RSD) i ukljucuju PDV.",
+            "Dostupnost proizvoda i konacan iznos porudzbine proveravaju se prilikom potvrde kupovine. Ako poruceni proizvod vise nije dostupan, kupac ce biti blagovremeno obavesten.",
           ],
         },
         {

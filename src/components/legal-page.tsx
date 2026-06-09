@@ -1,4 +1,5 @@
 import { PageShell } from "@/components/page-shell";
+import type { ReactNode } from "react";
 
 type LegalSection = {
   title: string;
@@ -9,11 +10,13 @@ export function LegalPage({
   eyebrow,
   title,
   intro,
+  action,
   sections,
 }: {
   eyebrow: string;
   title: string;
   intro: string;
+  action?: ReactNode;
   sections: LegalSection[];
 }) {
   return (
@@ -23,6 +26,7 @@ export function LegalPage({
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">{eyebrow}</p>
           <h1 className="mt-4 text-4xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">{title}</h1>
           <p className="mt-5 max-w-3xl text-base leading-8 text-[#6D665B]">{intro}</p>
+          {action ? <div className="mt-6">{action}</div> : null}
 
           <div className="mt-8 divide-y divide-[#ECE6DD] border-y border-[#ECE6DD] bg-[#FDFCF8]">
             {sections.map((section) => (
