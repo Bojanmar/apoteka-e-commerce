@@ -2,6 +2,7 @@ import { CreditCard, MapPin, PackageCheck, Truck, UserRound, WalletCards } from 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
+import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -82,6 +83,7 @@ export function CheckoutForm({ error }: { error?: string }) {
             disabled={!payspotEnabled}
           />
         </div>
+        <PaymentBrandLogos showSecurity className="mt-4" />
       </CheckoutSection>
 
       <CheckoutSection icon={MapPin} title="Adresa placanja">

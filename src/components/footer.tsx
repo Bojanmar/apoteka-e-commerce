@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
 import { categories } from "@/data/categories";
+import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 
 function toTitleCase(value: string) {
   return value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -63,7 +64,7 @@ export function Footer() {
       <div className="border-t border-[#E7D7B9] px-5 py-4 text-[11px] leading-5 text-[#7A746B] md:px-4 md:py-5 md:text-xs">
         <div className="mx-auto flex max-w-[1480px] items-center justify-center gap-3 md:justify-between">
           <p className="text-center md:text-left">Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
-          <p className="hidden text-center text-[#586173] md:block">Kartice: Visa, Mastercard, Maestro i DinaCard</p>
+          <PaymentBrandLogos className="justify-center md:justify-start" />
           <Link
             href="/admin"
             aria-label="Admin pristup"

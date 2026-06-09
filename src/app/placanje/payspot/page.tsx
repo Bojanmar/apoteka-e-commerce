@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { PayspotAutoSubmit } from "@/components/payspot-auto-submit";
+import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { PageShell } from "@/components/page-shell";
 import { getPublicOrderWithItems } from "@/lib/orders";
 import { getPayspotSubmitFields, isPayspotConfigured } from "@/lib/payspot";
@@ -36,11 +38,19 @@ export default async function PayspotSubmitPage({
     <PageShell>
       <section className="bg-[#FBF8F4] px-4 py-16 md:px-6 md:py-24">
         <div className="mx-auto max-w-xl border border-[#ECE6DD] bg-[#FDFCF8] p-7 text-center shadow-[0_18px_52px_rgba(76,61,43,0.06)] md:p-10">
+          <Image
+            src="/payments/payspot-logo.svg"
+            alt="Payspot"
+            width={1205}
+            height={448}
+            className="mx-auto h-12 w-auto"
+          />
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Sigurno placanje</p>
           <h1 className="mt-4 text-3xl font-light tracking-[-0.05em] text-[#1F2A44]">Preusmeravamo vas na Payspot.</h1>
           <p className="mt-4 text-sm leading-7 text-[#6D665B]">
             Podatke platne kartice unosite iskljucivo na zasticenoj Payspot stranici. Ti podaci nisu dostupni nasem sistemu.
           </p>
+          <PaymentBrandLogos showSecurity className="mt-6 justify-center" />
 
           <form method="post" action={submit.action} className="mt-7">
             {Object.entries(submit.fields).map(([name, value]) => (

@@ -1,4 +1,5 @@
 import { LegalPage } from "@/components/legal-page";
+import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { getDeliveryDays, getDeliveryPrice } from "@/lib/order-settings";
 
 export const metadata = {
@@ -17,6 +18,7 @@ export default function DeliveryPaymentPage() {
       eyebrow="Dostava"
       title="Dostava i placanje"
       intro="Trenutno je aktivno placanje pouzecem, dok ce karticno placanje biti dodato nakon Payspot integracije."
+      action={<PaymentBrandLogos showSecurity />}
       sections={[
         {
           title: "Dostava",
