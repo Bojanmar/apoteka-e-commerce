@@ -59,17 +59,28 @@ export default async function Home() {
           </div>
 
           <aside className="hidden min-w-0 xl:block xl:self-start">
-            <CurrentProducts products={currentProducts} />
-            <div className="mt-6">
-              <DeliveryCard />
-            </div>
-            <div className="mt-12">
-              <EducationSection />
-            </div>
+            <DesktopEditorialPanel products={currentProducts} />
           </aside>
         </div>
       </div>
     </PageShell>
+  );
+}
+
+function DesktopEditorialPanel({ products }: { products: Product[] }) {
+  return (
+    <div className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38">
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-24 bg-[#B8892F]" />
+      <div className="px-5 py-6">
+        <CurrentProducts products={products} embedded />
+      </div>
+      <div className="border-y border-[#D7C9B7] bg-[#FDFCF8]/72 px-5">
+        <DeliveryCard embedded />
+      </div>
+      <div className="px-5 py-6">
+        <EducationSection embedded />
+      </div>
+    </div>
   );
 }
 
@@ -134,10 +145,10 @@ function HeroSection() {
   );
 }
 
-function CurrentProducts({ products, compact = false }: { products: Product[]; compact?: boolean }) {
+function CurrentProducts({ products, compact = false, embedded = false }: { products: Product[]; compact?: boolean; embedded?: boolean }) {
   return (
-    <section className={cn("relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38", compact ? "py-5" : "min-h-[368px] py-6")}>
-      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+    <section className={cn("relative", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38", compact ? "py-5" : embedded ? "" : "min-h-[368px] py-6")}>
+      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izdvojena ponuda</p>
@@ -187,10 +198,10 @@ function HorizontalProduct({ product, compact = false }: { product: Product; com
   );
 }
 
-function DeliveryCard() {
+function DeliveryCard({ embedded = false }: { embedded?: boolean } = {}) {
   return (
-    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-5">
-      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+    <section className={cn("relative flex items-center gap-4 py-5", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38")}>
+      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
       <span className="grid h-10 w-10 shrink-0 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#B8892F]">
         <Truck className="h-4.5 w-4.5" />
       </span>
@@ -252,10 +263,10 @@ function BestsellerCard({ product }: { product: Product }) {
   );
 }
 
-function EducationSection() {
+function EducationSection({ embedded = false }: { embedded?: boolean } = {}) {
   return (
-    <section className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6">
-      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+    <section className={cn("relative", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6")}>
+      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izbor farmaceuta</p>
