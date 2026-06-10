@@ -45,9 +45,9 @@ export default async function Home() {
       <div className="bg-[#FBF8F4] px-3 md:px-6">
         <div className="mx-auto w-full max-w-[calc(100vw-1.5rem)] py-5 md:max-w-[1480px] md:py-6">
           <HeroSection />
-          <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1.9fr)_minmax(350px,0.8fr)] xl:items-start">
+          <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,2.45fr)_minmax(350px,0.8fr)] xl:items-stretch">
             <BestSellers products={bestSellers} />
-            <aside className="min-w-0">
+            <aside className="flex min-w-0 flex-col">
               <DeliveryCard />
               <EducationSection />
             </aside>
@@ -121,7 +121,7 @@ function HeroSection() {
 
 function DeliveryCard() {
   return (
-    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-5">
+    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-5 xl:min-h-[112px]">
       <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <span className="grid h-10 w-10 shrink-0 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#B8892F]">
         <Truck className="h-4.5 w-4.5" />
@@ -142,7 +142,7 @@ function DeliveryCard() {
 
 function BestSellers({ products }: { products: Product[] }) {
   return (
-    <section className="border-b border-[#D7C9B7] bg-transparent py-7">
+    <section className="flex min-w-0 flex-col border-y border-[#D7C9B7] bg-transparent py-7">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <h2 className="min-w-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] sm:text-[12px] sm:tracking-[0.24em]">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -150,7 +150,7 @@ function BestSellers({ products }: { products: Product[] }) {
           <span className="hidden sm:inline">Pogledajte sve</span>
         </Link>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3">
+      <div className="mt-6 grid flex-1 gap-3 sm:grid-cols-2 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
         {products.length ? products.map((product) => <BestsellerCard key={product.id} product={product} />) : <EmptyProducts />}
       </div>
     </section>
@@ -159,22 +159,22 @@ function BestSellers({ products }: { products: Product[] }) {
 
 function BestsellerCard({ product }: { product: Product }) {
   return (
-    <article className="group/card grid grid-cols-[112px_1fr] gap-3 border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72] sm:block">
-      <div className="relative grid min-h-[132px] place-items-center overflow-hidden bg-transparent sm:aspect-[0.92] sm:min-h-0">
+    <article className="group/card grid grid-cols-[112px_1fr] gap-3 border border-[#ECE6DD] bg-transparent p-2 shadow-[0_12px_28px_rgba(31,42,68,0.035)] transition duration-200 ease-out hover:border-[#6F8F72] sm:block">
+      <div className="relative grid min-h-[132px] place-items-center overflow-hidden bg-transparent sm:aspect-[0.94] sm:min-h-0">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid min-h-9 min-w-[82px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[96px] w-full p-2 group-hover/card:scale-[1.03] sm:h-[116px] sm:p-3 md:h-[142px] md:p-4" />
+        <ProductImage product={product} className="h-[96px] w-full p-2 group-hover/card:scale-[1.03] sm:h-[108px] sm:p-3 md:h-[122px] md:p-3 xl:h-[104px]" />
       </div>
       <div className="flex min-w-0 flex-col justify-center py-2 sm:block sm:pt-3">
         <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
-        <h3 className="mt-2 line-clamp-2 text-[13px] font-light leading-5 text-[#1F2A44] sm:min-h-9">{product.name}</h3>
+        <h3 className="mt-2 line-clamp-2 text-[12px] font-light leading-[1.4] text-[#1F2A44] sm:min-h-9">{product.name}</h3>
         <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.unitPrice || product.category}</p>
         <div className="mt-3 flex items-end justify-between gap-2 sm:mt-3">
           <div>
-            <p className="text-[13px] font-medium text-[#1F2A44] md:text-sm">{formatter.format(product.price)} RSD</p>
+            <p className="text-[12px] font-medium text-[#1F2A44] md:text-[13px]">{formatter.format(product.price)} RSD</p>
             {product.oldPrice ? <p className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
           </div>
           <AddToCartButton product={product} compact />
@@ -186,7 +186,7 @@ function BestsellerCard({ product }: { product: Product }) {
 
 function EducationSection() {
   return (
-    <section className="relative mt-8 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-6 xl:mt-6">
+    <section className="relative mt-8 flex-1 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-6 xl:mt-6">
       <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <div className="flex items-start justify-between gap-4">
         <div>
