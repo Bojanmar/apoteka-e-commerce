@@ -166,7 +166,7 @@ function BestsellerCard({ product }: { product: Product }) {
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[96px] w-full p-2 group-hover/card:scale-[1.03] sm:h-[108px] sm:p-3 md:h-[122px] md:p-3 xl:h-[104px]" />
+        <ProductImage product={product} className="h-[110px] w-full p-1 group-hover/card:scale-[1.03] sm:h-[132px] sm:p-2 md:h-[148px] md:p-2 xl:h-[138px] xl:p-1.5" />
       </div>
       <div className="flex min-w-0 flex-col justify-center py-2 sm:block sm:pt-3">
         <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
