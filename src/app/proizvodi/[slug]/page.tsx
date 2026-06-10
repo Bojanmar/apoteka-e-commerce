@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </nav>
 
           <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(360px,0.76fr)_minmax(0,1.24fr)] lg:items-stretch lg:gap-14">
-            <div className="relative grid min-h-[320px] place-items-center overflow-hidden border border-[#E7DED1] bg-[#F1EBE1] p-5 md:min-h-[400px] md:p-6 lg:h-full">
+            <div className="relative grid min-h-[320px] place-items-center overflow-hidden border border-[#E7DED1] bg-white p-5 md:min-h-[400px] md:p-6 lg:h-full">
               <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[8%] h-20 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.13),transparent_66%)] blur-2xl" />
               {product.image ? (
                 <Image
@@ -107,7 +107,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent_0%,#000_14%,#000_86%,transparent_100%),linear-gradient(to_bottom,transparent_0%,#000_14%,#000_86%,transparent_100%)]"
+                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)]"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
