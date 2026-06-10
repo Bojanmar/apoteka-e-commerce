@@ -107,7 +107,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)]"
+                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)] [mask-image:radial-gradient(ellipse_78%_78%_at_center,#000_62%,rgba(0,0,0,0.9)_76%,transparent_100%)]"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
