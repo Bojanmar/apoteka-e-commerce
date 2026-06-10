@@ -45,10 +45,12 @@ export default async function Home() {
       <div className="bg-[#FBF8F4] px-3 md:px-6">
         <div className="mx-auto w-full max-w-[calc(100vw-1.5rem)] py-5 md:max-w-[1480px] md:py-6">
           <HeroSection />
-          <BestSellers products={bestSellers} />
-          <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(300px,0.72fr)_minmax(0,1.28fr)] xl:items-start">
-            <DeliveryCard />
-            <EducationSection />
+          <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1.9fr)_minmax(350px,0.8fr)] xl:items-start">
+            <BestSellers products={bestSellers} />
+            <aside className="min-w-0">
+              <DeliveryCard />
+              <EducationSection />
+            </aside>
           </div>
         </div>
       </div>
@@ -119,7 +121,7 @@ function HeroSection() {
 
 function DeliveryCard() {
   return (
-    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-5">
+    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-5">
       <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <span className="grid h-10 w-10 shrink-0 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#B8892F]">
         <Truck className="h-4.5 w-4.5" />
@@ -140,7 +142,7 @@ function DeliveryCard() {
 
 function BestSellers({ products }: { products: Product[] }) {
   return (
-    <section className="mt-6 border-b border-[#D7C9B7] bg-transparent py-7">
+    <section className="border-b border-[#D7C9B7] bg-transparent py-7">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <h2 className="min-w-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] sm:text-[12px] sm:tracking-[0.24em]">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
@@ -148,7 +150,7 @@ function BestSellers({ products }: { products: Product[] }) {
           <span className="hidden sm:inline">Pogledajte sve</span>
         </Link>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3">
         {products.length ? products.map((product) => <BestsellerCard key={product.id} product={product} />) : <EmptyProducts />}
       </div>
     </section>
@@ -184,7 +186,7 @@ function BestsellerCard({ product }: { product: Product }) {
 
 function EducationSection() {
   return (
-    <section className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6">
+    <section className="relative mt-8 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 px-5 py-6 xl:mt-6">
       <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <div className="flex items-start justify-between gap-4">
         <div>
