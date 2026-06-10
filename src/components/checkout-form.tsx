@@ -1,8 +1,7 @@
-import { Banknote, Check, CreditCard, MapPin, PackageCheck, ShieldCheck, Truck, UserRound, WalletCards } from "lucide-react";
+import { Banknote, Check, CreditCard, MapPin, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
-import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,7 +35,7 @@ export function CheckoutForm({ error }: { error?: string }) {
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
           <Field label="Adresa" placeholder="Ulica i broj" className="md:col-span-2" required />
           <Field label="Grad" placeholder="Novi Sad" required />
-          <Field label="Postanski broj" placeholder="21000" />
+          <Field label="Poštanski broj" name="postanski-broj" placeholder="21000" />
           <div className="md:col-span-2">
             <Label htmlFor="note" className="text-sm text-[#1F2A44]">Napomena za dostavu</Label>
             <Textarea
@@ -49,7 +48,7 @@ export function CheckoutForm({ error }: { error?: string }) {
         </div>
       </CheckoutSection>
 
-      <CheckoutSection icon={PackageCheck} title="Nacin dostave">
+      <CheckoutSection icon={PackageCheck} title="Način dostave">
         <div className="border border-[#D8D1C6] bg-[#FDFCF8] shadow-[0_12px_34px_rgba(76,61,43,0.045)]">
           <div className="flex min-h-20 items-center justify-between gap-5 px-4 py-4 md:px-5">
             <div>
@@ -63,48 +62,34 @@ export function CheckoutForm({ error }: { error?: string }) {
         </div>
       </CheckoutSection>
 
-      <CheckoutSection icon={WalletCards} title="Placanje">
+      <CheckoutSection icon={WalletCards} title="Plaćanje">
         <div className="grid gap-3">
           <PaymentOption
-            label="Placanje pouzecem"
-            description="Porudzbinu placate kuriru prilikom preuzimanja."
+            label="Plaćanje pouzećem"
+            description="Porudžbinu plaćate kuriru prilikom preuzimanja."
             value="pouzecem"
             icon={Banknote}
             defaultChecked
           />
           <PaymentOption
-            label="Karticno placanje"
+            label="Kartično plaćanje"
             description={
               payspotEnabled
-                ? "Nakon potvrde porudzbine bicete preusmereni na Payspot za sigurnu uplatu."
-                : "Placanje karticom ce biti dostupno nakon Payspot integracije."
+                ? "Nakon potvrde porudžbine bićete preusmereni na PaySpot za sigurnu uplatu."
+                : "Plaćanje karticom će biti dostupno nakon PaySpot integracije."
             }
             value="kartica"
             icon={CreditCard}
-            badge={payspotEnabled ? "Payspot" : "Uskoro"}
+            badge={payspotEnabled ? "PaySpot" : "Uskoro"}
             disabled={!payspotEnabled}
           />
         </div>
-        <div className="mt-4 border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-4 shadow-[0_12px_30px_rgba(76,61,43,0.035)] md:px-5">
-          <div className="mb-4 flex items-start gap-3 border-b border-[#ECE6DD] pb-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF1E8] text-[#6F8F72]">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="text-[13px] font-semibold text-[#1F2A44]">Sigurno karticno placanje</p>
-              <p className="mt-0.5 text-xs leading-5 text-[#6D665B]">
-                Podaci kartice obradjuju se na zasticenoj PaySpot stranici.
-              </p>
-            </div>
-          </div>
-          <PaymentBrandLogos showSecurity className="gap-x-4 gap-y-3 opacity-75 grayscale-[20%]" />
-        </div>
       </CheckoutSection>
 
-      <CheckoutSection icon={MapPin} title="Adresa placanja">
+      <CheckoutSection icon={MapPin} title="Adresa plaćanja">
         <div className="overflow-hidden border border-[#D8D1C6] bg-[#FDFCF8] shadow-[0_12px_34px_rgba(76,61,43,0.045)]">
           <BillingOption label="Ista kao adresa za dostavu" value="same" defaultChecked />
-          <BillingOption label="Koristi drugu adresu za placanje" value="different" badge="Uskoro" disabled />
+          <BillingOption label="Koristi drugu adresu za plaćanje" value="different" badge="Uskoro" disabled />
         </div>
       </CheckoutSection>
 
@@ -115,7 +100,7 @@ export function CheckoutForm({ error }: { error?: string }) {
           <Link href="/uslovi-kupovine" target="_blank" className="font-medium text-[#1F2A44] underline underline-offset-3">
             Uslovima kupovine
           </Link>{" "}
-          i potvrdjujem porudzbinu sa obavezom placanja.
+          i potvrđujem porudžbinu.
         </span>
       </label>
     </form>
@@ -144,18 +129,20 @@ function CheckoutSection({
 
 function Field({
   label,
+  name,
   placeholder,
   className,
   required = false,
   type = "text",
 }: {
   label: string;
+  name?: string;
   placeholder: string;
   className?: string;
   required?: boolean;
   type?: string;
 }) {
-  const id = label.toLowerCase().replaceAll(" ", "-");
+  const id = name ?? label.toLowerCase().replaceAll(" ", "-");
 
   return (
     <div className={className}>

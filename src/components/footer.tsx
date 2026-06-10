@@ -6,7 +6,7 @@ import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 const shoppingLinks = [
   { label: "Svi proizvodi", href: "/proizvodi" },
   { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
-  { label: "Dostava i placanje", href: "/dostava-i-placanje" },
+  { label: "Dostava i plaćanje", href: "/dostava-i-placanje" },
   { label: "Uslovi kupovine", href: "/uslovi-kupovine" },
 ];
 
@@ -26,7 +26,7 @@ export function Footer() {
             <Image src="/logo-transparent.png" alt="Kalitea plus logo" width={240} height={137} className="h-full w-full object-contain object-left" />
           </span>
           <p className="mt-4 max-w-lg text-sm leading-7 text-[#586173]">
-            Jasne informacije, sigurna porudzbina i podrska farmaceuta kada vam je potrebna.
+            Jasne informacije, sigurna porudžbina i podrška farmaceuta kada vam je potrebna.
           </p>
           <Link
             href="/kontakt"
@@ -41,7 +41,7 @@ export function Footer() {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Kontakt</p>
             <div className="mt-4 grid gap-3 text-sm text-[#586173]">
-              <span className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8892F]" /> Kosut Lajosa 14a, Nova Crnja</span>
+              <span className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8892F]" /> Košut Lajoša 14a, Nova Crnja</span>
               <a href="tel:+38123815105" className="flex items-center gap-3 transition hover:text-[#1F2A44]"><Phone className="h-4 w-4 text-[#B8892F]" /> +381 23 815 105</a>
               <a href="mailto:apotekaronline@gmail.com" className="flex items-center gap-3 transition hover:text-[#1F2A44]"><Mail className="h-4 w-4 text-[#B8892F]" /> apotekaronline@gmail.com</a>
             </div>

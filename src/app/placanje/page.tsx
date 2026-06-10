@@ -4,7 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { getDeliveryPrice } from "@/lib/order-settings";
 
 export const metadata = {
-  title: "Placanje",
+  title: "Plaćanje",
   robots: {
     index: false,
     follow: false,
