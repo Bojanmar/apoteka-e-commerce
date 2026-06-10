@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </nav>
 
           <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(360px,0.76fr)_minmax(0,1.24fr)] lg:items-stretch lg:gap-14">
-            <div className="relative grid min-h-[320px] place-items-center overflow-hidden border border-[#E7DED1] bg-[#F1EBE1] p-8 md:min-h-[400px] md:p-10 lg:h-full">
+            <div className="relative grid min-h-[320px] place-items-center overflow-hidden border border-[#E7DED1] bg-[#F1EBE1] p-5 md:min-h-[400px] md:p-6 lg:h-full">
               <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[8%] h-20 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.13),transparent_66%)] blur-2xl" />
               {product.image ? (
                 <Image
@@ -107,7 +107,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="relative max-h-[320px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)]"
+                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)]"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
@@ -140,12 +140,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </div>
               </div>
 
-              <Link href="/kontakt" className="mt-auto flex items-center justify-between border border-[#D7C9B7] bg-[#FDFCF8] px-4 py-4 text-sm text-[#1F2A44] transition hover:border-[#6F8F72] hover:bg-[#F5F7F0] lg:mt-6">
+              <Link href="/kontakt" className="group mt-auto flex items-center justify-between border-y border-[#D7C9B7] py-4 text-sm text-[#1F2A44] transition hover:border-[#6F8F72] lg:mt-6">
                 <span className="flex items-center gap-3">
-                  <MessageCircle className="h-4 w-4 text-[#6F8F72]" />
+                  <span className="grid h-8 w-8 place-items-center bg-[#EEF1E8] text-[#6F8F72] transition group-hover:bg-[#E5EBE0]">
+                    <MessageCircle className="h-4 w-4" />
+                  </span>
                   Niste sigurni da li je proizvod za vas?
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6F8F72]">Pitaj farmaceuta</span>
+                <span className="border-b border-[#B8892F]/40 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6F8F72] transition group-hover:border-[#6F8F72]">Pitaj farmaceuta</span>
               </Link>
             </aside>
           </div>
