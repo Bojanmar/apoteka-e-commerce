@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ChevronRight, MessageCircle, PackageCheck, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
+import { ChevronRight, MessageCircle, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
@@ -97,8 +97,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <span className="truncate text-[#1F2A44]">{product.category}</span>
           </nav>
 
-          <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] lg:gap-14">
-            <div className={`relative grid min-h-[420px] place-items-center overflow-hidden border border-[#E7DED1] bg-gradient-to-br ${product.imageTone} p-8 md:min-h-[620px] md:p-14`}>
+          <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(360px,0.76fr)_minmax(0,1.24fr)] lg:items-start lg:gap-14">
+            <div className="relative grid min-h-[320px] place-items-center overflow-hidden border border-[#E7DED1] bg-[#F1EBE1] p-8 md:min-h-[400px] md:p-10">
               <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[8%] h-20 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.13),transparent_66%)] blur-2xl" />
               {product.image ? (
                 <Image
@@ -107,14 +107,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="relative max-h-[470px] w-full object-contain mix-blend-multiply drop-shadow-[0_22px_28px_rgba(31,42,68,0.12)]"
+                  className="relative max-h-[320px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_24px_rgba(31,42,68,0.1)]"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
               )}
             </div>
 
-            <aside className="h-fit lg:sticky lg:top-28">
+            <aside className="h-fit">
               <div className="flex flex-wrap gap-2">
                 <Badge className="rounded-none bg-[#EEF1E8] text-[#6F8F72] shadow-none">{product.category}</Badge>
                 <Badge variant="outline" className="rounded-none border-[#ECE6DD]">{product.available ? "Dostupno" : "Trenutno nedostupno"}</Badge>
@@ -153,23 +153,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </aside>
           </div>
 
-          <div className="mt-14 grid gap-10 border-t border-[#D7C9B7] pt-10 lg:grid-cols-[0.65fr_1.35fr]">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Informacije o proizvodu</p>
-              <h2 className="mt-4 text-3xl font-light tracking-[-0.04em] text-[#1F2A44] md:text-4xl">
-                Sve važno pre poručivanja.
-              </h2>
-              <p className="mt-4 max-w-md text-sm leading-7 text-[#6D665B]">
-                Pročitajte deklaraciju i uputstvo proizvođača. Za pitanja o terapiji i kombinovanju preparata obratite se farmaceutu ili lekaru.
-              </p>
-            </div>
-            <div className="border-t border-[#E7DED1]">
-              <InfoSection title="Opis proizvoda" text={product.description} open />
-              <InfoSection title="Način upotrebe" text={product.usage} />
-              <InfoSection title="Upozorenja i napomene" text={product.notes} warning />
-            </div>
-          </div>
-
           <Separator className="my-12" />
           <h2 className="text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Povezani proizvodi</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -189,20 +172,5 @@ function TrustLine({ icon: Icon, text }: { icon: typeof Truck; text: string }) {
       <Icon className="h-4 w-4 shrink-0 text-[#6F8F72]" />
       {text}
     </span>
-  );
-}
-
-function InfoSection({ title, text, open = false, warning = false }: { title: string; text: string; open?: boolean; warning?: boolean }) {
-  return (
-    <details className="group border-b border-[#E7DED1] py-5" open={open}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[#1F2A44]">
-        <span className="flex items-center gap-3">
-          {warning ? <ShieldAlert className="h-4 w-4 text-[#B8892F]" /> : <CheckCircle2 className="h-4 w-4 text-[#6F8F72]" />}
-          {title}
-        </span>
-        <span className="text-xl font-light text-[#6F8F72] transition group-open:rotate-45">+</span>
-      </summary>
-      <p className="max-w-3xl pt-4 text-sm leading-7 text-[#6D665B]">{text}</p>
-    </details>
   );
 }
