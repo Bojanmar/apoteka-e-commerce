@@ -244,32 +244,35 @@ function BestsellerCard({ product }: { product: Product }) {
 
 function EducationSection() {
   return (
-    <section className="relative overflow-hidden border border-[#DCE4D8] bg-[linear-gradient(145deg,rgba(238,241,232,0.92),rgba(253,252,248,0.72))] p-5 shadow-[0_18px_44px_rgba(31,42,68,0.045)]">
-      <div aria-hidden="true" className="absolute -right-16 -top-16 h-40 w-40 rounded-full border border-[#6F8F72]/10" />
-      <div className="relative flex items-start justify-between gap-4">
+    <section className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6">
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Znanje farmaceuta</p>
-          <h2 className="mt-1.5 text-[14px] font-medium tracking-[-0.01em] text-[#1F2A44]">Saveti za sigurniji izbor</h2>
-          <p className="mt-1 max-w-[280px] text-[11px] leading-5 text-[#7A746B]">Kratko, jasno i korisno za svakodnevnu brigu o zdravlju.</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izbor farmaceuta</p>
+          <h2 className="mt-2 text-[17px] font-light tracking-[-0.02em] text-[#1F2A44]">Saveti i edukacija</h2>
+          <p className="mt-1.5 max-w-[300px] text-[11px] leading-5 text-[#7A746B]">Pouzdane informacije za sigurniji svakodnevni izbor.</p>
         </div>
-        <Link href="/blog" className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+        <Link href="/blog" className="mt-1 text-[9px] font-medium uppercase tracking-[0.2em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Svi saveti
         </Link>
       </div>
-      <div className="relative mt-5 grid gap-2">
-        {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[62px_1fr_auto] items-center gap-3 border border-white/80 bg-[#FDFCF8]/72 p-2 transition duration-200 ease-out hover:border-[#6F8F72]/45 hover:bg-[#FDFCF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
-            <div className="relative h-[54px] overflow-hidden bg-[#FDFCF8]">
-              <Image src={post.image} alt={post.title} fill sizes="68px" className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
+      <div className="mt-5 border-t border-[#ECE6DD]">
+        {advicePosts.map((post, index) => (
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[22px_76px_1fr_auto] items-center gap-3 border-b border-[#ECE6DD] py-3 transition duration-200 ease-out hover:border-[#D7C9B7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+            <span className="self-start pt-1 text-[9px] font-medium tabular-nums tracking-[0.16em] text-[#B8892F]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="relative h-[58px] overflow-hidden bg-[#FDFCF8]">
+              <Image src={post.image} alt={post.title} fill sizes="76px" className="object-cover saturate-[0.78] transition duration-300 ease-out group-hover/card:scale-[1.035] group-hover/card:saturate-100" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">{post.category}</span>
-                <span className="text-[10px] text-[#8A8177]">{post.readTime}</span>
+                <span className="text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#6F8F72]">{post.category}</span>
+                <span className="text-[9px] text-[#8A8177]">{post.readTime}</span>
               </div>
-              <h3 className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-4 text-[#1F2A44]">{post.title}</h3>
+              <h3 className="mt-1.5 line-clamp-2 text-[12px] font-light leading-4 text-[#1F2A44]">{post.title}</h3>
             </div>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#B8892F] opacity-45 transition group-hover/card:opacity-100" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#B8892F] opacity-30 transition group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:opacity-100" />
           </Link>
         ))}
       </div>
