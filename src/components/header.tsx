@@ -86,15 +86,20 @@ const trustItems = [
   { label: "Sigurno plaćanje", icon: CreditCard },
 ];
 
-function getHeaderCategories(catalogCategories?: HeaderCategory[]) {
+function getHeaderCategories(catalogCategories?: HeaderCategory[]): HeaderCategory[] {
   const dynamicCategories = (catalogCategories ?? [])
     .filter((category) => category.name && !isSystemCategory(category.name));
 
-  if (dynamicCategories.length) return dynamicCategories;
+  if (catalogCategories) return dynamicCategories;
 
   return categories
-    .filter((category) => !isSystemCategory(category.name) && category.name !== "KRATKI ROKOVI")
-    .map((category) => ({ name: category.name, count: category.productCount }));
+    .filter((category) => category.name === "KALBIOTIK SB")
+    .map((category) => ({ name: category.name }));
+}
+
+function productCountLabel(count?: number) {
+  if (count === 1) return "1 proizvod";
+  return `${count ?? 0} proizvoda`;
 }
 
 export function Header({ catalogCategories }: { catalogCategories?: HeaderCategory[] }) {
@@ -110,15 +115,13 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
 
   const headerCategories = getHeaderCategories(catalogCategories);
   const featuredHomeCategories = headerCategories.slice(0, 6);
-  const productMenuItems = [
-    { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
-    { label: "Akcije", href: "/proizvodi?filter=akcija" },
-    { label: "Svi proizvodi", href: "/proizvodi" },
-    ...headerCategories.map((category) => ({
-      label: toTitleCase(category.name),
-      href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
-    })),
-  ];
+  const totalProductCount = headerCategories.reduce((total, category) => total + (category.count ?? 0), 0);
+  const productMenuItems = headerCategories.map((category) => ({
+    label: toTitleCase(category.name),
+    href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
+    count: category.count,
+    icon: iconForCategory(category.name),
+  }));
   const categoryNavItems = [
     { label: "Akcije", href: "/proizvodi?filter=akcija", icon: BadgePercent, priority: true },
     { label: "Svi proizvodi", href: "/proizvodi", icon: LayoutGrid },
@@ -135,6 +138,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
       label: toTitleCase(category.name),
       href: `/proizvodi?category=${encodeURIComponent(category.name)}`,
       icon: iconForCategory(category.name),
+      count: category.count,
     })),
   ];
 
@@ -219,9 +223,12 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
                   const Icon = item.icon;
 
                   return (
-                    <Link key={item.href} href={item.href} className="grid grid-cols-[32px_1fr] items-center gap-3 px-3 py-3 text-sm font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+                    <Link key={item.href} href={item.href} className="grid grid-cols-[32px_1fr_auto] items-center gap-3 px-3 py-3 text-sm font-medium text-[#1F2A44] transition duration-200 ease-out hover:bg-[#EEF1E8] hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                       <Icon className="h-4 w-4 text-[#6F8F72]" />
                       <span>{item.label}</span>
+                      {"count" in item && typeof item.count === "number" ? (
+                        <span className="text-[10px] font-medium tabular-nums text-[#8A8177]">{item.count}</span>
+                      ) : null}
                     </Link>
                   );
                 })}
@@ -275,19 +282,57 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
                   <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", isProductsMenuOpen && "rotate-180")} />
                 </button>
                 {isProductsMenuOpen ? (
-                  <div className="absolute left-1/2 top-full z-[9999] mt-3 max-h-[560px] w-[min(940px,calc(100vw-3rem))] -translate-x-1/2 overflow-y-auto border border-[#ECE6DD] bg-[#FDFCF8] p-5 shadow-[0_24px_64px_rgba(31,42,68,0.16)]">
-                    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {productMenuItems.map((menuItem, index) => (
+                  <div className="absolute left-1/2 top-full z-[9999] mt-3 max-h-[560px] w-[min(720px,calc(100vw-3rem))] -translate-x-1/2 overflow-y-auto border border-[#E7D7B9] bg-[#FDFCF8] p-4 shadow-[0_24px_64px_rgba(31,42,68,0.14)]">
+                    <div className="grid grid-cols-2 gap-2 border-b border-[#ECE6DD] pb-4">
+                      <Link
+                        href="/proizvodi"
+                        className="flex items-center gap-3 bg-[#1F2A44] px-4 py-3.5 text-white transition hover:bg-[#293750]"
+                        onClick={() => setIsProductsMenuOpen(false)}
+                      >
+                        <LayoutGrid className="h-4 w-4 text-[#D3A54A]" />
+                        <span>
+                          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em]">Svi proizvodi</span>
+                          <span className="mt-1 block text-[10px] text-white/65">
+                            {totalProductCount > 0 ? productCountLabel(totalProductCount) : "Pregled kataloga"}
+                          </span>
+                        </span>
+                      </Link>
+                      <Link
+                        href="/proizvodi?filter=akcija"
+                        className="flex items-center gap-3 border border-[#E7D7B9] bg-[#FBF8F4] px-4 py-3.5 text-[#1F2A44] transition hover:bg-[#EEF1E8]"
+                        onClick={() => setIsProductsMenuOpen(false)}
+                      >
+                        <BadgePercent className="h-4 w-4 text-[#B8892F]" />
+                        <span>
+                          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em]">Akcije</span>
+                          <span className="mt-1 block text-[10px] text-[#8A8177]">Izdvojena ponuda</span>
+                        </span>
+                      </Link>
+                    </div>
+                    <p className="px-2 pb-2 pt-4 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#6F8F72]">
+                      Aktivne kategorije
+                    </p>
+                    <div className="grid gap-1 sm:grid-cols-2">
+                      {productMenuItems.map((menuItem) => {
+                        const Icon = menuItem.icon;
+
+                        return (
                         <Link
                           key={menuItem.href}
                           href={menuItem.href}
-                          className="grid cursor-pointer grid-cols-[44px_1fr] items-center px-2 py-2 text-[12px] uppercase tracking-[0.12em] text-[#1F2A44] transition hover:bg-[#FBF8F4]"
+                          className="grid cursor-pointer grid-cols-[32px_1fr_auto] items-center gap-3 px-3 py-3 text-[#1F2A44] transition hover:bg-[#EEF1E8]"
                           onClick={() => setIsProductsMenuOpen(false)}
                         >
-                          <span className="text-[11px] tracking-[0.18em] text-[#1F2A44]">|{String(index + 1).padStart(2, "0")}|</span>
-                          <span className="font-medium">{menuItem.label}</span>
+                          <span className="grid h-8 w-8 place-items-center bg-[#EEF1E8] text-[#6F8F72]">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{menuItem.label}</span>
+                          <span className="text-[10px] tabular-nums text-[#8A8177]">
+                            {typeof menuItem.count === "number" ? productCountLabel(menuItem.count) : "Pogledaj"}
+                          </span>
                         </Link>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ) : null}
