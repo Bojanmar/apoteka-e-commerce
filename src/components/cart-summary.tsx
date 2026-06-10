@@ -89,7 +89,7 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
 
       {!checkout && count > 0 ? (
         <Link href="/placanje" className="mt-8 inline-flex h-12 w-full items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]">
-          Idi na checkout
+          Nastavi na plaćanje
         </Link>
       ) : (
         <Link href="/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.26em] text-[#7A746B] transition hover:text-[#1F2A44]">

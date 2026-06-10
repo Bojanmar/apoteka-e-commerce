@@ -1,10 +1,5 @@
-import { ConceptCartView } from "@/components/concept-2/concept-cart-view";
-import { ConceptShell } from "@/components/concept-2/concept-shell";
+import { redirect } from "next/navigation";
 
-export default function ConceptCartPage() {
-  return (
-    <ConceptShell>
-      <ConceptCartView />
-    </ConceptShell>
-  );
+export default function LegacyConceptCartPage() {
+  redirect("/korpa");
 }

@@ -105,7 +105,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <PageShell catalogCategories={catalogCategories}>
-      <section className="bg-[#FBF8F4] px-3 py-6 md:px-6 md:py-7">
+      <section className="overflow-x-clip bg-[#FBF8F4] px-3 py-6 md:px-6 md:py-7">
         <div className="mx-auto max-w-[1480px]">
           {activeQuery ? (
             <div className="mb-5 border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-3 text-sm text-[#6D665B]">
@@ -113,9 +113,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </div>
           ) : null}
           <div className="border-b border-[#D7C9B7] pb-5 md:pb-6">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
               <div className="relative min-w-0 flex-1">
-                <nav className="flex min-w-0 flex-wrap items-center gap-2.5 pr-0 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] md:gap-4 xl:gap-5">
+                <nav className="flex min-w-0 flex-wrap items-center gap-2.5 text-[11px] font-normal uppercase leading-tight tracking-[0.14em] text-[#1F2A44] sm:text-[12px] sm:tracking-[0.16em] md:gap-4 xl:gap-5">
                   {primaryFilters.map((filter) => {
                     const isAll = filter.type === "all";
                     const isFilter = filter.type === "filter";
@@ -193,7 +193,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 </nav>
               </div>
 
-              <div className="flex shrink-0 items-center justify-end gap-6">
+              <div className="flex min-w-0 items-center justify-between gap-4 lg:justify-end lg:gap-6">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A746B]">
+                  {filteredProducts.length} {filteredProducts.length === 1 ? "proizvod" : "proizvoda"}
+                </p>
                 <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={catalogCategories} />
                 <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>

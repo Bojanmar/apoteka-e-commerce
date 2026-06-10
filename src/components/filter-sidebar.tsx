@@ -73,7 +73,7 @@ export function FilterSidebar({
                 <Link
                   key={option.label}
                   href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: option.value, view })}
-                  className={cn("rounded-[10px] px-2 py-1 transition duration-200 ease-out hover:bg-[#FDFCF8]/80 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100", active && "font-medium text-[#6F8F72]")}
+                  className={cn("rounded-[6px] px-2 py-1 transition duration-200 ease-out hover:bg-[#FDFCF8]/80 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100", active && "font-medium text-[#6F8F72]")}
                 >
                   {option.label}
                 </Link>
@@ -150,7 +150,7 @@ export function FilterSidebar({
 
       <Link
         href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view })}
-        className="mt-11 inline-flex h-11 w-full items-center justify-center rounded-[12px] border border-[#1F2A44] bg-[#FDFCF8]/55 text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#1F2A44] hover:text-white active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:mt-12 sm:rounded-none"
+        className="mt-11 inline-flex h-11 w-full items-center justify-center rounded-[6px] border border-[#1F2A44] bg-[#FDFCF8]/55 text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#1F2A44] hover:text-white active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:mt-12"
       >
         Prikazi rezultate
       </Link>
@@ -192,7 +192,7 @@ function FilterOption({
     <Link
       href={href}
       className={cn(
-        "grid grid-cols-[14px_minmax(0,1fr)_auto] items-start gap-4 rounded-[12px] px-2 py-1.5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FDFCF8]/75 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "grid grid-cols-[14px_minmax(0,1fr)_auto] items-start gap-4 rounded-[6px] px-2 py-1.5 text-[13px] uppercase tracking-[0.08em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FDFCF8]/75 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
         active && "font-medium text-[#6F8F72]"
       )}
     >

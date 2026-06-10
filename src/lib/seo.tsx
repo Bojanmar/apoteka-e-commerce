@@ -35,7 +35,7 @@ export function pharmacyJsonLd() {
     "@id": `${siteConfig.url}/#pharmacy`,
     name: siteConfig.name,
     url: siteConfig.url,
-    image: absoluteUrl("/logo1.jpg"),
+    image: absoluteUrl("/logo-transparent.png"),
     telephone: siteConfig.phone,
     email: siteConfig.email,
     address: {

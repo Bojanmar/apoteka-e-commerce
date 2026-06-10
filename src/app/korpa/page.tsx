@@ -93,7 +93,7 @@ export default function CartPage() {
                   <span>{formatter.format(total)} RSD</span>
                 </div>
                 <Link href="/placanje" className="mt-8 inline-flex h-12 w-full items-center justify-center border border-[#1F2A44] bg-[#1F2A44] px-8 text-[11px] uppercase tracking-[0.22em] text-white transition hover:bg-transparent hover:text-[#1F2A44]">
-                  Idi na checkout
+                  Nastavi na plaćanje
                 </Link>
                 <Link href="/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-[#6D665B] transition hover:text-[#1F2A44]">
                   Nastavi kupovinu

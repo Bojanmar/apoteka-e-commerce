@@ -133,6 +133,7 @@
     @apply bg-background text-foreground antialiased;
     color: var(--pharmacy-navy);
     font-weight: 400;
+    overflow-x: clip;
   }
   html {
     @apply font-sans;

@@ -89,7 +89,7 @@ export function ConceptCartView() {
             href="/concept-2/placanje"
             className="mt-8 inline-flex h-12 w-full items-center justify-center border border-black bg-black px-8 text-[11px] uppercase tracking-[0.22em] text-white transition hover:bg-transparent hover:text-black"
           >
-            Idi na checkout
+            Nastavi na plaćanje
           </Link>
           <Link href="/concept-2/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.22em] text-black/50 transition hover:text-black">
             Nastavi kupovinu

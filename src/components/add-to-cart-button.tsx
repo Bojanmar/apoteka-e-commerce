@@ -56,7 +56,7 @@ export function AddToCartButton({
   return (
     <Button
       className={cn(
-        "rounded-full",
+        "rounded-[6px]",
         isInCart ? "bg-[#9B6A4F] text-white hover:bg-[#8A5F48]" : "bg-[#1F2A44] text-white hover:bg-[#24324A]",
         className
       )}

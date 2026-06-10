@@ -37,9 +37,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             {locations.map((location) => (
               <article key={location.id} className="grid gap-6 border-t border-[#D8D1C6] pt-6">
                 <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
-                  <div className="overflow-hidden rounded-[1.2rem] bg-[#FDFCF8]">
+                  <div className="overflow-hidden rounded-[6px] bg-[#FDFCF8]">
                     <div className="relative aspect-[4/4.2]">
-                      <Image src={location.image} alt={location.name} fill className="object-cover" />
+                      <Image src={location.image} alt={location.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                     </div>
                   </div>
                   <div className="flex flex-col justify-between gap-4">
@@ -59,7 +59,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-[1.2rem] border border-[#ECE6DD] bg-[#FDFCF8]">
+                <div className="overflow-hidden rounded-[6px] border border-[#ECE6DD] bg-[#FDFCF8]">
                   <iframe
                     title={`${location.name} Google Maps`}
                     src={location.mapEmbed}
@@ -91,10 +91,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                     name="message"
                     required
                     maxLength={3000}
-                    className="mt-2 min-h-36 rounded-none border-x-0 border-b-0 border-t border-[#ECE6DD] bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                    className="mt-2 min-h-36 rounded-[6px] border border-[#ECE6DD] bg-[#FBF8F4] px-4 py-3 text-sm shadow-none focus-visible:border-[#6F8F72] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/15"
                   />
                 </div>
-                <Button className="mx-auto h-12 w-full max-w-[260px] cursor-pointer rounded-none bg-[#1F2A44] text-white hover:bg-[#24324A]">Posalji upit</Button>
+                <Button className="mx-auto h-12 w-full max-w-[260px] cursor-pointer bg-[#1F2A44] text-white hover:bg-[#24324A]">Pošalji upit</Button>
               </form>
             </div>
           </section>
@@ -114,7 +114,7 @@ function Field({ id, label, type = "text", required = false }: { id: string; lab
         type={type}
         required={required}
         maxLength={type === "email" ? 160 : 120}
-        className="mt-2 h-12 rounded-none border-x-0 border-b-0 border-t border-[#ECE6DD] bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+        className="mt-2 h-12 rounded-[6px] border border-[#ECE6DD] bg-[#FBF8F4] px-4 text-sm shadow-none focus-visible:border-[#6F8F72] focus-visible:ring-2 focus-visible:ring-[#6F8F72]/15"
       />
     </div>
   );

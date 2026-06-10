@@ -28,7 +28,7 @@ export function ProductCard({
           : "group border border-[#ECE6DD] bg-[#FDFCF8] p-2 transition duration-200 ease-out hover:border-[#6F8F72]"
       }
     >
-      <Link href={`/proizvodi/${product.slug}`} className={isListing ? "block overflow-hidden bg-[#EDE5D8]" : "block overflow-hidden bg-transparent"}>
+      <Link href={`/proizvodi/${product.slug}`} className={isListing ? "block overflow-hidden bg-[#F1EBE1]" : "block overflow-hidden bg-transparent"}>
         <div className="relative aspect-[4/5]">
           <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B]">
             {product.tags[0] ?? product.category}
@@ -44,7 +44,7 @@ export function ProductCard({
               alt={product.name}
               fill
               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-contain p-10 mix-blend-multiply transition duration-500 ease-out group-hover:scale-[1.035] md:p-14"
+              className="object-contain p-12 mix-blend-multiply transition duration-500 ease-out group-hover:scale-[1.035] sm:p-10 md:p-14"
             />
           ) : (
             <div className={`absolute left-1/2 top-1/2 h-28 w-20 -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-gradient-to-br shadow-sm ${product.imageTone}`} />

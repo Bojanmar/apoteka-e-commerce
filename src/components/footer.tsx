@@ -15,7 +15,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-3">
             <span className="block h-16 w-[210px] overflow-hidden">
-              <Image src="/logo1.jpg" alt="Kalitea plus logo" width={240} height={137} className="h-full w-full object-contain object-left" />
+              <Image src="/logo-transparent.png" alt="Kalitea plus logo" width={240} height={137} className="h-full w-full object-contain object-left" />
             </span>
           </div>
           <p className="mt-5 hidden max-w-sm text-sm leading-7 text-[#586173] md:block">

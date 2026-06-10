@@ -251,7 +251,7 @@ function EducationSection() {
         {advicePosts.map((post) => (
           <Link key={post.title} href="/blog" className="group/card grid grid-cols-[68px_1fr] gap-3 border-b border-[#ECE6DD] pb-3 transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
             <div className="relative h-16 overflow-hidden bg-[#FDFCF8]">
-              <Image src={post.image} alt={post.title} fill className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
+              <Image src={post.image} alt={post.title} fill sizes="68px" className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>
             <div className="min-w-0 py-1">
               <div className="flex items-center gap-2">

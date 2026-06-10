@@ -172,7 +172,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           <Link href="/" className="flex items-center justify-center" aria-label="Kalitea plus pocetna strana">
             <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
               <Image
-                src="/logo1.jpg"
+                src="/logo-transparent.png"
                 alt="Kalitea plus logo"
                 width={240}
                 height={137}
@@ -195,7 +195,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
     >
       <div
         className={cn(
-          "relative z-30 mx-auto flex min-h-[74px] max-w-[1480px] items-center gap-3 bg-[#FDFCF8] px-3 py-2 transition-all duration-200 ease-out md:min-h-[82px] md:gap-5 md:px-6 xl:gap-7",
+          "relative z-30 mx-auto flex min-h-[68px] w-full max-w-[1480px] items-center gap-2 bg-[#FDFCF8] px-3 py-2 transition-all duration-200 ease-out md:min-h-[82px] md:gap-5 md:px-6 xl:gap-7",
           isScrolled && "md:min-h-[74px] md:py-1.5"
         )}
       >
@@ -230,10 +230,10 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="-ml-2 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[278px]" aria-label="Kalitea plus početna strana">
-          <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
+        <Link href="/" className="-ml-1 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[278px]" aria-label="Kalitea plus početna strana">
+          <span className="relative block h-12 w-[132px] overflow-hidden sm:h-16 sm:w-[200px] md:h-[72px] md:w-[278px]">
             <Image
-              src="/logo1.jpg"
+              src="/logo-transparent.png"
               alt="Kalitea plus logo"
               width={240}
               height={137}
@@ -242,6 +242,21 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
             />
           </span>
         </Link>
+
+        <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5 sm:hidden">
+          <button
+            type="button"
+            aria-label="Otvori pretragu"
+            className="grid h-9 w-9 place-items-center rounded-[6px] text-[#1F2A44] transition hover:bg-[#EEF1E8]"
+            onClick={() => setIsSearchOpen(true)}
+          >
+            <Search className="h-5 w-5" />
+          </button>
+          <Link href="/korpa" aria-label={`Korpa, ${count} proizvoda`} className="relative grid h-9 w-9 place-items-center rounded-[6px] bg-[#1F2A44] text-white">
+            <ShoppingBag className="h-4 w-4" />
+            <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#B8892F] px-1 text-[9px]">{count}</span>
+          </Link>
+        </div>
 
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
           {navItems.map((item) =>
@@ -293,7 +308,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           )}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2.5">
+        <div className="ml-auto hidden shrink-0 items-center gap-2.5 sm:flex">
           <Link href="/kontakt" aria-label="Pitaj farmaceuta" title="Pitaj farmaceuta" className="relative hidden h-9 w-9 shrink-0 text-[#B8892F] opacity-85 transition duration-200 ease-out hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35 sm:block">
             <span className="absolute left-1/2 top-1.5 h-6 w-2 -translate-x-1/2 rounded-[3px] bg-current" />
             <span className="absolute left-1.5 top-1/2 h-2 w-6 -translate-y-1/2 rounded-[3px] bg-current" />
@@ -307,10 +322,10 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           >
             <Search className="h-5 w-5" />
           </button>
-          <Link href="/korpa" className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#1F2A44] px-3.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35">
+          <Link href="/korpa" aria-label={`Korpa, ${count} proizvoda`} className="relative inline-flex h-9 w-9 items-center justify-center gap-2 rounded-[6px] bg-[#1F2A44] text-xs font-semibold text-white shadow-[0_10px_24px_rgba(31,42,68,0.12)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#24324A] hover:shadow-[0_14px_30px_rgba(31,42,68,0.16)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892F]/35 sm:w-auto sm:px-3.5">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Korpa</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#B8892F] px-1 text-[11px] text-white">{count}</span>
+            <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#B8892F] px-1 text-[9px] text-white sm:static sm:h-5 sm:min-w-5 sm:text-[11px]">{count}</span>
           </Link>
         </div>
       </div>

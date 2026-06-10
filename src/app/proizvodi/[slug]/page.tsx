@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ShieldAlert, Truck } from "lucide-react";
+import { CheckCircle2, ChevronRight, MessageCircle, PackageCheck, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
@@ -46,13 +46,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       title: product.name,
       description,
       url: `/proizvodi/${product.slug}`,
-      images: product.image ? [{ url: absoluteUrl(product.image), alt: product.name }] : [{ url: "/logo1.jpg", alt: "Apoteka Kalitea" }],
+      images: product.image ? [{ url: absoluteUrl(product.image), alt: product.name }] : [{ url: "/logo-transparent.png", alt: "Apoteka Kalitea" }],
     },
     twitter: {
       card: "summary_large_image",
       title: product.name,
       description,
-      images: product.image ? [absoluteUrl(product.image)] : ["/logo1.jpg"],
+      images: product.image ? [absoluteUrl(product.image)] : ["/logo-transparent.png"],
     },
   };
 }
@@ -71,7 +71,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     "@type": "Product",
     name: product.name,
     description: product.description,
-    image: product.image ? absoluteUrl(product.image) : absoluteUrl("/logo1.jpg"),
+    image: product.image ? absoluteUrl(product.image) : absoluteUrl("/logo-transparent.png"),
     brand: {
       "@type": "Brand",
       name: product.brand,
@@ -91,9 +91,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <JsonLd data={productJsonLd} />
       <section className="bg-[#FBF8F4] px-4 py-8 md:px-6 md:py-10">
         <div className="mx-auto max-w-[1480px]">
-          <Link href="/proizvodi" className="text-sm font-medium text-[#6F8F72]">Nazad na proizvode</Link>
-          <div className="mt-5 grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className={`relative grid min-h-[360px] place-items-center border border-[#ECE6DD] bg-gradient-to-br ${product.imageTone} p-6`}>
+          <nav className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#7A746B]" aria-label="Putanja">
+            <Link href="/proizvodi" className="transition hover:text-[#6F8F72]">Proizvodi</Link>
+            <ChevronRight className="h-3 w-3" />
+            <span className="truncate text-[#1F2A44]">{product.category}</span>
+          </nav>
+
+          <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] lg:gap-14">
+            <div className={`relative grid min-h-[420px] place-items-center overflow-hidden border border-[#E7DED1] bg-gradient-to-br ${product.imageTone} p-8 md:min-h-[620px] md:p-14`}>
+              <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[8%] h-20 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.13),transparent_66%)] blur-2xl" />
               {product.image ? (
                 <Image
                   src={product.image}
@@ -101,39 +107,67 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="max-h-[330px] w-full object-contain mix-blend-multiply"
+                  className="relative max-h-[470px] w-full object-contain mix-blend-multiply drop-shadow-[0_22px_28px_rgba(31,42,68,0.12)]"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />
               )}
             </div>
-            <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-5 md:p-6">
+
+            <aside className="h-fit lg:sticky lg:top-28">
               <div className="flex flex-wrap gap-2">
                 <Badge className="rounded-none bg-[#EEF1E8] text-[#6F8F72] shadow-none">{product.category}</Badge>
                 <Badge variant="outline" className="rounded-none border-[#ECE6DD]">{product.available ? "Dostupno" : "Trenutno nedostupno"}</Badge>
               </div>
               <p className="mt-6 text-sm font-medium uppercase tracking-[0.2em] text-[#6F8F72]">{product.brand}</p>
               <h1 className="mt-3 text-3xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">{product.name}</h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-[#6D665B]">{product.description}</p>
-              <div className="mt-8 flex items-end gap-3">
-                <p className="text-3xl font-light text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-[#6D665B]">{product.description}</p>
+              <div className="mt-7 border-y border-[#E7DED1] py-5">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#7A746B]">Cena</p>
+                    <p className="mt-1 text-3xl font-medium tracking-[-0.04em] text-[#1F2A44]">{formatter.format(product.price)} RSD</p>
+                  </div>
                 {product.oldPrice ? <p className="pb-1 text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
+                </div>
+                {product.unitPrice ? <p className="mt-2 text-sm text-[#6D665B]">{product.unitPrice}</p> : null}
               </div>
-              {product.unitPrice ? <p className="mt-2 text-sm text-[#6D665B]">{product.unitPrice}</p> : null}
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <AddToCartButton product={product} className="h-13 flex-1" />
+
+              <div className="mt-6">
+                <AddToCartButton product={product} className="h-12 w-full text-[11px] font-semibold uppercase tracking-[0.2em]" />
               </div>
-              <div className="mt-6 grid gap-3 text-sm text-[#6D665B] sm:grid-cols-2">
-                <span className="flex items-center gap-2 bg-[#EEF1E8] p-3"><Truck className="h-4 w-4 text-[#6F8F72]" /> Dostava na adresu</span>
-                <span className="flex items-center gap-2 bg-[#EEF1E8] p-3"><ShieldAlert className="h-4 w-4 text-[#6F8F72]" /> Proverite napomene</span>
+
+              <div className="mt-4 grid gap-2 text-sm text-[#586173]">
+                <TrustLine icon={Truck} text="Dostava na adresu širom Srbije" />
+                <TrustLine icon={PackageCheck} text={product.available ? "Proizvod je spreman za poručivanje" : "Kontaktirajte nas za proveru dostupnosti"} />
+                <TrustLine icon={ShieldCheck} text="Jasne informacije i sigurna porudžbina" />
               </div>
-            </div>
+
+              <Link href="/kontakt" className="mt-6 flex items-center justify-between border border-[#D7C9B7] bg-[#FDFCF8] px-4 py-4 text-sm text-[#1F2A44] transition hover:border-[#6F8F72] hover:bg-[#F5F7F0]">
+                <span className="flex items-center gap-3">
+                  <MessageCircle className="h-4 w-4 text-[#6F8F72]" />
+                  Niste sigurni da li je proizvod za vas?
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6F8F72]">Pitaj farmaceuta</span>
+              </Link>
+            </aside>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
-            <InfoCard title="Opis proizvoda" text={product.description} />
-            <InfoCard title="Način upotrebe" text={product.usage} />
-            <InfoCard title="Upozorenja i napomene" text={product.notes} />
+          <div className="mt-14 grid gap-10 border-t border-[#D7C9B7] pt-10 lg:grid-cols-[0.65fr_1.35fr]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Informacije o proizvodu</p>
+              <h2 className="mt-4 text-3xl font-light tracking-[-0.04em] text-[#1F2A44] md:text-4xl">
+                Sve važno pre poručivanja.
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-7 text-[#6D665B]">
+                Pročitajte deklaraciju i uputstvo proizvođača. Za pitanja o terapiji i kombinovanju preparata obratite se farmaceutu ili lekaru.
+              </p>
+            </div>
+            <div className="border-t border-[#E7DED1]">
+              <InfoSection title="Opis proizvoda" text={product.description} open />
+              <InfoSection title="Način upotrebe" text={product.usage} />
+              <InfoSection title="Upozorenja i napomene" text={product.notes} warning />
+            </div>
           </div>
 
           <Separator className="my-12" />
@@ -149,11 +183,26 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   );
 }
 
-function InfoCard({ title, text }: { title: string; text: string }) {
+function TrustLine({ icon: Icon, text }: { icon: typeof Truck; text: string }) {
   return (
-    <section className="border border-[#ECE6DD] bg-[#FDFCF8] p-6">
-      <h2 className="font-medium text-[#1F2A44]">{title}</h2>
-      <p className="mt-3 text-sm leading-7 text-[#6D665B]">{text}</p>
-    </section>
+    <span className="flex items-center gap-3 py-1.5">
+      <Icon className="h-4 w-4 shrink-0 text-[#6F8F72]" />
+      {text}
+    </span>
+  );
+}
+
+function InfoSection({ title, text, open = false, warning = false }: { title: string; text: string; open?: boolean; warning?: boolean }) {
+  return (
+    <details className="group border-b border-[#E7DED1] py-5" open={open}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[#1F2A44]">
+        <span className="flex items-center gap-3">
+          {warning ? <ShieldAlert className="h-4 w-4 text-[#B8892F]" /> : <CheckCircle2 className="h-4 w-4 text-[#6F8F72]" />}
+          {title}
+        </span>
+        <span className="text-xl font-light text-[#6F8F72] transition group-open:rotate-45">+</span>
+      </summary>
+      <p className="max-w-3xl pt-4 text-sm leading-7 text-[#6D665B]">{text}</p>
+    </details>
   );
 }

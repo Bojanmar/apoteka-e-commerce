@@ -1,4 +1,4 @@
-import { CreditCard, MapPin, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
+import { Banknote, Check, CreditCard, MapPin, PackageCheck, ShieldCheck, Truck, UserRound, WalletCards } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
@@ -42,7 +42,7 @@ export function CheckoutForm({ error }: { error?: string }) {
             <Textarea
               id="note"
               name="note"
-              className="mt-2 min-h-24 resize-none rounded-[8px] border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-3 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#1F2A44]/45 focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:min-h-20 md:rounded-none md:border-x-0 md:border-y md:bg-transparent md:px-0 md:shadow-none md:focus-visible:ring-0"
+              className="mt-2 min-h-24 resize-none rounded-[6px] border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-3 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#6F8F72] focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:min-h-20"
               placeholder="Opciona napomena"
             />
           </div>
@@ -64,11 +64,12 @@ export function CheckoutForm({ error }: { error?: string }) {
       </CheckoutSection>
 
       <CheckoutSection icon={WalletCards} title="Placanje">
-        <div className="overflow-hidden border border-[#D8D1C6] bg-[#FDFCF8] shadow-[0_12px_34px_rgba(76,61,43,0.045)]">
+        <div className="grid gap-3">
           <PaymentOption
             label="Placanje pouzecem"
             description="Porudzbinu placate kuriru prilikom preuzimanja."
             value="pouzecem"
+            icon={Banknote}
             defaultChecked
           />
           <PaymentOption
@@ -79,11 +80,25 @@ export function CheckoutForm({ error }: { error?: string }) {
                 : "Placanje karticom ce biti dostupno nakon Payspot integracije."
             }
             value="kartica"
+            icon={CreditCard}
             badge={payspotEnabled ? "Payspot" : "Uskoro"}
             disabled={!payspotEnabled}
           />
         </div>
-        <PaymentBrandLogos showSecurity className="mt-4" />
+        <div className="mt-4 border border-[#ECE6DD] bg-[#FDFCF8] px-4 py-4 shadow-[0_12px_30px_rgba(76,61,43,0.035)] md:px-5">
+          <div className="mb-4 flex items-start gap-3 border-b border-[#ECE6DD] pb-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF1E8] text-[#6F8F72]">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[13px] font-semibold text-[#1F2A44]">Sigurno karticno placanje</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#6D665B]">
+                Podaci kartice obradjuju se na zasticenoj PaySpot stranici.
+              </p>
+            </div>
+          </div>
+          <PaymentBrandLogos showSecurity className="gap-x-4 gap-y-3 opacity-75 grayscale-[20%]" />
+        </div>
       </CheckoutSection>
 
       <CheckoutSection icon={MapPin} title="Adresa placanja">
@@ -151,7 +166,7 @@ function Field({
         type={type}
         required={required}
         placeholder={placeholder}
-        className="mt-2 h-12 rounded-[8px] border border-[#ECE6DD] bg-[#FDFCF8] px-4 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#1F2A44]/45 focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:h-11 md:rounded-none md:border-x-0 md:border-b-0 md:border-t md:bg-transparent md:px-0 md:shadow-none md:focus-visible:ring-0"
+        className="mt-2 h-12 rounded-[6px] border border-[#ECE6DD] bg-[#FDFCF8] px-4 text-sm shadow-[0_8px_22px_rgba(31,42,68,0.025)] transition duration-200 ease-out placeholder:text-[#8A8177] focus-visible:border-[#6F8F72] focus-visible:ring-3 focus-visible:ring-[#6F8F72]/12 motion-reduce:transition-none md:h-11"
       />
     </div>
   );
@@ -161,6 +176,7 @@ function PaymentOption({
   label,
   description,
   value,
+  icon: Icon,
   badge,
   disabled = false,
   defaultChecked = false,
@@ -168,12 +184,13 @@ function PaymentOption({
   label: string;
   description: string;
   value: string;
+  icon: typeof CreditCard;
   badge?: string;
   disabled?: boolean;
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="group block border-b border-[#ECE6DD] last:border-b-0 has-[:disabled]:cursor-not-allowed">
+    <label className="group block has-[:disabled]:cursor-not-allowed">
       <input
         type="radio"
         name="payment"
@@ -182,9 +199,9 @@ function PaymentOption({
         disabled={disabled}
         className="peer sr-only"
       />
-      <span className="grid min-h-18 grid-cols-[auto_1fr_auto] items-center gap-4 px-4 py-4 transition group-hover:bg-[#FAF7F2] peer-checked:bg-[#FAF7F2] peer-checked:[&_.radio-dot]:opacity-100 peer-checked:[&_.radio-shell]:border-[#1F2A44] peer-disabled:opacity-62 md:px-5">
-        <span className="radio-shell flex h-5 w-5 items-center justify-center rounded-full border border-[#9C958A] transition">
-          <span className="radio-dot h-2.5 w-2.5 rounded-full bg-[#1F2A44] opacity-0 transition" />
+      <span className="grid min-h-24 grid-cols-[auto_1fr_auto] items-start gap-4 border border-[#D8D1C6] bg-[#FDFCF8] px-4 py-4 shadow-[0_10px_28px_rgba(76,61,43,0.035)] transition duration-200 group-hover:border-[#6F8F72]/60 group-hover:shadow-[0_14px_32px_rgba(76,61,43,0.06)] peer-checked:border-[#6F8F72] peer-checked:bg-[#F5F7F0] peer-checked:shadow-[0_14px_34px_rgba(111,143,114,0.12)] peer-focus-visible:ring-3 peer-focus-visible:ring-[#6F8F72]/20 peer-disabled:bg-[#FAF7F2] peer-disabled:opacity-55 md:px-5">
+        <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full border border-[#ECE6DD] bg-[#FBF8F4] text-[#6F8F72] transition group-has-[:checked]:border-[#6F8F72]/30 group-has-[:checked]:bg-[#E7EEE4]">
+          <Icon className="h-4.5 w-4.5" />
         </span>
         <span>
           <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#1F2A44]">
@@ -197,7 +214,9 @@ function PaymentOption({
           </span>
           <span className="mt-1 block text-sm leading-5 text-[#6D665B]">{description}</span>
         </span>
-        <CreditCard className="h-5 w-5 text-[#6F8F72] opacity-80" />
+        <span className="radio-shell mt-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#B8B0A5] bg-[#FDFCF8] text-transparent transition group-has-[:checked]:border-[#6F8F72] group-has-[:checked]:bg-[#6F8F72] group-has-[:checked]:text-white">
+          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+        </span>
       </span>
     </label>
   );
