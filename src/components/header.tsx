@@ -81,7 +81,7 @@ function iconForCategory(name: string) {
 
 const trustItems = [
   { label: "Licencirana online apoteka", icon: ShieldCheck },
-  { label: "Brza i sigurna dostava", icon: Truck },
+  { label: "Besplatna dostava preko 6.000 RSD", icon: Truck },
   { label: "Stručni tim farmaceuta", icon: UsersRound },
   { label: "Sigurno plaćanje", icon: CreditCard },
 ];

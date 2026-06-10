@@ -1,12 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Truck } from "lucide-react";
+import { ArrowUpRight, Truck } from "lucide-react";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { PageShell } from "@/components/page-shell";
 import { getCatalogCategorySummaries, getCatalogProducts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/seo";
+import { FREE_DELIVERY_THRESHOLD } from "@/lib/order-settings";
 import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -187,6 +188,9 @@ function DeliveryCard() {
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#FDFCF8]">Brza online porudžbina</p>
         <h2 className="mt-0.5 text-sm font-light leading-5">Dostava i stručno savetovanje na jednom mestu.</h2>
+        <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#D3A54A]">
+          Besplatna dostava preko {formatter.format(FREE_DELIVERY_THRESHOLD)} RSD
+        </p>
       </div>
       <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
         Saznaj više
@@ -240,26 +244,32 @@ function BestsellerCard({ product }: { product: Product }) {
 
 function EducationSection() {
   return (
-    <section className="flex min-h-[370px] flex-col justify-center border-t border-[#D7C9B7] bg-transparent py-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Saveti i edukacija</h2>
+    <section className="relative overflow-hidden border border-[#DCE4D8] bg-[linear-gradient(145deg,rgba(238,241,232,0.92),rgba(253,252,248,0.72))] p-5 shadow-[0_18px_44px_rgba(31,42,68,0.045)]">
+      <div aria-hidden="true" className="absolute -right-16 -top-16 h-40 w-40 rounded-full border border-[#6F8F72]/10" />
+      <div className="relative flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Znanje farmaceuta</p>
+          <h2 className="mt-1.5 text-[14px] font-medium tracking-[-0.01em] text-[#1F2A44]">Saveti za sigurniji izbor</h2>
+          <p className="mt-1 max-w-[280px] text-[11px] leading-5 text-[#7A746B]">Kratko, jasno i korisno za svakodnevnu brigu o zdravlju.</p>
+        </div>
         <Link href="/blog" className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
-          Pogledajte sve
+          Svi saveti
         </Link>
       </div>
-      <div className="mt-4 space-y-3">
+      <div className="relative mt-5 grid gap-2">
         {advicePosts.map((post) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[68px_1fr] gap-3 border-b border-[#ECE6DD] pb-3 transition duration-200 ease-out hover:border-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
-            <div className="relative h-16 overflow-hidden bg-[#FDFCF8]">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[62px_1fr_auto] items-center gap-3 border border-white/80 bg-[#FDFCF8]/72 p-2 transition duration-200 ease-out hover:border-[#6F8F72]/45 hover:bg-[#FDFCF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+            <div className="relative h-[54px] overflow-hidden bg-[#FDFCF8]">
               <Image src={post.image} alt={post.title} fill sizes="68px" className="object-cover transition duration-200 ease-out group-hover/card:scale-[1.04]" />
             </div>
-            <div className="min-w-0 py-1">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="bg-[#EEF1E8] px-2 py-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#6F8F72]">{post.category}</span>
-                <span className="text-[11px] text-[#6D665B]">{post.readTime}</span>
+                <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6F8F72]">{post.category}</span>
+                <span className="text-[10px] text-[#8A8177]">{post.readTime}</span>
               </div>
-              <h3 className="mt-2 line-clamp-2 text-[13px] font-light leading-4 text-[#1F2A44]">{post.title}</h3>
+              <h3 className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-4 text-[#1F2A44]">{post.title}</h3>
             </div>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#B8892F] opacity-45 transition group-hover/card:opacity-100" />
           </Link>
         ))}
       </div>

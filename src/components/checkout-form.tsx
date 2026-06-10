@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  FREE_DELIVERY_THRESHOLD,
   getDeliveryDays,
   getDeliveryPrice,
   isPayspotEnabled,
@@ -94,6 +95,9 @@ export function CheckoutForm({ error }: { error?: string }) {
                 Kurirska dostava
               </p>
               <p className="mt-1 text-sm text-[#6D665B]">{deliveryDays}</p>
+              <p className="mt-1 text-[11px] text-[#6F8F72]">
+                Besplatna dostava preko {formatter.format(FREE_DELIVERY_THRESHOLD)} RSD
+              </p>
             </div>
             <p className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-[#1F2A44]">
               {formatter.format(deliveryPrice)} RSD

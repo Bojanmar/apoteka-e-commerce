@@ -4,13 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/lib/cart";
+import { FREE_DELIVERY_THRESHOLD, getDeliveryPriceForSubtotal } from "@/lib/order-settings";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
 export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkout?: boolean; deliveryPrice?: number }) {
   const { subtotal, count, items } = useCart();
-  const delivery = count > 0 ? deliveryPrice : 0;
+  const delivery = count > 0 ? getDeliveryPriceForSubtotal(subtotal, deliveryPrice) : 0;
   const total = subtotal + delivery;
+  const amountUntilFreeDelivery = Math.max(FREE_DELIVERY_THRESHOLD - subtotal, 0);
 
   return (
     <div className="self-start border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.06)]">
@@ -56,8 +58,16 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
       <div className="mt-6 grid gap-3 text-sm text-[#6D665B]">
         <div className="flex justify-between"><span>Proizvodi</span><span className="text-[#1F2A44]">{count}</span></div>
         <div className="flex justify-between"><span>Međuzbir</span><span className="text-[#1F2A44]">{formatter.format(subtotal)} RSD</span></div>
-        <div className="flex justify-between"><span>Dostava</span><span className="text-[#1F2A44]">{formatter.format(delivery)} RSD</span></div>
+        <div className="flex justify-between">
+          <span>Dostava</span>
+          <span className="text-[#1F2A44]">{delivery === 0 && count > 0 ? "Besplatna" : `${formatter.format(delivery)} RSD`}</span>
+        </div>
       </div>
+      {count > 0 && amountUntilFreeDelivery > 0 ? (
+        <p className="mt-4 border-l-2 border-[#B8892F] pl-3 text-[11px] leading-5 text-[#7A746B]">
+          Još {formatter.format(amountUntilFreeDelivery)} RSD do besplatne dostave.
+        </p>
+      ) : null}
 
       <Separator className="my-6 bg-[#ECE6DD]" />
       <div className="grid grid-cols-[1fr_auto] items-end gap-6 text-[#1F2A44]">

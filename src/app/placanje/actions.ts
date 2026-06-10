@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getActiveCatalogSource } from "@/lib/catalog-settings";
 import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
 import { createOrderAccessToken } from "@/lib/order-access";
-import { getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
+import { getDeliveryPriceForSubtotal, isPayspotEnabled } from "@/lib/order-settings";
 import { getKalbiotikUnitPrice, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -119,7 +119,7 @@ export async function createOrder(formData: FormData) {
 
   const paymentMethod = normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem"));
   const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryPrice = subtotal > 0 ? getDeliveryPrice() : 0;
+  const deliveryPrice = getDeliveryPriceForSubtotal(subtotal);
   const total = subtotal + deliveryPrice;
   const orderAccess = createOrderAccessToken();
 

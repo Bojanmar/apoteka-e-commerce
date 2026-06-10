@@ -1,6 +1,6 @@
 import { LegalPage } from "@/components/legal-page";
 import { PaymentBrandLogos } from "@/components/payment-brand-logos";
-import { getDeliveryDays, getDeliveryPrice } from "@/lib/order-settings";
+import { FREE_DELIVERY_THRESHOLD, getDeliveryDays, getDeliveryPrice } from "@/lib/order-settings";
 
 export const metadata = {
   title: "Dostava i placanje | Kalitea plus",
@@ -24,7 +24,7 @@ export default function DeliveryPaymentPage() {
           title: "Dostava",
           paragraphs: [
             `Ocekivano vreme dostave je ${getDeliveryDays()}, osim u slucaju praznika, vikenda ili posebnih operativnih okolnosti.`,
-            `Cena dostave je trenutno ${deliveryPrice} RSD, dok klijent ne potvrdi drugaciji iznos.`,
+            `Cena dostave je ${deliveryPrice} RSD. Za porudžbine preko ${FREE_DELIVERY_THRESHOLD.toLocaleString("sr-RS")} RSD dostava je besplatna.`,
             "Isporuka se trenutno obavlja na teritoriji Republike Srbije. Za poznata ogranicenja, posebne uslove ili nemogucnost dostave trgovac ce kontaktirati kupca pre slanja.",
           ],
         },
