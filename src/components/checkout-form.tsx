@@ -1,10 +1,22 @@
-import { Banknote, Check, CreditCard, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
+import {
+  Banknote,
+  Check,
+  CreditCard,
+  PackageCheck,
+  Truck,
+  UserRound,
+  WalletCards,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getDeliveryDays, getDeliveryPrice, isPayspotEnabled } from "@/lib/order-settings";
+import {
+  getDeliveryDays,
+  getDeliveryPrice,
+  isPayspotEnabled,
+} from "@/lib/order-settings";
 
 const formatter = new Intl.NumberFormat("sr-RS");
 
@@ -14,8 +26,18 @@ export function CheckoutForm({ error }: { error?: string }) {
   const payspotEnabled = isPayspotEnabled();
 
   return (
-    <form id="checkout-form" action={createOrder} className="grid gap-5 md:gap-6">
-      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+    <form
+      id="checkout-form"
+      action={createOrder}
+      className="grid gap-5 md:gap-6"
+    >
+      <input
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       {error ? (
         <div className="border border-[#B8892F]/35 bg-[#FFF8EA] px-4 py-3 text-sm leading-6 text-[#7A4F12] shadow-[0_14px_34px_rgba(76,61,43,0.04)]">
           Proverite obavezna polja: ime, telefon, email, adresu i grad.
@@ -26,17 +48,34 @@ export function CheckoutForm({ error }: { error?: string }) {
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
           <Field label="Ime i prezime" placeholder="Unesite ime" required />
           <Field label="Telefon" placeholder="+381..." type="tel" required />
-          <Field label="Email" placeholder="email@primer.rs" type="email" className="md:col-span-2" required />
+          <Field
+            label="Email"
+            placeholder="email@primer.rs"
+            type="email"
+            className="md:col-span-2"
+            required
+          />
         </div>
       </CheckoutSection>
 
       <CheckoutSection icon={Truck} title="Dostava">
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-          <Field label="Adresa" placeholder="Ulica i broj" className="md:col-span-2" required />
+          <Field
+            label="Adresa"
+            placeholder="Ulica i broj"
+            className="md:col-span-2"
+            required
+          />
           <Field label="Grad" placeholder="Novi Sad" required />
-          <Field label="Poštanski broj" name="postanski-broj" placeholder="21000" />
+          <Field
+            label="Poštanski broj"
+            name="postanski-broj"
+            placeholder="21000"
+          />
           <div className="md:col-span-2">
-            <Label htmlFor="note" className="text-sm text-[#1F2A44]">Napomena za dostavu</Label>
+            <Label htmlFor="note" className="text-sm text-[#1F2A44]">
+              Napomena za dostavu
+            </Label>
             <Textarea
               id="note"
               name="note"
@@ -51,7 +90,9 @@ export function CheckoutForm({ error }: { error?: string }) {
         <div className="border border-[#D8D1C6] bg-[#FDFCF8] shadow-[0_12px_34px_rgba(76,61,43,0.045)]">
           <div className="flex min-h-20 items-center justify-between gap-5 px-4 py-4 md:px-5">
             <div>
-              <p className="text-[15px] font-semibold text-[#1F2A44]">Kurirska dostava</p>
+              <p className="text-[15px] font-semibold text-[#1F2A44]">
+                Kurirska dostava
+              </p>
               <p className="mt-1 text-sm text-[#6D665B]">{deliveryDays}</p>
             </div>
             <p className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-[#1F2A44]">
@@ -84,7 +125,6 @@ export function CheckoutForm({ error }: { error?: string }) {
           />
         </div>
       </CheckoutSection>
-
     </form>
   );
 }
@@ -126,7 +166,9 @@ function Field({
 
   return (
     <div className={className}>
-      <Label htmlFor={id} className="text-sm text-[#1F2A44]">{label}</Label>
+      <Label htmlFor={id} className="text-sm text-[#1F2A44]">
+        {label}
+      </Label>
       <Input
         id={id}
         name={id}
@@ -179,7 +221,9 @@ function PaymentOption({
               </span>
             ) : null}
           </span>
-          <span className="mt-1 block text-sm leading-5 text-[#6D665B]">{description}</span>
+          <span className="mt-1 block text-sm leading-5 text-[#6D665B]">
+            {description}
+          </span>
         </span>
         <span className="radio-shell mt-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#B8B0A5] bg-[#FDFCF8] text-transparent transition group-has-[:checked]:border-[#6F8F72] group-has-[:checked]:bg-[#6F8F72] group-has-[:checked]:text-white">
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -188,4 +232,3 @@ function PaymentOption({
     </label>
   );
 }
-
