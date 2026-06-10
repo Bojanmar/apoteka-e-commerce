@@ -1,5 +1,4 @@
-import { Banknote, Check, CreditCard, MapPin, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
-import Link from "next/link";
+import { Banknote, Check, CreditCard, PackageCheck, Truck, UserRound, WalletCards } from "lucide-react";
 import type { ReactNode } from "react";
 import { createOrder } from "@/app/placanje/actions";
 import { Input } from "@/components/ui/input";
@@ -86,27 +85,9 @@ export function CheckoutForm({ error }: { error?: string }) {
         </div>
       </CheckoutSection>
 
-      <CheckoutSection icon={MapPin} title="Adresa plaćanja">
-        <div className="overflow-hidden border border-[#D8D1C6] bg-[#FDFCF8] shadow-[0_12px_34px_rgba(76,61,43,0.045)]">
-          <BillingOption label="Ista kao adresa za dostavu" value="same" defaultChecked />
-          <BillingOption label="Koristi drugu adresu za plaćanje" value="different" badge="Uskoro" disabled />
-        </div>
-      </CheckoutSection>
-
-      <label className="flex cursor-pointer items-start gap-3 border border-[#D8D1C6] bg-[#FDFCF8] px-4 py-4 text-sm leading-6 text-[#586173]">
-        <input name="termsAccepted" type="checkbox" required className="mt-1 h-4 w-4 accent-[#1F2A44]" />
-        <span>
-          Saglasan/a sam sa{" "}
-          <Link href="/uslovi-kupovine" target="_blank" className="font-medium text-[#1F2A44] underline underline-offset-3">
-            Uslovima kupovine
-          </Link>{" "}
-          i potvrđujem porudžbinu.
-        </span>
-      </label>
     </form>
   );
 }
-
 function CheckoutSection({
   icon: Icon,
   title,
@@ -126,7 +107,6 @@ function CheckoutSection({
     </section>
   );
 }
-
 function Field({
   label,
   name,
@@ -209,42 +189,3 @@ function PaymentOption({
   );
 }
 
-function BillingOption({
-  label,
-  value,
-  badge,
-  disabled = false,
-  defaultChecked = false,
-}: {
-  label: string;
-  value: string;
-  badge?: string;
-  disabled?: boolean;
-  defaultChecked?: boolean;
-}) {
-  return (
-    <label className="group block border-b border-[#ECE6DD] last:border-b-0 has-[:disabled]:cursor-not-allowed">
-      <input
-        type="radio"
-        name="billing-address"
-        value={value}
-        defaultChecked={defaultChecked}
-        disabled={disabled}
-        className="peer sr-only"
-      />
-      <span className="grid min-h-14 grid-cols-[auto_1fr] items-center gap-4 px-4 py-3 transition group-hover:bg-[#FAF7F2] peer-checked:bg-[#FAF7F2] peer-checked:[&_.radio-dot]:opacity-100 peer-checked:[&_.radio-shell]:border-[#1F2A44] peer-disabled:opacity-62 md:px-5">
-        <span className="radio-shell flex h-5 w-5 items-center justify-center rounded-full border border-[#9C958A] transition">
-          <span className="radio-dot h-2.5 w-2.5 rounded-full bg-[#1F2A44] opacity-0 transition" />
-        </span>
-        <span className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-[#1F2A44]">
-          {label}
-          {badge ? (
-            <span className="border border-[#ECE6DD] bg-[#FDFCF8] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B8892F]">
-              {badge}
-            </span>
-          ) : null}
-        </span>
-      </span>
-    </label>
-  );
-}

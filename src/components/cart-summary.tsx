@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/lib/cart";
 
@@ -15,7 +13,7 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
   const total = subtotal + delivery;
 
   return (
-    <div className="border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.06)] lg:sticky lg:top-24">
+    <div className="self-start border border-[#ECE6DD] bg-[#FDFCF8] p-6 shadow-[0_18px_52px_rgba(76,61,43,0.06)]">
       {checkout ? (
         <div className="border-b border-[#EEE7DC] pb-5">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#1F2A44]">Sažetak</h2>
@@ -79,6 +77,16 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
             form="checkout-form"
             value={JSON.stringify(items.map((item) => ({ id: item.id, slug: item.slug, name: item.name, price: item.price, quantity: item.quantity })))}
           />
+          <label className="mb-5 flex cursor-pointer items-start gap-3 border-t border-[#ECE6DD] pt-5 text-xs leading-5 text-[#586173]">
+            <input name="termsAccepted" form="checkout-form" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#1F2A44]" />
+            <span>
+              Saglasan/a sam sa{" "}
+              <Link href="/uslovi-kupovine" target="_blank" className="font-medium text-[#1F2A44] underline underline-offset-3">
+                Uslovima kupovine
+              </Link>
+              .
+            </span>
+          </label>
           <button
             type="submit"
             form="checkout-form"
@@ -89,20 +97,6 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
           <Link href="/proizvodi" className="mt-4 inline-flex w-full justify-center text-[11px] uppercase tracking-[0.26em] text-[#7A746B] transition hover:text-[#1F2A44]">
             Nastavi kupovinu
           </Link>
-          <div className="mt-5 border-t border-[#ECE6DD] pt-5">
-            <div className="flex items-start gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF1E8] text-[#6F8F72]">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[12px] font-semibold text-[#1F2A44]">Sigurno kartično plaćanje</p>
-                <p className="mt-1 text-[11px] leading-5 text-[#7A746B]">
-                  Podaci kartice obrađuju se isključivo na zaštićenoj PaySpot stranici.
-                </p>
-              </div>
-            </div>
-            <PaymentBrandLogos showSecurity className="mt-4 gap-x-3 gap-y-3 opacity-75 grayscale-[20%]" />
-          </div>
         </div>
       ) : count > 0 ? (
         <Link href="/placanje" className="mt-8 inline-flex h-12 w-full items-center justify-center bg-[#1F2A44] px-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-white transition hover:bg-[#24324A]">
