@@ -38,7 +38,7 @@ const advicePosts = [
 export default async function Home() {
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
   const catalogProducts = products.filter((product) => product.price > 0);
-  const bestSellers = catalogProducts.slice(0, 5);
+  const bestSellers = catalogProducts.slice(0, 4);
 
   return (
     <PageShell catalogCategories={catalogCategories}>
@@ -150,7 +150,7 @@ function BestSellers({ products }: { products: Product[] }) {
           <span className="hidden sm:inline">Pogledajte sve</span>
         </Link>
       </div>
-      <div className="mt-6 grid flex-1 gap-3 sm:grid-cols-2 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-6 grid flex-1 gap-3 sm:grid-cols-2 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
         {products.length ? products.map((product) => <BestsellerCard key={product.id} product={product} />) : <EmptyProducts />}
       </div>
     </section>
@@ -166,7 +166,7 @@ function BestsellerCard({ product }: { product: Product }) {
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[110px] w-full p-1 group-hover/card:scale-[1.03] sm:h-[132px] sm:p-2 md:h-[148px] md:p-2 xl:h-[138px] xl:p-1.5" />
+        <ProductImage product={product} className="h-[110px] w-full p-1 group-hover/card:scale-[1.03] sm:h-[132px] sm:p-2 md:h-[148px] md:p-2 xl:h-[176px] xl:p-1" />
       </div>
       <div className="flex min-w-0 flex-col justify-center py-2 sm:block sm:pt-3">
         <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
