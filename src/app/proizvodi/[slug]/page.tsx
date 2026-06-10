@@ -121,7 +121,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
               <p className="mt-6 text-sm font-medium uppercase tracking-[0.2em] text-[#6F8F72]">{product.brand}</p>
               <h1 className="mt-3 text-3xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-5xl">{product.name}</h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-[#6D665B]">{product.description}</p>
               <div className="mt-7 border-y border-[#E7DED1] py-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
@@ -152,6 +151,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </Link>
             </aside>
           </div>
+
+          <section className="mt-14 border-y border-[#D7C9B7] py-10">
+            <div className="grid gap-6 lg:grid-cols-[0.38fr_1fr] lg:gap-14">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6F8F72]">Opis proizvoda</p>
+                <h2 className="mt-4 text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Detaljne informacije.</h2>
+              </div>
+              <p className="max-w-4xl text-sm leading-7 text-[#6D665B]">{product.description}</p>
+            </div>
+          </section>
 
           <Separator className="my-12" />
           <h2 className="text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Povezani proizvodi</h2>
