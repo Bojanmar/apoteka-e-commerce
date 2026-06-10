@@ -52,6 +52,10 @@ export default async function Home() {
               <CurrentProducts products={currentProducts} compact />
             </div>
             <BestSellers products={bestSellers} />
+            <div className="mt-8 grid gap-8 xl:hidden">
+              <DeliveryCard />
+              <EducationSection />
+            </div>
           </div>
 
           <aside className="hidden min-w-0 xl:block xl:self-start">
@@ -132,14 +136,18 @@ function HeroSection() {
 
 function CurrentProducts({ products, compact = false }: { products: Product[]; compact?: boolean }) {
   return (
-    <section className={cn("bg-transparent", compact ? "py-4" : "h-[368px] py-5")}>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Aktuelno za vas</p>
-        <Link href="/proizvodi" className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#6D665B] transition duration-200 ease-out hover:text-[#6F8F72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+    <section className={cn("relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38", compact ? "py-5" : "min-h-[368px] py-6")}>
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izdvojena ponuda</p>
+          <h2 className="mt-2 text-[17px] font-light tracking-[-0.02em] text-[#1F2A44]">Aktuelno za vas</h2>
+        </div>
+        <Link href="/proizvodi" className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
           Sve
         </Link>
       </div>
-      <div className={cn(compact ? "flex gap-3 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-y border-[#ECE6DD]")}>
+      <div className={cn(compact ? "flex gap-3 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-t border-[#ECE6DD]")}>
         {products.length ? (
           products.map((product) => <HorizontalProduct key={product.id} product={product} compact={compact} />)
         ) : (
@@ -152,7 +160,7 @@ function CurrentProducts({ products, compact = false }: { products: Product[]; c
 
 function HorizontalProduct({ product, compact = false }: { product: Product; compact?: boolean }) {
   return (
-    <article className={cn(compact ? "group/card grid min-w-[280px] grid-cols-[78px_1fr_32px] items-center gap-3 border border-[#D7C9B7] bg-transparent p-2 transition duration-200 ease-out hover:border-[#6F8F72]" : "grid grid-cols-[78px_minmax(0,1fr)_86px_40px] items-center gap-3 py-3.5")}>
+    <article className={cn(compact ? "group/card grid min-w-[270px] grid-cols-[70px_1fr_32px] items-center gap-3 border border-[#ECE6DD] bg-[#FDFCF8]/55 p-2 transition duration-200 ease-out hover:border-[#D7C9B7]" : "grid grid-cols-[78px_minmax(0,1fr)_86px_40px] items-center gap-3 py-3.5")}>
       <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[64px]")}>
         {product.discount ? (
           <span className={cn("absolute left-0 top-1 z-10 grid min-h-8 min-w-[74px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
@@ -181,19 +189,20 @@ function HorizontalProduct({ product, compact = false }: { product: Product; com
 
 function DeliveryCard() {
   return (
-    <section className="flex items-center gap-3 rounded-[6px] bg-[#1F2A44] px-4 py-3 text-white">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] border border-white/20 bg-white/10">
-        <Truck className="h-4.5 w-4.5 text-[#FDFCF8]" />
+    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-5">
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
+      <span className="grid h-10 w-10 shrink-0 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#B8892F]">
+        <Truck className="h-4.5 w-4.5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#FDFCF8]">Brza online porudžbina</p>
-        <h2 className="mt-0.5 text-sm font-light leading-5">Dostava i stručno savetovanje na jednom mestu.</h2>
-        <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#D3A54A]">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Dostava</p>
+        <h2 className="mt-1.5 text-[14px] font-light leading-5 text-[#1F2A44]">Brzo i sigurno do vaših vrata.</h2>
+        <p className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[#6F8F72]">
           Besplatna dostava preko {formatter.format(FREE_DELIVERY_THRESHOLD)} RSD
         </p>
       </div>
-      <Link href="/kontakt" className="hidden h-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FDFCF8] px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#FBF8F4] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex">
-        Saznaj više
+      <Link href="/dostava-i-placanje" aria-label="Saznajte više o dostavi" className="grid h-8 w-8 shrink-0 place-items-center text-[#B8892F] transition hover:translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+        <ArrowUpRight className="h-4 w-4" />
       </Link>
     </section>
   );
@@ -202,13 +211,14 @@ function DeliveryCard() {
 function BestSellers({ products }: { products: Product[] }) {
   return (
     <section className="mt-6 border-b border-[#D7C9B7] bg-transparent py-7">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[12px] font-medium uppercase tracking-[0.24em] text-[#1F2A44]">Najprodavaniji proizvodi</h2>
+      <div className="flex min-w-0 items-center justify-between gap-3">
+        <h2 className="min-w-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#1F2A44] sm:text-[12px] sm:tracking-[0.24em]">Najprodavaniji proizvodi</h2>
         <Link href="/proizvodi" className="shrink-0 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
-          Pogledajte sve
+          <span className="sm:hidden">Sve</span>
+          <span className="hidden sm:inline">Pogledajte sve</span>
         </Link>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-5">
         {products.length ? products.map((product) => <BestsellerCard key={product.id} product={product} />) : <EmptyProducts />}
       </div>
     </section>
@@ -217,20 +227,20 @@ function BestSellers({ products }: { products: Product[] }) {
 
 function BestsellerCard({ product }: { product: Product }) {
   return (
-    <article className="group/card border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72]">
-      <div className="relative grid aspect-[0.92] place-items-center overflow-hidden bg-transparent">
+    <article className="group/card grid grid-cols-[112px_1fr] gap-3 border border-[#ECE6DD] bg-transparent p-2 shadow-[0_16px_36px_rgba(31,42,68,0.045)] transition duration-200 ease-out hover:border-[#6F8F72] sm:block">
+      <div className="relative grid min-h-[132px] place-items-center overflow-hidden bg-transparent sm:aspect-[0.92] sm:min-h-0">
         {product.discount ? (
           <span className={cn("absolute left-2 top-2 z-10 grid min-h-9 min-w-[82px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
             {formatDiscount(product.discount)}
           </span>
         ) : null}
-        <ProductImage product={product} className="h-[116px] w-full p-3 group-hover/card:scale-[1.03] md:h-[142px] md:p-4" />
+        <ProductImage product={product} className="h-[96px] w-full p-2 group-hover/card:scale-[1.03] sm:h-[116px] sm:p-3 md:h-[142px] md:p-4" />
       </div>
-      <div className="pt-3">
+      <div className="flex min-w-0 flex-col justify-center py-2 sm:block sm:pt-3">
         <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
-        <h3 className="mt-2 line-clamp-2 min-h-9 text-[13px] font-light leading-5 text-[#1F2A44]">{product.name}</h3>
+        <h3 className="mt-2 line-clamp-2 text-[13px] font-light leading-5 text-[#1F2A44] sm:min-h-9">{product.name}</h3>
         <p className="mt-1 truncate text-[11px] text-[#6D665B]">{product.unitPrice || product.category}</p>
-        <div className="mt-3 flex items-end justify-between gap-2">
+        <div className="mt-3 flex items-end justify-between gap-2 sm:mt-3">
           <div>
             <p className="text-[13px] font-medium text-[#1F2A44] md:text-sm">{formatter.format(product.price)} RSD</p>
             {product.oldPrice ? <p className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</p> : null}
@@ -258,11 +268,11 @@ function EducationSection() {
       </div>
       <div className="mt-5 border-t border-[#ECE6DD]">
         {advicePosts.map((post, index) => (
-          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[22px_76px_1fr_auto] items-center gap-3 border-b border-[#ECE6DD] py-3 transition duration-200 ease-out hover:border-[#D7C9B7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
+          <Link key={post.title} href="/blog" className="group/card grid grid-cols-[18px_64px_1fr_auto] items-center gap-2.5 border-b border-[#ECE6DD] py-3 transition duration-200 ease-out hover:border-[#D7C9B7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:grid-cols-[22px_76px_1fr_auto] sm:gap-3">
             <span className="self-start pt-1 text-[9px] font-medium tabular-nums tracking-[0.16em] text-[#B8892F]">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <div className="relative h-[58px] overflow-hidden bg-[#FDFCF8]">
+            <div className="relative h-[54px] overflow-hidden bg-[#FDFCF8] sm:h-[58px]">
               <Image src={post.image} alt={post.title} fill sizes="76px" className="object-cover saturate-[0.78] transition duration-300 ease-out group-hover/card:scale-[1.035] group-hover/card:saturate-100" />
             </div>
             <div className="min-w-0">
