@@ -38,49 +38,21 @@ const advicePosts = [
 export default async function Home() {
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
   const catalogProducts = products.filter((product) => product.price > 0);
-  const saleProducts = catalogProducts.filter((product) => product.discount || product.oldPrice);
-  const currentProducts = (saleProducts.length ? saleProducts : catalogProducts).slice(0, 3);
   const bestSellers = catalogProducts.slice(0, 5);
 
   return (
     <PageShell catalogCategories={catalogCategories}>
       <div className="bg-[#FBF8F4] px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1480px] gap-6 py-6 md:gap-5 md:py-7 xl:grid-cols-[minmax(0,1.82fr)_minmax(350px,0.78fr)] xl:items-start">
-          <div className="min-w-0">
-            <HeroSection />
-            <div className="xl:hidden">
-              <CurrentProducts products={currentProducts} compact />
-            </div>
-            <BestSellers products={bestSellers} />
-            <div className="mt-8 grid gap-8 xl:hidden">
-              <DeliveryCard />
-              <EducationSection />
-            </div>
+        <div className="mx-auto w-full max-w-[calc(100vw-1.5rem)] py-5 md:max-w-[1480px] md:py-6">
+          <HeroSection />
+          <BestSellers products={bestSellers} />
+          <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(300px,0.72fr)_minmax(0,1.28fr)] xl:items-start">
+            <DeliveryCard />
+            <EducationSection />
           </div>
-
-          <aside className="hidden min-w-0 xl:block xl:self-start">
-            <DesktopEditorialPanel products={currentProducts} />
-          </aside>
         </div>
       </div>
     </PageShell>
-  );
-}
-
-function DesktopEditorialPanel({ products }: { products: Product[] }) {
-  return (
-    <div className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38">
-      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-24 bg-[#B8892F]" />
-      <div className="px-5 py-6">
-        <CurrentProducts products={products} embedded />
-      </div>
-      <div className="border-y border-[#D7C9B7] bg-[#FDFCF8]/72 px-5">
-        <DeliveryCard embedded />
-      </div>
-      <div className="px-5 py-6">
-        <EducationSection embedded />
-      </div>
-    </div>
   );
 }
 
@@ -90,8 +62,8 @@ function HeroSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
-      <div className="relative z-10 grid h-full gap-7 py-8 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:items-center">
-        <div className="flex max-w-[560px] flex-col justify-center">
+      <div className="relative z-10 grid min-w-0 h-full gap-7 py-8 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+        <div className="flex min-w-0 max-w-[650px] flex-col justify-center">
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 top-1/2 z-0 hidden h-[320px] w-[620px] -translate-y-1/2 opacity-[0.18] mix-blend-multiply md:block">
             <Image
               src="/images/hero-target.png"
@@ -102,15 +74,15 @@ function HeroSection() {
               className="object-contain object-left-center [mask-image:linear-gradient(to_right,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.4)_46%,transparent_100%)]"
             />
           </div>
-          <div className="relative z-10">
+          <div className="relative z-10 min-w-0">
           <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6F8F72]">
             Kalitea online apoteka preporučuje
           </p>
-          <h1 className="mt-4 text-[26px] font-light leading-[1.08] text-[#1F2A44] md:text-[39px] md:leading-[1.12] xl:text-[41px]">
+          <h1 className="mt-4 text-[26px] font-light leading-[1.08] text-[#1F2A44] md:text-[42px] md:leading-[1.1] xl:text-[48px]">
             Kalbiotik SB za dane
             <span className="block text-[#1F2A44]">kada stomaku treba rutina.</span>
           </h1>
-          <p className="mt-4 max-w-[520px] text-sm leading-6 text-[#6D665B]">
+          <p className="mt-4 max-w-[590px] text-sm leading-6 text-[#6D665B]">
             Probiotska kultura i inulin u jasnom izboru paketa, uz podršku Kalitea farmaceuta i sigurnu online porudžbinu.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -127,7 +99,7 @@ function HeroSection() {
               Saznaj više
             </Link>
           </div>
-          <div className="mt-5 flex max-w-[560px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
+          <div className="mt-5 flex max-w-[620px] flex-nowrap items-center gap-2.5 overflow-x-auto border-t border-[#D7C9B7] pb-1 pt-3 md:flex-wrap md:overflow-visible md:pb-0">
             {["6 milijardi CFU", "Inulin", "10 kapsula", "Za decu 3+ i odrasle"].map((chip) => (
               <Link key={chip} href="/kalbiotik-probiotik" className="whitespace-nowrap border-b border-[#ECE6DD] pb-0.5 text-[10.5px] font-medium text-[#6D665B] transition duration-200 ease-out hover:border-[#6F8F72] hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
                 {chip}
@@ -145,63 +117,10 @@ function HeroSection() {
   );
 }
 
-function CurrentProducts({ products, compact = false, embedded = false }: { products: Product[]; compact?: boolean; embedded?: boolean }) {
+function DeliveryCard() {
   return (
-    <section className={cn("relative", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38", compact ? "py-5" : embedded ? "" : "min-h-[368px] py-6")}>
-      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izdvojena ponuda</p>
-          <h2 className="mt-2 text-[17px] font-light tracking-[-0.02em] text-[#1F2A44]">Aktuelno za vas</h2>
-        </div>
-        <Link href="/proizvodi" className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#6F8F72] transition duration-200 ease-out hover:text-[#1F2A44] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35">
-          Sve
-        </Link>
-      </div>
-      <div className={cn(compact ? "flex gap-3 overflow-x-auto pb-1" : "divide-y divide-[#ECE6DD] border-t border-[#ECE6DD]")}>
-        {products.length ? (
-          products.map((product) => <HorizontalProduct key={product.id} product={product} compact={compact} />)
-        ) : (
-          <EmptyProducts compact={compact} />
-        )}
-      </div>
-    </section>
-  );
-}
-
-function HorizontalProduct({ product, compact = false }: { product: Product; compact?: boolean }) {
-  return (
-    <article className={cn(compact ? "group/card grid min-w-[270px] grid-cols-[70px_1fr_32px] items-center gap-3 border border-[#ECE6DD] bg-[#FDFCF8]/55 p-2 transition duration-200 ease-out hover:border-[#D7C9B7]" : "grid grid-cols-[78px_minmax(0,1fr)_86px_40px] items-center gap-3 py-3.5")}>
-      <div className={cn("relative grid place-items-center overflow-hidden bg-transparent", compact ? "h-[72px]" : "h-[64px]")}>
-        {product.discount ? (
-          <span className={cn("absolute left-0 top-1 z-10 grid min-h-8 min-w-[74px] place-items-center px-2 py-1 text-center text-[9px] font-medium uppercase leading-tight tracking-[0.08em]", saleBadgeClass)}>
-            {formatDiscount(product.discount)}
-          </span>
-        ) : null}
-        <ProductImage product={product} className="h-[74px] max-w-[112px] p-1 group-hover/card:scale-[1.035]" />
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-[9.5px] font-medium uppercase tracking-[0.24em] text-[#6F8F72]">{product.brand}</p>
-        <h3 className="mt-1 line-clamp-2 text-[13px] font-light leading-5 text-[#1F2A44]">{product.name}</h3>
-        {compact ? (
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[13px] font-medium text-[#1F2A44]">{formatter.format(product.price)} RSD</span>
-            {product.oldPrice ? <span className="text-xs text-[#6D665B] line-through">{formatter.format(product.oldPrice)} RSD</span> : null}
-          </div>
-        ) : (
-          <p className="mt-1 text-xs text-[#6D665B]">{product.category}</p>
-        )}
-      </div>
-      {compact ? <AddToCartButton product={product} compact className="h-7 w-7" /> : <p className="text-right text-sm text-[#1F2A44]">{formatter.format(product.price)} RSD</p>}
-      {!compact ? <AddToCartButton product={product} compact className="h-10 w-10" /> : null}
-    </article>
-  );
-}
-
-function DeliveryCard({ embedded = false }: { embedded?: boolean } = {}) {
-  return (
-    <section className={cn("relative flex items-center gap-4 py-5", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38")}>
-      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
+    <section className="relative flex items-center gap-4 border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-5">
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <span className="grid h-10 w-10 shrink-0 place-items-center border border-[#ECE6DD] bg-[#FDFCF8] text-[#B8892F]">
         <Truck className="h-4.5 w-4.5" />
       </span>
@@ -263,10 +182,10 @@ function BestsellerCard({ product }: { product: Product }) {
   );
 }
 
-function EducationSection({ embedded = false }: { embedded?: boolean } = {}) {
+function EducationSection() {
   return (
-    <section className={cn("relative", !embedded && "border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6")}>
-      {!embedded ? <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" /> : null}
+    <section className="relative border-y border-[#D7C9B7] bg-[#FDFCF8]/38 py-6">
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-20 bg-[#B8892F]" />
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#B8892F]">Izbor farmaceuta</p>
@@ -303,11 +222,11 @@ function EducationSection({ embedded = false }: { embedded?: boolean } = {}) {
 
 function HeroPhotoScene() {
   return (
-    <div className="relative h-[320px] w-full max-w-[520px]">
+    <div className="relative h-[320px] w-full max-w-[680px]">
       <div aria-hidden="true" className="absolute bottom-1 left-1/2 h-24 w-[72%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.12),transparent_66%)] blur-xl" />
       <Link
         href="/kalbiotik-probiotik"
-        className="group absolute inset-x-0 bottom-4 mx-auto h-[230px] w-[410px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 xl:h-[246px] xl:w-[440px]"
+        className="group absolute inset-x-0 bottom-2 mx-auto h-[250px] w-[450px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 xl:h-[290px] xl:w-[570px]"
         aria-label="Kalbiotik SB probiotik"
       >
         <Image
@@ -315,7 +234,7 @@ function HeroPhotoScene() {
           alt="Kalbiotik SB probiotik"
           fill
           priority
-          sizes="(min-width: 1280px) 440px, 410px"
+          sizes="(min-width: 1280px) 570px, 450px"
           className="object-contain object-center mix-blend-multiply drop-shadow-[0_22px_24px_rgba(31,42,68,0.18)] transition duration-200 ease-out group-hover:scale-[1.018]"
         />
       </Link>

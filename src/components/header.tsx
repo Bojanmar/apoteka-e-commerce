@@ -172,9 +172,9 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
   if (isCheckoutPage) {
     return (
       <header className="border-b border-[#F0E6D2] bg-[#FDFCF8]">
-        <div className="mx-auto flex min-h-[72px] max-w-[1210px] items-center justify-center px-3 py-2 md:min-h-[82px] md:px-6">
+        <div className="mx-auto flex min-h-[64px] max-w-[1210px] items-center justify-center px-3 py-1.5 md:min-h-[70px] md:px-6">
           <Link href="/" className="flex items-center justify-center" aria-label="Kalitea plus pocetna strana">
-            <span className="relative block h-14 w-[178px] overflow-hidden sm:h-16 sm:w-[228px] md:h-[72px] md:w-[278px]">
+            <span className="relative block h-12 w-[170px] overflow-hidden sm:h-14 sm:w-[205px] md:h-[60px] md:w-[235px]">
               <Image
                 src="/logo-transparent.png"
                 alt="Kalitea plus logo"
@@ -199,8 +199,8 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
     >
       <div
         className={cn(
-          "relative z-30 mx-auto flex min-h-[68px] w-full max-w-[1480px] items-center gap-2 bg-[#FDFCF8] px-3 py-2 transition-all duration-200 ease-out md:min-h-[82px] md:gap-5 md:px-6 xl:gap-7",
-          isScrolled && "md:min-h-[74px] md:py-1.5"
+          "relative z-30 mx-auto flex min-h-[62px] w-full max-w-[1480px] items-center gap-2 bg-[#FDFCF8] px-3 py-1.5 transition-all duration-200 ease-out md:min-h-[68px] md:gap-5 md:px-6 md:py-1 xl:gap-7",
+          isScrolled && "md:min-h-[62px] md:py-0.5"
         )}
       >
         <Sheet>
@@ -237,8 +237,8 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="-ml-1 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[278px]" aria-label="Kalitea plus početna strana">
-          <span className="relative block h-12 w-[132px] overflow-hidden sm:h-16 sm:w-[200px] md:h-[72px] md:w-[278px]">
+        <Link href="/" className="-ml-1 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[235px]" aria-label="Kalitea plus početna strana">
+          <span className="relative block h-11 w-[128px] overflow-hidden sm:h-14 sm:w-[180px] md:h-[60px] md:w-[235px]">
             <Image
               src="/logo-transparent.png"
               alt="Kalitea plus logo"
