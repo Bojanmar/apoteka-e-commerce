@@ -484,7 +484,8 @@ function createProductRows(
   stockByProduct: Map<string, PhabisStock>,
   syncedAt: string,
   config = getPhabisConfig(),
-  existingProductsByPhabisId = new Map<string, ExistingProductSnapshot>()
+  existingProductsByPhabisId = new Map<string, ExistingProductSnapshot>(),
+  wordpressCategoryByPhabisId = new Map<string, string>()
 ) {
   return products
     .filter((product) => product.ProductPhabisId)
@@ -498,7 +499,11 @@ function createProductRows(
       const sku = normalizeText(product.ProductPhabisCode || product.PluCode || phabisId);
       const categoryName = product.CategoryCode ? categories.get(product.CategoryCode) : null;
       const articleTypeCode = numberOrNull(product.Fk_St_469);
-      const category = categoryName || product.CategoryCode || (articleTypeCode === NELEK_ARTICLE_TYPE_CODE ? "NELEK" : null);
+      const category =
+        wordpressCategoryByPhabisId.get(phabisId) ||
+        categoryName ||
+        product.CategoryCode ||
+        (articleTypeCode === NELEK_ARTICLE_TYPE_CODE ? "NELEK" : null);
 
       return {
         phabis_id: phabisId,
@@ -561,6 +566,44 @@ async function fetchExistingProductSnapshots(phabisIds: string[]) {
   }
 
   return new Map(rows.map((row) => [String(row.phabis_id), row]));
+}
+
+async function fetchWordpressCategoryOverrides(phabisIds: string[]) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !phabisIds.length) return new Map<string, string>();
+
+  const mappings: Array<{ phabis_id: string; wp_id: string }> = [];
+  for (const batch of chunk(Array.from(new Set(phabisIds)), 500)) {
+    const { data, error } = await supabase
+      .from("wordpress_phabis_mappings")
+      .select("phabis_id, wp_id")
+      .in("phabis_id", batch);
+
+    if (error) throw new Error(`WordPress category mapping lookup failed: ${formatApiError(error)}`);
+    mappings.push(...((data ?? []) as typeof mappings));
+  }
+
+  const wpIds = Array.from(new Set(mappings.map((row) => String(row.wp_id)).filter(Boolean)));
+  const categoriesByWpId = new Map<string, string>();
+  for (const batch of chunk(wpIds, 500)) {
+    const { data, error } = await supabase
+      .from("wordpress_products_raw")
+      .select("wp_id, categories")
+      .in("wp_id", batch);
+
+    if (error) throw new Error(`WordPress categories lookup failed: ${formatApiError(error)}`);
+    for (const row of (data ?? []) as Array<{ wp_id: string; categories: string[] | null }>) {
+      const primaryCategory = normalizeText(row.categories?.[0]);
+      if (primaryCategory) categoriesByWpId.set(String(row.wp_id), primaryCategory);
+    }
+  }
+
+  return new Map(
+    mappings.flatMap((mapping) => {
+      const category = categoriesByWpId.get(String(mapping.wp_id));
+      return category ? [[String(mapping.phabis_id), category] as const] : [];
+    })
+  );
 }
 
 async function upsertProducts(rows: ProductUpsertRow[]) {
@@ -740,9 +783,10 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
 
     const { productsForImport, inactiveProductIds, skippedInactiveCount } = candidates;
     const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
-    const [stockRows, existingProductsByPhabisId] = await Promise.all([
+    const [stockRows, existingProductsByPhabisId, wordpressCategoryByPhabisId] = await Promise.all([
       fetchStock(sessionToken, productIds, config),
       fetchExistingProductSnapshots(productIds),
+      fetchWordpressCategoryOverrides(productIds),
     ]);
     const categoryNameByCode = new Map(
       categoriesRaw
@@ -757,7 +801,8 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
       mapByProductId(stockRows),
       syncedAt,
       config,
-      existingProductsByPhabisId
+      existingProductsByPhabisId,
+      wordpressCategoryByPhabisId
     );
 
     const removedNonPhabisCount = batchOffset === 0 ? await removeNonPhabisProducts() : 0;
@@ -811,6 +856,7 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   const { productsForImport, inactiveProductIds, skippedInactiveCount } = candidates;
   const productIds = productsForImport.map((product) => String(product.ProductPhabisId)).filter(Boolean);
   const stockRows = await fetchStock(sessionToken, productIds, config);
+  const wordpressCategoryByPhabisId = await fetchWordpressCategoryOverrides(productIds);
   const categoryNameByCode = new Map(
     categoriesRaw
       .map((category) => [normalizeText(category.CategoryCode), normalizeText(category.CategoryName)] as const)
@@ -819,7 +865,17 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   const barcodesByProduct = mapBarcodes(barcodes);
   const pricesByProduct = mapByProductId(prices);
   const stockByProduct = mapByProductId(stockRows);
-  const rows = createProductRows(productsForImport, categoryNameByCode, barcodesByProduct, pricesByProduct, stockByProduct, syncedAt, config);
+  const rows = createProductRows(
+    productsForImport,
+    categoryNameByCode,
+    barcodesByProduct,
+    pricesByProduct,
+    stockByProduct,
+    syncedAt,
+    config,
+    new Map(),
+    wordpressCategoryByPhabisId
+  );
 
   const removedNonPhabisCount = await removeNonPhabisProducts();
   const upserted = await upsertProducts(rows);
