@@ -240,7 +240,7 @@ function renderPaymentConfirmationText(order: OrderEmailData, payment: PaymentCo
     "",
     "Transakcija je uspesna. Racun vase platne kartice je zaduzen.",
     "",
-    `Broj porudzbine: ${shortOrderId(order.id)}`,
+    `Broj porudzbine: ${order.id}`,
     `ID transakcije: ${payment.transactionId}`,
     `Vreme transakcije: ${payment.transactionDate}`,
     `Status transakcije: ${payment.result}`,
@@ -288,6 +288,7 @@ function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentCo
   const transactionDetails = `
     <div style="margin:0 0 20px;padding:14px;border:1px solid #ece6dd;background:#fbf8f4;">
       <strong>Transakcija je uspesna. Racun vase platne kartice je zaduzen.</strong><br>
+      Broj porudzbine: ${escapeHtml(order.id)}<br>
       ID transakcije: ${escapeHtml(payment.transactionId)}<br>
       Vreme transakcije: ${escapeHtml(payment.transactionDate)}<br>
       Status: ${escapeHtml(payment.result)}<br>
@@ -303,7 +304,7 @@ function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentCo
     title: `Potvrda placanja #${shortOrderId(order.id)}`,
     intro: `Postovani/a ${escapeHtml(order.customerName)}, uspesno ste izvrsili placanje.`,
     order,
-    showCustomer: false,
+    showCustomer: true,
     extraHtml: transactionDetails,
     footerHtml: `<p style="margin:12px 0 0;color:#7a746b;font-size:12px;">${escapeHtml(merchantDetailsText())}</p>
       <p style="margin:8px 0 0;font-size:12px;"><a href="${getSiteUrl()}/obrazac-za-odustanak">Obrazac za odustanak</a></p>`,

@@ -17,6 +17,7 @@ type OrderRow = {
   status: string;
   note: string | null;
   access_token_hash: string | null;
+  payspot_order_id: string | null;
 };
 
 type OrderItemRow = {
@@ -74,6 +75,14 @@ export async function getPublicOrderWithItems(orderId: string, token?: string) {
   return data;
 }
 
+export async function getOrderWithItemsByPayspotOrderId(payspotOrderId: string) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !isPayspotOrderId(payspotOrderId)) return null;
+
+  const { data, error } = await supabase.from("orders").select("id").eq("payspot_order_id", payspotOrderId).single();
+  return error || !data ? null : getOrderWithItems(data.id);
+}
+
 export async function getPaymentTransaction(orderId: string) {
   const supabase = getSupabaseAdmin();
   if (!supabase || !isUuid(orderId)) return null;
@@ -92,4 +101,8 @@ export async function getPaymentTransaction(orderId: string) {
 
 function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isPayspotOrderId(value: string) {
+  return /^KP[0-9A-F]{18}$/.test(value);
 }

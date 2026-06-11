@@ -140,6 +140,7 @@ create table if not exists orders (
   status text not null default 'new',
   note text,
   access_token_hash text,
+  payspot_order_id text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -150,6 +151,20 @@ alter table orders
   alter column total type numeric(12,2) using total::numeric;
 
 alter table orders add column if not exists access_token_hash text;
+alter table orders add column if not exists payspot_order_id text;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'orders_payspot_order_id_length') then
+    alter table orders add constraint orders_payspot_order_id_length
+      check (payspot_order_id is null or char_length(payspot_order_id) <= 20);
+  end if;
+end;
+$$;
+
+create unique index if not exists orders_payspot_order_id_unique_idx
+  on orders(payspot_order_id)
+  where payspot_order_id is not null;
 
 create table if not exists order_items (
   id uuid primary key default gen_random_uuid(),

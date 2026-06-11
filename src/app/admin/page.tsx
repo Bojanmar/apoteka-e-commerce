@@ -18,7 +18,6 @@ type DashboardStats = {
   stockWithoutPriceCount: number;
   nelekSellableCount: number;
   visibleWebshopCount: number;
-  ordersCount: number;
   lastSync: string | null;
 };
 
@@ -43,7 +42,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
           stock_without_price_count: string | number;
           nelek_sellable_count: string | number;
           visible_webshop_count: string | number;
-          orders_count: string | number;
           last_sync_status: string | null;
           last_sync_started_at: string | null;
         }[]
@@ -76,7 +74,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
             left join product_ecommerce_metadata m on m.product_id = p.id
             where p.phabis_id is not null and p.is_active = true and p.phabis_article_type_code = 2858 and m.is_hidden = false
           ) as visible_webshop_count,
-          (select count(*)::int from orders) as orders_count,
           (select status from sync_logs order by started_at desc limit 1) as last_sync_status,
           (select started_at from sync_logs order by started_at desc limit 1) as last_sync_started_at
       `;
@@ -92,7 +89,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
         stockWithoutPriceCount: Number(stats?.stock_without_price_count ?? 0),
         nelekSellableCount: Number(stats?.nelek_sellable_count ?? 0),
         visibleWebshopCount: Number(stats?.visible_webshop_count ?? 0),
-        ordersCount: Number(stats?.orders_count ?? 0),
         lastSync:
           stats?.last_sync_status && stats.last_sync_started_at
             ? `${stats.last_sync_status} / ${new Date(stats.last_sync_started_at).toLocaleString("sr-RS")}`
@@ -115,7 +111,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
       stockWithoutPriceCount: 0,
       nelekSellableCount: 0,
       visibleWebshopCount: 0,
-      ordersCount: 0,
       lastSync: null,
     };
   }
@@ -127,7 +122,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
     { count: stockProductsCount },
     { count: stockWithoutPriceCount },
     { count: nelekSellableCount },
-    { count: ordersCount },
     { data: visibleRows },
     { data: lastSync },
   ] = await Promise.all([
@@ -144,7 +138,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
       .eq("phabis_article_type_code", 2858)
       .gt("stock", 0)
       .gt("price", 0),
-    supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase
       .from("products")
       .select("id, phabis_article_type_code, product_ecommerce_metadata!left(is_hidden)")
@@ -170,7 +163,6 @@ async function getDashboardStats(): Promise<DashboardStats> {
       const metadataRow = Array.isArray(metadata) ? metadata[0] : metadata;
       return metadataRow?.is_hidden === false;
     }).length,
-    ordersCount: ordersCount ?? 0,
     lastSync: lastSync ? `${lastSync.status} / ${new Date(lastSync.started_at).toLocaleString("sr-RS")}` : null,
   };
 }
@@ -217,9 +209,8 @@ export default async function AdminPage() {
         <StatCard label="Na webshopu" value={stats.visibleWebshopCount} note="Rucno ukljuceni proizvodi" href="/admin/products?ecommerce=visible" />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Aktivni bez cene" value={stats.noPriceCount} note="Uglavnom bez lagera, nije za javnu prodaju" href="/admin/products?stock=no-price" />
-        <StatCard label="Porudzbine" value={stats.ordersCount} />
         <StatCard label="Sync preskoceno" value={stats.inactiveSkippedCount} note="Iz poslednjeg sync loga" />
         <IntegrationCard />
       </div>

@@ -255,11 +255,12 @@ export async function updateOrderStatus(formData: FormData) {
   const supabase = getSupabaseAdmin();
   const orderId = String(formData.get("orderId") ?? "");
   const status = String(formData.get("status") ?? "new");
+  const returnTo = String(formData.get("returnTo") ?? "/admin/orders");
 
   if (!supabase || !orderId || !ALLOWED_ORDER_STATUSES.has(status)) return;
 
   await supabase.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
-  redirect("/admin/orders");
+  redirect(returnTo.startsWith("/admin/orders") ? returnTo : "/admin/orders");
 }
 
 export async function triggerPhabisSync() {

@@ -1,5 +1,5 @@
 import { sendPaymentConfirmationEmails } from "@/lib/order-email";
-import { getOrderWithItems } from "@/lib/orders";
+import { getOrderWithItemsByPayspotOrderId } from "@/lib/orders";
 import {
   formatPayspotAmount,
   normalizePayspotCallback,
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     return Response.json({ success: false }, { status: 401 });
   }
 
-  const data = await getOrderWithItems(callback.orderID);
+  const data = await getOrderWithItemsByPayspotOrderId(callback.orderID);
   const supabase = getSupabaseAdmin();
   if (!data || !supabase || data.order.payment_method !== "kartica") {
     return Response.json({ success: false }, { status: 404 });

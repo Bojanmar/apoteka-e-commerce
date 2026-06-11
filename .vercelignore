@@ -1,0 +1,13 @@
+/payspot/
+*kredencijali*.xlsx
+*credentials*.xlsx
+.git/
+.next/
+node_modules/
+qa-screens/
+exports/
+phoebis doc/
+wp_old/
+docs/
+*.tsbuildinfo
+.~lock.*#

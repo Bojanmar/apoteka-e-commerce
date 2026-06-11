@@ -22,13 +22,14 @@ export default async function PayspotSubmitPage({
   if (!orderId || !token) redirect("/placanje");
 
   const data = await getPublicOrderWithItems(orderId, token);
-  if (!data || data.order.payment_method !== "kartica") redirect("/placanje");
+  if (!data || data.order.payment_method !== "kartica" || !data.order.payspot_order_id) redirect("/placanje");
   const resultQuery = `order=${orderId}&token=${encodeURIComponent(token)}`;
   if (data.order.status === "paid") redirect(`/placanje/uspesno?${resultQuery}`);
   if (!isPayspotConfigured()) redirect(`/placanje/neuspesno?${resultQuery}&reason=configuration`);
 
   const submit = getPayspotSubmitFields({
     id: data.emailOrder.id,
+    payspotOrderId: data.order.payspot_order_id,
     total: data.emailOrder.total,
     email: data.emailOrder.email ?? "",
     accessToken: token,

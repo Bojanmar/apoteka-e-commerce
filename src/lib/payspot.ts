@@ -29,8 +29,13 @@ export function isPayspotConfigured() {
   );
 }
 
+export function createPayspotOrderId() {
+  return `KP${randomBytes(9).toString("hex").toUpperCase()}`;
+}
+
 export function getPayspotSubmitFields(order: {
   id: string;
+  payspotOrderId: string;
   total: number;
   email: string;
   accessToken: string;
@@ -49,7 +54,7 @@ export function getPayspotSubmitFields(order: {
         : PAYSPOT_TEST_SUBMIT_URL,
     fields: {
       companyId: companyID,
-      merchantOrderID: order.id,
+      merchantOrderID: order.payspotOrderId,
       merchantOrderAmount,
       merchantCurrencyCode: RSD_CURRENCY_CODE,
       language: "1",
@@ -63,7 +68,7 @@ export function getPayspotSubmitFields(order: {
       timeout: "600",
       currentDate,
       rnd,
-      hash: createPayspotHash([rnd, currentDate, order.id, merchantOrderAmount, secretKey]),
+      hash: createPayspotHash([rnd, currentDate, order.payspotOrderId, merchantOrderAmount, secretKey]),
     },
   };
 }

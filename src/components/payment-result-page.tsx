@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock3, CreditCard, XCircle } from "lucide-react";
 import { ClearCartOnMount } from "@/components/clear-cart-on-mount";
 import { PageShell } from "@/components/page-shell";
+import { getMerchantInfo } from "@/lib/merchant-info";
 import { getPaymentTransaction, getPublicOrderWithItems } from "@/lib/orders";
 
 const formatter = new Intl.NumberFormat("sr-RS", {
@@ -20,6 +21,7 @@ export async function PaymentResultPage({
 }) {
   const data = orderId ? await getPublicOrderWithItems(orderId, token) : null;
   const transaction = data && orderId ? await getPaymentTransaction(orderId) : null;
+  const merchant = getMerchantInfo();
   const isPaid = data?.order.status === "paid";
   const isFailed = data?.order.status === "payment_failed";
   const isPending = Boolean(data && !isPaid && !isFailed);
@@ -59,7 +61,7 @@ export async function PaymentResultPage({
               <p className="mt-4 text-sm leading-7 text-[#6D665B]">{description}</p>
               {data ? (
                 <p className="mt-4 text-sm text-[#1F2A44]">
-                  Broj porudzbine: <strong>#{data.order.id.slice(0, 8).toUpperCase()}</strong>
+                  Broj porudzbine: <strong>{data.order.id}</strong>
                 </p>
               ) : null}
             </div>
@@ -77,6 +79,9 @@ export async function PaymentResultPage({
                 {transaction?.masked_pan || transaction?.card_brand ? (
                   <p><strong className="text-[#1F2A44]">Kartica:</strong> {[transaction.card_brand, transaction.masked_pan].filter(Boolean).join(", ")}</p>
                 ) : null}
+                <p><strong className="text-[#1F2A44]">Trgovac:</strong> {merchant.legalName}</p>
+                <p><strong className="text-[#1F2A44]">PIB:</strong> {merchant.pib}</p>
+                <p><strong className="text-[#1F2A44]">Adresa trgovca:</strong> {merchant.address}</p>
               </div>
 
               <div className="overflow-hidden border border-[#ECE6DD]">

@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getActiveCatalogSource } from "@/lib/catalog-settings";
 import { sendOrderEmails, type OrderEmailData } from "@/lib/order-email";
 import { createOrderAccessToken } from "@/lib/order-access";
 import { getDeliveryPriceForSubtotal, isPayspotEnabled } from "@/lib/order-settings";
 import { getKalbiotikUnitPrice, KALBIOTIK_PRODUCT_ID } from "@/lib/kalbiotik";
+import { createPayspotOrderId } from "@/lib/payspot";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type SubmittedCartItem = {
@@ -36,6 +36,10 @@ type MetadataRow = {
   sale_end_date: string | null;
 };
 
+type CatalogSettingsRow = {
+  active_source: "phabis" | "wordpress";
+};
+
 const MAX_CART_LINES = 100;
 const MAX_ITEM_QUANTITY = 99;
 
@@ -58,8 +62,11 @@ export async function createOrder(formData: FormData) {
   }
 
   const productIds = submittedItems.map((item) => item.id);
-  const activeSource = await getActiveCatalogSource();
-  const [{ data: products, error: productsError }, { data: metadata, error: metadataError }] = await Promise.all([
+  const [
+    { data: products, error: productsError },
+    { data: metadata, error: metadataError },
+    { data: catalogSettings, error: catalogSettingsError },
+  ] = await Promise.all([
     supabase
       .from("products")
       .select("id, sku, slug, name, price, stock, is_active, source, phabis_id, phabis_article_type_code")
@@ -68,13 +75,15 @@ export async function createOrder(formData: FormData) {
       .from("product_ecommerce_metadata")
       .select("product_id, custom_title, is_hidden, is_on_sale, sale_price, sale_start_date, sale_end_date")
       .in("product_id", productIds),
+    supabase.from("catalog_settings").select("active_source").eq("key", "catalog").maybeSingle(),
   ]);
 
-  if (productsError || metadataError) {
-    console.error("Failed to validate checkout cart", productsError || metadataError);
+  if (productsError || metadataError || catalogSettingsError) {
+    console.error("Failed to validate checkout cart", productsError || metadataError || catalogSettingsError);
     redirect("/placanje");
   }
 
+  const activeSource = (catalogSettings as CatalogSettingsRow | null)?.active_source ?? "phabis";
   const metadataByProductId = new Map(((metadata ?? []) as MetadataRow[]).map((row) => [row.product_id, row]));
   const quantityByProductId = new Map(submittedItems.map((item) => [item.id, item.quantity]));
   const validatedItems = ((products ?? []) as ProductRow[])
@@ -122,6 +131,7 @@ export async function createOrder(formData: FormData) {
   const deliveryPrice = getDeliveryPriceForSubtotal(subtotal);
   const total = subtotal + deliveryPrice;
   const orderAccess = createOrderAccessToken();
+  const payspotOrderId = paymentMethod === "kartica" ? createPayspotOrderId() : null;
 
   const { data: order, error } = await supabase
     .from("orders")
@@ -139,8 +149,9 @@ export async function createOrder(formData: FormData) {
       status: paymentMethod === "kartica" ? "payment_pending" : "new",
       note: customer.note,
       access_token_hash: orderAccess.hash,
+      payspot_order_id: payspotOrderId,
     })
-    .select("id")
+    .select("id, payspot_order_id")
     .single();
 
   if (error || !order) {
@@ -269,5 +280,5 @@ function normalizePaymentMethod(value: string): OrderEmailData["paymentMethod"] 
 }
 
 function isUuid(value: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(value);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
