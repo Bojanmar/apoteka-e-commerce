@@ -610,7 +610,7 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sr"));
 }
 
-const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["catalog-products"], {
+const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["catalog-products-v2"], {
   revalidate: 60,
   tags: [CATALOG_CACHE_TAG],
 });
