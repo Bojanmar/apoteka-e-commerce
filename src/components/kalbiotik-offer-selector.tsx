@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Check, Gift, ShoppingCart, Truck } from "lucide-react";
+import { Check, CreditCard, Gift, ShoppingCart, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
 import type { Product } from "@/types";
@@ -182,8 +182,12 @@ export function KalbiotikOfferSelector({ product, className }: { product: Kalbio
           Plaćanje pouzećem
         </span>
         <span className="inline-flex items-center gap-2">
+          <CreditCard className="h-4 w-4 text-[#008A5B]" />
+          Plaćanje karticama
+        </span>
+        <span className="inline-flex items-center gap-2">
           <Gift className="h-4 w-4 text-[#008A5B]" />
-          Stize za 2-5 dana
+          Stiže za 2-5 dana
         </span>
       </div>
     </div>
