@@ -119,6 +119,13 @@ export type PhabisSyncResult = {
   isComplete?: boolean;
 };
 
+export type PhabisCommerceSyncResult = {
+  scannedCount: number;
+  updatedCount: number;
+  failedCount: number;
+  warnings: string[];
+};
+
 export type PhabisSyncOptions = {
   maxProducts?: number | null;
   source?: "manual" | "cron";
@@ -830,6 +837,94 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
     importedCount: rows.length,
     updatedCount: upserted,
     failedCount: 0,
+    warnings,
+  };
+}
+
+export async function syncPhabisCommerceData(): Promise<PhabisCommerceSyncResult> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  const config = getPhabisConfig();
+  if (!config.pharmacyId) {
+    throw new Error("PHABIS_PHARMACY_ID nije postavljen, cena i lager ne mogu da se sinhronizuju.");
+  }
+
+  const { data: mappings, error: mappingsError } = await supabase
+    .from("wordpress_phabis_mappings")
+    .select("phabis_id");
+
+  if (mappingsError) {
+    throw new Error(`Ne mogu da ucitam mapirane artikle: ${formatApiError(mappingsError)}`);
+  }
+
+  const phabisIds = Array.from(
+    new Set((mappings ?? []).map((row) => normalizeText(row.phabis_id)).filter(Boolean))
+  );
+  if (!phabisIds.length) {
+    return {
+      scannedCount: 0,
+      updatedCount: 0,
+      failedCount: 0,
+      warnings: ["Nema mapiranih Phabis artikala za e-commerce sync."],
+    };
+  }
+
+  const currentProducts: Array<{ id: string; phabis_id: string; price: number; stock: number }> = [];
+  for (const batch of chunk(phabisIds, 500)) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, phabis_id, price, stock")
+      .in("phabis_id", batch);
+
+    if (error) {
+      throw new Error(`Ne mogu da ucitam trenutne cene i lager: ${formatApiError(error)}`);
+    }
+    currentProducts.push(...((data ?? []) as typeof currentProducts));
+  }
+
+  const sessionToken = await authorize();
+  const stockByProduct = mapByProductId(await fetchStock(sessionToken, phabisIds, config));
+  const syncedAt = new Date().toISOString();
+  const changes = currentProducts.flatMap((product) => {
+    const stockRow = stockByProduct.get(String(product.phabis_id));
+    if (!stockRow) return [];
+
+    const price = numberOrNull(stockRow.ProductPrice) ?? Number(product.price);
+    const stock = numberOrNull(stockRow.CurrentStock ?? stockRow.Stock) ?? Number(product.stock);
+    if (price === Number(product.price) && stock === Number(product.stock)) return [];
+
+    return [{ id: product.id, price, stock, last_synced_at: syncedAt }];
+  });
+
+  let failedCount = 0;
+  for (const batch of chunk(changes, 25)) {
+    const results = await Promise.all(
+      batch.map((change) =>
+        supabase
+          .from("products")
+          .update({
+            price: change.price,
+            stock: change.stock,
+            last_synced_at: change.last_synced_at,
+          })
+          .eq("id", change.id)
+      )
+    );
+    failedCount += results.filter((result) => Boolean(result.error)).length;
+  }
+
+  const warnings: string[] = [];
+  const missingStockCount = phabisIds.length - stockByProduct.size;
+  const missingProductCount = phabisIds.length - currentProducts.length;
+  if (missingStockCount > 0) warnings.push(`Phabis nije vratio cenu/lager za ${missingStockCount} mapiranih artikala.`);
+  if (missingProductCount > 0) warnings.push(`${missingProductCount} mapiranih artikala nije pronadjeno u tabeli products.`);
+  if (failedCount > 0) warnings.push(`Nije sacuvano ${failedCount} izmena cena/lagera.`);
+
+  return {
+    scannedCount: phabisIds.length,
+    updatedCount: changes.length - failedCount,
+    failedCount,
     warnings,
   };
 }

@@ -1,4 +1,10 @@
-import { getCronBatchSize, getManualBatchSize, syncPhabisCatalog, type PhabisSyncOptions } from "@/lib/phabis";
+import {
+  getCronBatchSize,
+  getManualBatchSize,
+  syncPhabisCatalog,
+  syncPhabisCommerceData,
+  type PhabisSyncOptions,
+} from "@/lib/phabis";
 import { getPostgresClient } from "@/lib/postgres";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -244,6 +250,80 @@ export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<Ru
       batchSize: result.batchSize,
       nextOffset: result.nextOffset,
       isComplete: result.isComplete,
+    };
+  } catch (error) {
+    const finishedAt = new Date().toISOString();
+    const message = formatSyncError(error);
+
+    await supabase
+      .from("sync_logs")
+      .update({
+        status: "failed",
+        finished_at: finishedAt,
+        failed_count: 1,
+        error_message: message,
+      })
+      .eq("id", log.id);
+
+    return {
+      ok: false,
+      status: "failed",
+      startedAt,
+      finishedAt,
+      importedCount: 0,
+      updatedCount: 0,
+      failedCount: 1,
+      message,
+    };
+  }
+}
+
+export async function runPhabisCommerceSync(): Promise<RunPhabisSyncResult> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
+
+  const startedAt = new Date().toISOString();
+  const { data: log, error: logError } = await supabase
+    .from("sync_logs")
+    .insert({
+      source: "phabis-commerce",
+      status: "started",
+      started_at: startedAt,
+    })
+    .select("id")
+    .single();
+
+  if (logError || !log) {
+    throw new Error(`Ne mogu da upisem commerce sync log: ${logError?.message ?? "unknown error"}`);
+  }
+
+  try {
+    const result = await syncPhabisCommerceData();
+    const finishedAt = new Date().toISOString();
+    const status = result.failedCount > 0 ? "partial_success" : "success";
+    const message = result.warnings.length ? result.warnings.join(" ") : null;
+
+    await supabase
+      .from("sync_logs")
+      .update({
+        status,
+        finished_at: finishedAt,
+        imported_count: result.scannedCount,
+        updated_count: result.updatedCount,
+        failed_count: result.failedCount,
+        error_message: message,
+      })
+      .eq("id", log.id);
+
+    return {
+      ok: true,
+      status,
+      startedAt,
+      finishedAt,
+      importedCount: result.scannedCount,
+      updatedCount: result.updatedCount,
+      failedCount: result.failedCount,
+      message,
     };
   } catch (error) {
     const finishedAt = new Date().toISOString();
