@@ -78,7 +78,7 @@ function HeroSection() {
           </div>
           <div className="relative z-10 min-w-0">
           <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6F8F72]">
-            Kalitea online apoteka preporučuje
+            Kalitea plus online apoteka preporučuje
           </p>
           <h1 className="mt-4 text-[26px] font-light leading-[1.08] text-[#1F2A44] md:text-[42px] md:leading-[1.1] xl:text-[48px]">
             Kalbiotik SB za dane
