@@ -27,7 +27,7 @@ const tickerItems = [
   "Inulin kao prebiotik",
   "Za decu 3+ i odrasle",
   "Podrska digestivnom traktu",
-  "Sinbiotska ravnoteza",
+  "Sinbiotska ravnoteža",
   "10 kapsula",
 ];
 
@@ -54,7 +54,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Kalbiotik SB probiotik",
   description:
-    "Kalbiotik SB probiotik: sinbiotska ravnoteza, 6 milijardi CFU po kapsuli, inulin i podrska digestivnom traktu.",
+    "Kalbiotik SB probiotik: sinbiotska ravnoteža, 6 milijardi CFU po kapsuli, inulin i podrška digestivnom traktu.",
   alternates: {
     canonical: "/kalbiotik-probiotik",
   },
@@ -93,7 +93,7 @@ export default async function KalbiotikProbiotikPage() {
               Kalbiotik SB
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F5A52] md:text-base md:leading-7">
-              Sinbiotska ravnoteza u jasnom probiotskom izboru: 6 milijardi CFU po kapsuli, inulin i podrska
+              Sinbiotska ravnoteža u jasnom probiotskom izboru: 6 milijardi CFU po kapsuli, inulin i podrška
               digestivnom traktu.
             </p>
 
