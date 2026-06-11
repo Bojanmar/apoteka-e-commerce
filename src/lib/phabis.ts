@@ -5,6 +5,7 @@ const DEFAULT_PAGE_LIMIT = 5000;
 const MAX_PAGE_COUNT = 1000;
 const TEST_LIMIT_THRESHOLD = 500;
 const DEFAULT_SYNC_BATCH_SIZE = 5000;
+const MAX_SYNC_BATCH_SIZE = 10000;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const NELEK_ARTICLE_TYPE_CODE = 2858;
 const ACTIVE_STATUS_CODE = 851;
@@ -723,7 +724,7 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   const warnings: string[] = [];
   const sessionToken = await authorize();
   const syncedAt = new Date().toISOString();
-  const batchSize = options.batchSize ? Math.min(Math.max(Math.floor(options.batchSize), 1), DEFAULT_PAGE_LIMIT) : null;
+  const batchSize = options.batchSize ? Math.min(Math.max(Math.floor(options.batchSize), 1), MAX_SYNC_BATCH_SIZE) : null;
 
   if (batchSize) {
     const batchOffset = Math.max(Math.floor(options.batchOffset ?? 0), 0);

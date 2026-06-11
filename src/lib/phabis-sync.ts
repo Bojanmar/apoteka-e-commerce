@@ -202,7 +202,7 @@ export async function runPhabisSync(options: PhabisSyncOptions = {}): Promise<Ru
           Math.floor(options.batchSize ?? (options.source === "manual" ? getManualBatchSize() : getCronBatchSize())),
           1
         ),
-        5000
+        10000
       );
       const batchOffset = Math.max(Math.floor(options.batchOffset ?? (state?.is_complete ? 0 : state?.cursor_offset ?? 0)), 0);
       syncOptions = {
