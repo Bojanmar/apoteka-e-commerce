@@ -125,6 +125,15 @@ create table if not exists product_ecommerce_metadata (
 alter table product_ecommerce_metadata
   alter column sale_price type numeric(12,2) using sale_price::numeric;
 
+create table if not exists wordpress_phabis_mappings (
+  wp_id text primary key,
+  phabis_id text not null unique,
+  product_id uuid not null references products(id) on delete cascade,
+  wordpress_name text not null,
+  client_note text,
+  mapped_at timestamptz not null default now()
+);
+
 create table if not exists orders (
   id uuid primary key default gen_random_uuid(),
   customer_name text not null,
@@ -359,6 +368,7 @@ create index if not exists product_barcodes_barcode_idx on product_barcodes(barc
 create index if not exists product_metadata_featured_idx on product_ecommerce_metadata(is_featured, featured_section);
 create index if not exists product_metadata_hidden_idx on product_ecommerce_metadata(is_hidden);
 create index if not exists product_metadata_sale_idx on product_ecommerce_metadata(is_on_sale, sale_start_date, sale_end_date);
+create index if not exists wordpress_phabis_mappings_product_id_idx on wordpress_phabis_mappings(product_id);
 create index if not exists orders_status_idx on orders(status);
 create index if not exists orders_created_at_idx on orders(created_at desc);
 create index if not exists order_items_order_id_idx on order_items(order_id);
@@ -373,6 +383,7 @@ create index if not exists sync_logs_started_at_idx on sync_logs(started_at desc
 alter table products enable row level security;
 alter table product_barcodes enable row level security;
 alter table product_ecommerce_metadata enable row level security;
+alter table wordpress_phabis_mappings enable row level security;
 alter table orders enable row level security;
 alter table order_items enable row level security;
 alter table payment_transactions enable row level security;

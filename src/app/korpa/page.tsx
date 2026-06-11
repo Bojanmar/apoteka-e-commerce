@@ -23,14 +23,14 @@ export default function CartPage() {
               <p className="text-[11px] uppercase tracking-[0.28em] text-[#6F8F72]">Korpa</p>
               <h1 className="mt-4 text-5xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-7xl">Korpa je prazna.</h1>
               <div className="mt-8 max-w-xl">
-                <EmptyState title="Korpa je prazna" description="Dodajte proizvode iz prodavnice i vratite se ovde za brz pregled porudzbine." cta="Pogledaj proizvode" href="/proizvodi" />
+                <EmptyState title="Korpa je prazna" description="Dodajte proizvode iz prodavnice i vratite se ovde za brz pregled porudžbine." cta="Pogledaj proizvode" href="/proizvodi" />
               </div>
             </div>
           ) : (
             <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
               <section>
                 <p className="text-[11px] uppercase tracking-[0.28em] text-[#6F8F72]">Korpa</p>
-                <h1 className="mt-4 text-5xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-7xl">Pregled porudzbine.</h1>
+                <h1 className="mt-4 text-5xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-7xl">Pregled porudžbine.</h1>
 
                 <div className="mt-12 border-t border-[#ECE6DD]">
                   {items.map((item) => {
@@ -50,11 +50,11 @@ export default function CartPage() {
                           </Link>
                           <p className="mt-2 text-sm text-[#6D665B]">{item.category}</p>
                           <div className="mt-5 inline-flex items-center border border-[#ECE6DD] bg-[#FDFCF8]">
-                            <button type="button" onClick={() => decrementItem(item.id)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Smanji kolicinu">
+                            <button type="button" onClick={() => decrementItem(item.id)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Smanji količinu">
                               <Minus className="h-3.5 w-3.5" />
                             </button>
                             <span className="grid h-9 min-w-10 place-items-center text-sm text-[#1F2A44]">{item.quantity}</span>
-                            <button type="button" onClick={() => addItem(item)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Povecaj kolicinu">
+                            <button type="button" onClick={() => addItem(item)} className="grid h-9 w-9 place-items-center transition hover:bg-[#1F2A44] hover:text-white" aria-label="Povećaj količinu">
                               <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>

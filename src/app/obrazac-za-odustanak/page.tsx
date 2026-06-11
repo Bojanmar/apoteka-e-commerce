@@ -37,17 +37,17 @@ export default function WithdrawalFormPage() {
           ],
         },
         {
-          title: "Podaci o porudzbini",
+          title: "Podaci o porudžbini",
           paragraphs: [
-            "Broj porudzbine:",
+            "Broj porudžbine:",
             "Datum porucivanja i datum prijema:",
-            "Naziv proizvoda i kolicina:",
+            "Naziv proizvoda i količina:",
           ],
         },
         {
           title: "Izjava",
           paragraphs: [
-            `Ovim obavestavam trgovca ${merchant.legalName} da odustajem od ugovora o kupovini navedene robe, u skladu sa vazecim propisima i objavljenim uslovima kupovine.`,
+            `Ovim obaveštavam trgovca ${merchant.legalName} da odustajem od ugovora o kupovini navedene robe, u skladu sa važećim propisima i objavljenim uslovima kupovine.`,
             "Datum podnosenja izjave:",
             "Potpis kupca, ukoliko se obrazac dostavlja na papiru:",
           ],

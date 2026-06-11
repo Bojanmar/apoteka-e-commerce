@@ -40,7 +40,7 @@ const benefits = [
   {
     icon: Leaf,
     title: "Probiotik + prebiotik",
-    text: "Inulin je prebiotik, odnosno hrana za korisne bakterije. Zato se proizvod lako objasnjava kao sinbiotska opcija.",
+    text: "Inulin je prebiotik, odnosno hrana za korisne bakterije. Zato se proizvod lako objašnjava kao sinbiotska opcija.",
   },
   {
     icon: ShieldCheck,
@@ -88,7 +88,7 @@ export default async function KalbiotikProbiotikPage() {
           <div className="absolute left-0 top-14 h-px w-full bg-[#6F8F72]/25" />
 
           <div className="relative mx-auto flex max-w-[1480px] flex-col items-center text-center">
-            <p className="absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72] md:text-[11px]">Kalitea preporuka</p>
+            <p className="absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72] md:text-[11px]">Kalitea plus preporuka</p>
             <h1 className="mt-6 max-w-4xl text-4xl font-light tracking-[-0.045em] text-[#1F2A44] md:mt-7 md:text-5xl">
               Kalbiotik SB
             </h1>
@@ -130,7 +130,7 @@ export default async function KalbiotikProbiotikPage() {
                 </h2>
                 <p className="mt-5 max-w-xl text-base leading-8 text-[#5F5A52]">
                   Kalbiotik SB kombinuje probiotsku kulturu i inulin. Stranica je pisana jednostavno, da kupac odmah razume
-                  sta proizvod jeste, kada se najcesce trazi i kada treba potraziti farmaceutski savet.
+                  šta proizvod jeste, kada se najčešće traži i kada treba potražiti farmaceutski savet.
                 </p>
               </div>
               <div className="grid gap-4 md:grid-cols-3">

@@ -29,38 +29,38 @@ export default function TermsPage() {
         {
           title: "Porucivanje",
           paragraphs: [
-            "Kupac porudzbinu kreira izborom proizvoda, unosom kontakt podataka i potvrdom checkout forme.",
-            "Neposredno pre potvrde kupcu su prikazani proizvodi, kolicine, pojedinacne cene, dostava i ukupan iznos. PDV je ukljucen u prikazane cene.",
-            "Kupac mora eksplicitno prihvatiti ove uslove pre potvrde porudzbine sa obavezom placanja.",
+            "Kupac porudžbinu kreira izborom proizvoda, unosom kontakt podataka i potvrdom checkout forme.",
+            "Neposredno pre potvrde kupcu su prikazani proizvodi, količine, pojedinačne cene, dostava i ukupan iznos. PDV je uključen u prikazane cene.",
+            "Kupac mora eksplicitno prihvatiti ove uslove pre potvrde porudžbine sa obavezom plaćanja.",
           ],
         },
         {
           title: "Cene i dostupnost",
           paragraphs: [
-            "Sve cene na sajtu iskazane su u dinarima (RSD) i ukljucuju PDV.",
-            "Dostupnost proizvoda i konacan iznos porudzbine proveravaju se prilikom potvrde kupovine. Ako poruceni proizvod vise nije dostupan, kupac ce biti blagovremeno obavesten.",
+            "Sve cene na sajtu iskazane su u dinarima (RSD) i uključuju PDV.",
+            "Dostupnost proizvoda i konačan iznos porudžbine proveravaju se prilikom potvrde kupovine. Ako poručeni proizvod više nije dostupan, kupac će biti blagovremeno obavešten.",
           ],
         },
         {
-          title: "Karticno placanje i potvrda",
+          title: "Kartično plaćanje i potvrda",
           paragraphs: [
-            "Sva karticna placanja izvrsavaju se u lokalnoj valuti Republike Srbije, dinarima (RSD).",
-            "Prilikom unosenja podataka o platnoj kartici poverljive informacije prenose se u zasticenoj formi. Podaci o platnoj kartici ni u jednom trenutku nisu dostupni sistemu trgovca.",
-            "Nakon uspesnog karticnog placanja kupcu se na sajtu i emailom dostavlja potvrda sa specifikacijom porudzbine i podacima o transakciji.",
+            "Sva kartična plaćanja izvršavaju se u lokalnoj valuti Republike Srbije, dinarima (RSD).",
+            "Prilikom unošenja podataka o platnoj kartici poverljive informacije prenose se u zaštićenoj formi. Podaci o platnoj kartici ni u jednom trenutku nisu dostupni sistemu trgovca.",
+            "Nakon uspešnog kartičnog plaćanja kupcu se na sajtu i emailom dostavlja potvrda sa specifikacijom porudžbine i podacima o transakciji.",
           ],
         },
         {
           title: "Povracaj sredstava",
           paragraphs: [
-            "U slucaju povracaja robe i sredstava kupcu koji je prethodno platio karticom, povracaj se vrsi iskljucivo preko iste karticne metode, odnosno banka na zahtev trgovca vrsi povracaj na racun korisnika platne kartice.",
-            "Zahtev za reklamaciju ili povracaj podnosi se putem navedenog kontakt telefona ili email adrese, uz broj porudzbine i opis zahteva.",
+            "U slučaju povraćaja robe i sredstava kupcu koji je prethodno platio karticom, povraćaj se vrši isključivo preko iste kartične metode, odnosno banka na zahtev trgovca vrši povraćaj na račun korisnika platne kartice.",
+            "Zahtev za reklamaciju ili povraćaj podnosi se putem navedenog kontakt telefona ili email adrese, uz broj porudžbine i opis zahteva.",
           ],
         },
         {
           title: "Ogranicenja prodaje i isporuke",
           paragraphs: [
-            "Webshop karticnim putem nudi samo proizvode cija je prodaja putem interneta dozvoljena. Lekovi i druge zakonom zabranjene kategorije nisu predmet karticne online prodaje.",
-            "Isporuka se trenutno obavlja na teritoriji Republike Srbije. Kupac ne moze menjati adresu dostave nakon uspesnog karticnog placanja bez prethodne provere trgovca.",
+            "Webshop kartičnim putem nudi samo proizvode čija je prodaja putem interneta dozvoljena. Lekovi i druge zakonom zabranjene kategorije nisu predmet kartične online prodaje.",
+            "Isporuka se trenutno obavlja na teritoriji Republike Srbije. Kupac ne može menjati adresu dostave nakon uspešnog kartičnog plaćanja bez prethodne provere trgovca.",
           ],
         },
       ]}

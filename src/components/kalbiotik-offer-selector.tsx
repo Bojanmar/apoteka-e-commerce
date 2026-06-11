@@ -179,7 +179,7 @@ export function KalbiotikOfferSelector({ product, className }: { product: Kalbio
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-[#6D665B]">
         <span className="inline-flex items-center gap-2">
           <Truck className="h-4 w-4 text-[#008A5B]" />
-          Placanje pouzecem
+          Plaćanje pouzećem
         </span>
         <span className="inline-flex items-center gap-2">
           <Gift className="h-4 w-4 text-[#008A5B]" />

@@ -233,7 +233,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     Webshop akcijska cena:{" "}
                     {product.metadata?.is_on_sale && product.metadata.sale_price
                       ? `${formatter.format(product.metadata.sale_price)} RSD`
-                      : "Nije ukljucena"}
+                      : "Nije uključena"}
                   </p>
                 </td>
                 <td className="px-4 py-4">

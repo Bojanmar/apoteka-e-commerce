@@ -181,7 +181,7 @@ export function AdminProductEditDrawer({
                   </div>
                   <label className="flex items-center gap-2 text-sm text-[#1F2A44]">
                     <input name="isOnSale" type="checkbox" defaultChecked={metadata?.is_on_sale} />
-                    Akcija ukljucena
+                    Akcija uključena
                   </label>
                 </div>
               </div>
@@ -189,7 +189,7 @@ export function AdminProductEditDrawer({
                 <Field label="Akcija pocinje">
                   <input name="saleStartDate" type="datetime-local" defaultValue={dateTimeLocal(metadata?.sale_start_date)} className="admin-input" />
                 </Field>
-                <Field label="Akcija se zavrsava">
+                <Field label="Akcija se završava">
                   <input name="saleEndDate" type="datetime-local" defaultValue={dateTimeLocal(metadata?.sale_end_date)} className="admin-input" />
                 </Field>
               </div>
@@ -242,7 +242,7 @@ export function AdminProductEditDrawer({
               <input
                 value={imageQuery}
                 onChange={(event) => setImageQuery(event.target.value)}
-                placeholder="Pretrazi po nazivu stare slike, npr. dietpharm"
+                placeholder="Pretraži po nazivu stare slike, npr. dietpharm"
                 className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]"
               />
             </label>

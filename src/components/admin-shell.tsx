@@ -10,7 +10,7 @@ const navItems = [
   { label: "Proizvodi", href: "/admin/products" },
   { label: "Porudžbine", href: "/admin/orders" },
   { label: "Sync", href: "/admin/sync" },
-  { label: "Podesavanja", href: "/admin/settings" },
+  { label: "Podešavanja", href: "/admin/settings" },
 ];
 
 export async function AdminShell({ children }: { children: ReactNode }) {

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Privatnost"
       title="Politika privatnosti"
-      intro="Podaci kupca koriste se iskljucivo za obradu porudzbine, komunikaciju i ispunjenje zakonskih obaveza."
+      intro="Podaci kupca koriste se isključivo za obradu porudžbine, komunikaciju i ispunjenje zakonskih obaveza."
       sections={[
         {
           title: "Podaci koje prikupljamo",
@@ -25,8 +25,8 @@ export default function PrivacyPage() {
         {
           title: "Svrha obrade",
           paragraphs: [
-            "Podaci se koriste za potvrdu, pripremu, dostavu i administrativnu obradu porudzbine.",
-            "Email adresa se koristi za slanje potvrde porudzbine i eventualnu komunikaciju u vezi sa porudzbinom.",
+            "Podaci se koriste za potvrdu, pripremu, dostavu i administrativnu obradu porudžbine.",
+            "Email adresa se koristi za slanje potvrde porudžbine i eventualnu komunikaciju u vezi sa porudžbinom.",
           ],
         },
         {
@@ -39,8 +39,8 @@ export default function PrivacyPage() {
         {
           title: "Podaci kartice i treca lica",
           paragraphs: [
-            "Podaci platne kartice unose se na zasticenoj stranici pruzaoca platnih usluga i nisu dostupni niti se cuvaju u sistemu trgovca.",
-            "Podaci kupca mogu biti prosledjeni samo partnerima potrebnim za placanje, obradu i dostavu porudzbine, kao i nadleznim organima kada postoji zakonska obaveza.",
+            "Podaci platne kartice unose se na zaštićenoj stranici pružaoca platnih usluga i nisu dostupni niti se čuvaju u sistemu trgovca.",
+            "Podaci kupca mogu biti prosleđeni samo partnerima potrebnim za plaćanje, obradu i dostavu porudžbine, kao i nadležnim organima kada postoji zakonska obaveza.",
           ],
         },
       ]}

@@ -5,8 +5,8 @@ import { PageShell } from "@/components/page-shell";
 import { getDeliveryDays } from "@/lib/order-settings";
 
 export const metadata = {
-  title: "Porudzbina uspesna | Kalitea plus",
-  description: "Potvrda uspesno kreirane porudzbine.",
+  title: "Porudžbina uspešna | Kalitea plus",
+  description: "Potvrda uspešno kreirane porudžbine.",
   robots: {
     index: false,
     follow: false,
@@ -31,18 +31,18 @@ export default async function OrderSuccessPage({
               <CheckCircle2 className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Porudzbina primljena</p>
-              <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-[#1F2A44]">Hvala na porudzbini.</h1>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Porudžbina primljena</p>
+              <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-[#1F2A44]">Hvala na porudžbini.</h1>
               <p className="mt-4 text-sm leading-7 text-[#6D665B]">
                 Porudžbina je uspešno evidentirana. Potvrdu šaljemo na email adresu koju ste uneli prilikom poručivanja.
               </p>
-              {orderCode ? <p className="mt-4 text-sm text-[#1F2A44]">Broj porudzbine: <strong>#{orderCode}</strong></p> : null}
+              {orderCode ? <p className="mt-4 text-sm text-[#1F2A44]">Broj porudžbine: <strong>#{orderCode}</strong></p> : null}
             </div>
           </div>
 
           <div className="mt-8 grid gap-3 md:grid-cols-2">
-            <Info icon={PackageCheck} title="Obrada porudzbine" text={`Ocekivano vreme dostave je ${getDeliveryDays()}.`} />
-            <Info icon={Mail} title="Email potvrda" text="Apoteka dobija kopiju porudzbine sa stavkama i podacima za kontakt." />
+            <Info icon={PackageCheck} title="Obrada porudžbine" text={`Očekivano vreme dostave je ${getDeliveryDays()}.`} />
+            <Info icon={Mail} title="Email potvrda" text="Apoteka dobija kopiju porudžbine sa stavkama i podacima za kontakt." />
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

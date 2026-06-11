@@ -23,7 +23,7 @@ export function SearchBar({ compact = false, variant = "default" }: SearchBarPro
         className={`h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm shadow-none outline-none focus-visible:ring-0 ${
           isShop ? "text-[#1F2A44] placeholder:text-[#8B92A3]" : "text-[#1F2A44] placeholder:text-[#8B92A3]"
         }`}
-        placeholder="Pretrazite vitamine, negu koze, bebi program..."
+        placeholder="Pretražite vitamine, negu kože, bebi program..."
         aria-label="Pretraga proizvoda"
       />
       <Button

@@ -64,7 +64,7 @@ export function getPayspotSubmitFields(order: {
       errorURL: absoluteUrl(`/placanje/neuspesno?${resultQuery}`),
       returnURL: absoluteUrl(`/placanje/rezultat?${resultQuery}`),
       requestType: "11",
-      paymentPurpose: `Porudzbina ${order.id.slice(0, 8).toUpperCase()}`,
+      paymentPurpose: `Porudžbina ${order.id.slice(0, 8).toUpperCase()}`,
       timeout: "600",
       currentDate,
       rnd,

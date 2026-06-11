@@ -27,22 +27,22 @@ export async function PaymentResultPage({
   const isPending = Boolean(data && !isPaid && !isFailed);
 
   const title = !data
-    ? "Porudzbina nije pronadjena."
+    ? "Porudžbina nije pronađena."
     : isPaid
-      ? "Placanje je uspesno."
+      ? "Plaćanje je uspešno."
       : isFailed
-        ? "Placanje nije uspesno."
+        ? "Plaćanje nije uspešno."
         : requestedOutcome === "cancelled"
-          ? "Placanje je otkazano."
-          : "Cekamo potvrdu placanja.";
+          ? "Plaćanje je otkazano."
+          : "Čekamo potvrdu plaćanja.";
   const description = !data
-    ? "Link za pregled rezultata nije vazeci ili je nepotpun."
+    ? "Link za pregled rezultata nije važeći ili je nepotpun."
     : isPaid
-      ? "Transakcija je uspesna. Racun vase platne kartice je zaduzen. Potvrda placanja je poslata na email."
+      ? "Transakcija je uspešna. Račun vaše platne kartice je zadužen. Potvrda plaćanja je poslata na email."
       : isFailed
-        ? "Transakcija je neuspesna. Racun vase platne kartice nije zaduzen. Mozete ponovo pokusati placanje."
+        ? "Transakcija je neuspešna. Račun vaše platne kartice nije zadužen. Možete ponovo pokušati plaćanje."
         : requestedOutcome === "cancelled"
-          ? "Napustili ste Payspot stranicu pre zavrsetka placanja. Racun platne kartice nije zaduzen."
+          ? "Napustili ste PaySpot stranicu pre završetka plaćanja. Račun platne kartice nije zadužen."
           : "Payspot jos nije dostavio konacnu potvrdu. Osvezite stranicu za nekoliko trenutaka.";
   const Icon = isPaid ? CheckCircle2 : isPending ? Clock3 : XCircle;
 
@@ -56,12 +56,12 @@ export async function PaymentResultPage({
               <Icon className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Karticno placanje</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Kartično plaćanje</p>
               <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-[#1F2A44]">{title}</h1>
               <p className="mt-4 text-sm leading-7 text-[#6D665B]">{description}</p>
               {data ? (
                 <p className="mt-4 text-sm text-[#1F2A44]">
-                  Broj porudzbine: <strong>{data.order.id}</strong>
+                  Broj porudžbine: <strong>{data.order.id}</strong>
                 </p>
               ) : null}
             </div>
@@ -117,7 +117,7 @@ export async function PaymentResultPage({
 
           <p className="mt-7 flex items-start gap-2 text-xs leading-6 text-[#7A746B]">
             <CreditCard className="mt-1 h-4 w-4 shrink-0" />
-            Poverljivi podaci platne kartice unose se na zasticenoj Payspot stranici i nisu dostupni nasem sistemu.
+            Poverljivi podaci platne kartice unose se na zaštićenoj PaySpot stranici i nisu dostupni našem sistemu.
           </p>
         </div>
       </section>

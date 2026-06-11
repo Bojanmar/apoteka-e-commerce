@@ -1,8 +1,8 @@
 import { LegalPage } from "@/components/legal-page";
 
 export const metadata = {
-  title: "Reklamacije i povracaj | Kalitea plus",
-  description: "Informacije o reklamacijama i povracaju proizvoda.",
+  title: "Reklamacije i povraćaj | Kalitea plus",
+  description: "Informacije o reklamacijama i povraćaju proizvoda.",
   alternates: {
     canonical: "/reklamacije-i-povracaj",
   },
@@ -12,42 +12,42 @@ export default function ReturnsPage() {
   return (
     <LegalPage
       eyebrow="Podrska"
-      title="Reklamacije i povracaj"
-      intro="Za reklamacije, ostecenja posiljke ili pogresno isporucene proizvode kupac treba da kontaktira apoteku sto pre nakon prijema."
+      title="Reklamacije i povraćaj"
+      intro="Za reklamacije, oštećenja pošiljke ili pogrešno isporučene proizvode kupac treba da kontaktira apoteku što pre nakon prijema."
       sections={[
         {
           title: "Prijava reklamacije",
           paragraphs: [
-            "Reklamaciju je potrebno prijaviti putem telefona ili emaila uz broj porudzbine, opis problema i fotografiju ukoliko je relevantna.",
+            "Reklamaciju je potrebno prijaviti putem telefona ili emaila uz broj porudžbine, opis problema i fotografiju ukoliko je relevantna.",
             "Apoteka proverava prijavu i kontaktira kupca radi daljih koraka.",
           ],
         },
         {
           title: "Ogranicenja",
           paragraphs: [
-            "Zbog prirode apotekarskih proizvoda, povracaj moze biti ogranicen za otvorene, upotrebljene ili higijenski osetljive proizvode.",
-            "Svaki zahtev se razmatra u skladu sa vazecim propisima i stanjem proizvoda.",
+            "Zbog prirode apotekarskih proizvoda, povraćaj može biti ograničen za otvorene, upotrebljene ili higijenski osetljive proizvode.",
+            "Svaki zahtev se razmatra u skladu sa važećim propisima i stanjem proizvoda.",
           ],
         },
         {
-          title: "Povracaj karticnog placanja",
+          title: "Povraćaj kartičnog plaćanja",
           paragraphs: [
-            "Kod porudzbine placene karticom, odobren povracaj sredstava izvrsava se iskljucivo na racun kartice kojom je izvrseno originalno placanje.",
-            "Rok obrade povracaja zavisi od banke i karticne organizacije. Trgovac ce kupcu dostaviti potvrdu o pokrenutom povracaju.",
+            "Kod porudžbine plaćene karticom, odobren povraćaj sredstava izvršava se isključivo na račun kartice kojom je izvršeno originalno plaćanje.",
+            "Rok obrade povraćaja zavisi od banke i kartične organizacije. Trgovac će kupcu dostaviti potvrdu o pokrenutom povraćaju.",
           ],
         },
         {
           title: "Odustanak od kupovine",
           paragraphs: [
-            "Kupac moze podneti izjavu o odustanku u skladu sa vazecim propisima, uz uvazavanje zakonskih izuzetaka za robu koja zbog svoje prirode, zdravlja ili higijenskih razloga nije podobna za vracanje.",
+            "Kupac može podneti izjavu o odustanku u skladu sa važećim propisima, uz uvažavanje zakonskih izuzetaka za robu koja zbog svoje prirode, zdravlja ili higijenskih razloga nije podobna za vraćanje.",
             "Obrazac za odustanak dostupan je na posebnoj stranici sajta i moze se poslati na kontakt email trgovca.",
           ],
         },
         {
           title: "Ostecena posiljka",
           paragraphs: [
-            "Ako je posiljka vidno ostecena prilikom preuzimanja, kupac treba da sacuva ambalazu i odmah obavesti apoteku.",
-            "Apoteka ce pomoci u proveri posiljke i daljoj komunikaciji sa dostavnom sluzbom.",
+            "Ako je pošiljka vidno oštećena prilikom preuzimanja, kupac treba da sačuva ambalažu i odmah obavesti apoteku.",
+            "Apoteka će pomoći u proveri pošiljke i daljoj komunikaciji sa dostavnom službom.",
           ],
         },
       ]}

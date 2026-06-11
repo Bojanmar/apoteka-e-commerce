@@ -3,8 +3,8 @@ import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { FREE_DELIVERY_THRESHOLD, getDeliveryDays, getDeliveryPrice } from "@/lib/order-settings";
 
 export const metadata = {
-  title: "Dostava i placanje | Kalitea plus",
-  description: "Informacije o dostavi i nacinima placanja.",
+  title: "Dostava i plaćanje | Kalitea plus",
+  description: "Informacije o dostavi i načinima plaćanja.",
   alternates: {
     canonical: "/dostava-i-placanje",
   },
@@ -16,8 +16,8 @@ export default function DeliveryPaymentPage() {
   return (
     <LegalPage
       eyebrow="Dostava"
-      title="Dostava i placanje"
-      intro="Trenutno je aktivno placanje pouzecem, dok ce karticno placanje biti dodato nakon Payspot integracije."
+      title="Dostava i plaćanje"
+      intro="Dostupno je plaćanje pouzećem i sigurno kartično plaćanje putem PaySpota."
       action={<PaymentBrandLogos showSecurity />}
       sections={[
         {
@@ -29,17 +29,17 @@ export default function DeliveryPaymentPage() {
           ],
         },
         {
-          title: "Placanje pouzecem",
+          title: "Plaćanje pouzećem",
           paragraphs: [
-            "Kod placanja pouzecem ukupan iznos obuhvata cenu proizvoda i cenu dostave.",
-            "Kupac placa prilikom preuzimanja ili dostave, u skladu sa uslovima kurirske sluzbe.",
+            "Kod plaćanja pouzećem ukupan iznos obuhvata cenu proizvoda i cenu dostave.",
+            "Kupac plaća prilikom preuzimanja ili dostave, u skladu sa uslovima kurirske službe.",
           ],
         },
         {
-          title: "Karticno placanje",
+          title: "Kartično plaćanje",
           paragraphs: [
-            "Karticno placanje se obavlja preusmeravanjem na zasticenu Payspot stranicu. Podaci platne kartice nisu dostupni nasem sistemu.",
-            "Sva placanja se izvrsavaju u dinarima (RSD). Nakon uspesnog placanja kupac dobija potvrdu na sajtu i email adresu.",
+            "Kartično plaćanje se obavlja preusmeravanjem na zaštićenu PaySpot stranicu. Podaci platne kartice nisu dostupni našem sistemu.",
+            "Sva plaćanja se izvršavaju u dinarima (RSD). Nakon uspešnog plaćanja kupac dobija potvrdu na sajtu i email adresu.",
           ],
         },
       ]}

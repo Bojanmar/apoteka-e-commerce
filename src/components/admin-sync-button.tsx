@@ -22,7 +22,7 @@ export function AdminSyncButton({ disabled }: { disabled: boolean }) {
 
   async function startSync() {
     setIsSyncing(true);
-    setMessage("Sync je pokrenut. Tabela se osvezava dok cekamo rezultat.");
+    setMessage("Sync je pokrenut. Tabela se osvežava dok čekamo rezultat.");
     startTransition(() => router.refresh());
 
     try {
@@ -36,7 +36,7 @@ export function AdminSyncButton({ disabled }: { disabled: boolean }) {
         throw new Error(formatSyncMessage(result?.message || result?.error || "Sync nije uspeo."));
       }
 
-      setMessage("Sync je zavrsen. Osvezavam poslednje logove.");
+      setMessage("Sync je završen. Osvežavam poslednje logove.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Sync nije uspeo.");
     } finally {

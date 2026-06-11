@@ -177,7 +177,7 @@ export default async function AdminPage() {
         <h2 className="mt-3 text-4xl font-light tracking-[-0.05em]">Pregled Phabis i webshop podataka.</h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-[#6D665B]">
           Kontrolna tabla za Phabis integraciju: centralni katalog, uvoz u nasu bazu, artikli koje ne uvodimo,
-          lager, cene i rucno odabrani webshop proizvodi.
+          lager, cene i ručno odabrani webshop proizvodi.
         </p>
       </div>
 
@@ -206,7 +206,7 @@ export default async function AdminPage() {
           href="/admin/products?stock=in-stock"
           tone={stats.stockWithoutPriceCount === 0 ? "success" : "warning"}
         />
-        <StatCard label="Na webshopu" value={stats.visibleWebshopCount} note="Rucno ukljuceni proizvodi" href="/admin/products?ecommerce=visible" />
+        <StatCard label="Na webshopu" value={stats.visibleWebshopCount} note="Ručno uključeni proizvodi" href="/admin/products?ecommerce=visible" />
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -221,11 +221,11 @@ export default async function AdminPage() {
           <MetricExplanation label="Phabis katalog" text="Ukupan broj redova iz Phabis Back office izvestaja koji smo koristili kao kontrolni katalog." />
           <MetricExplanation label="U nasoj bazi" text="Artikli koje nasa integracija prati iz Phabisa posle namernog izostavljanja lekova/Rx." />
           <MetricExplanation label="Lek/Rx ne uvodimo" text="Razlika izmedju Phabis kataloga i nase baze. To su lekovi/Rx i nisu polazni skup za webshop." />
-          <MetricExplanation label="Nelek za izbor" text="Glavni polazni skup za webshop: Nelek artikli koji imaju i lager i cenu. Iz ovoga rucno biramo sta ide online." />
+          <MetricExplanation label="Nelek za izbor" text="Glavni polazni skup za webshop: Nelek artikli koji imaju i lager i cenu. Iz ovoga ručno biramo šta ide online." />
           <MetricExplanation label="Na lageru" text="Svi aktivni artikli sa stanjem vecim od nule, bez obzira da li su Nelek, OTC ili Ostalo." />
           <MetricExplanation label="Sa cenom" text="Svi aktivni artikli koji imaju cenu vecu od nule. Ne moraju svi istovremeno imati lager." />
           <MetricExplanation label="Lager bez cene" text="Kontrolna kartica kvaliteta integracije. Idealno je 0, jer ne sme postojati artikal na stanju bez cene." />
-          <MetricExplanation label="Na webshopu" text="Samo proizvodi koje smo rucno ukljucili za javni webshop prikaz." />
+          <MetricExplanation label="Na webshopu" text="Samo proizvodi koje smo ručno uključili za javni webshop prikaz." />
           <MetricExplanation label="Aktivni bez cene" text="Aktivni Phabis artikli bez cene, uglavnom bez lagera. Ne idu u javnu prodaju." />
         </div>
       </section>

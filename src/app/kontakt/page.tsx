@@ -30,7 +30,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             Kontakt i lokacije apoteka.
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B] md:text-base">
-            Za pitanja o porudzbini, dostupnosti proizvoda ili savet farmaceuta, posaljite nam poruku ili nas posetite u jednoj od apoteka.
+            Za pitanja o porudžbini, dostupnosti proizvoda ili savet farmaceuta, pošaljite nam poruku ili nas posetite u jednoj od apoteka.
           </p>
 
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
@@ -78,7 +78,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <h2 className="text-center text-3xl font-light tracking-[-0.04em] text-[#1F2A44]">Posaljite upit.</h2>
               <form action={sendContactMessage} className="mt-6 grid gap-5">
                 <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                {params.sent ? <p className="text-center text-sm text-[#315C45]">Poruka je uspesno poslata.</p> : null}
+                {params.sent ? <p className="text-center text-sm text-[#315C45]">Poruka je uspešno poslata.</p> : null}
                 {params.error ? <p className="text-center text-sm text-red-700">Poruka nije poslata. Proverite polja ili pokusajte ponovo.</p> : null}
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field id="name" label="Ime i prezime" required />

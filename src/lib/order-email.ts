@@ -64,8 +64,8 @@ export async function sendOrderEmails(order: OrderEmailData) {
     },
   });
 
-  const customerSubject = `Potvrda porudzbine #${shortOrderId(order.id)} - Kalitea plus`;
-  const pharmacySubject = `Nova porudzbina #${shortOrderId(order.id)} - ${order.customerName}`;
+  const customerSubject = `Potvrda porudžbine #${shortOrderId(order.id)} - Kalitea plus`;
+  const pharmacySubject = `Nova porudžbina #${shortOrderId(order.id)} - ${order.customerName}`;
 
   const messages = [];
   if (order.email) {
@@ -120,7 +120,7 @@ export async function sendPaymentConfirmationEmails(order: OrderEmailData, payme
       transporter.sendMail({
         from: config.from,
         to: order.email,
-        subject: `Potvrda placanja #${shortOrderId(order.id)} - Kalitea plus`,
+        subject: `Potvrda plaćanja #${shortOrderId(order.id)} - Kalitea plus`,
         text: renderPaymentConfirmationText(order, payment),
         html: renderPaymentConfirmationHtml(order, payment),
       })
@@ -133,7 +133,7 @@ export async function sendPaymentConfirmationEmails(order: OrderEmailData, payme
         from: config.from,
         to: config.pharmacyEmail,
         replyTo: order.email ?? undefined,
-        subject: `Placena porudzbina #${shortOrderId(order.id)} - ${order.customerName}`,
+        subject: `Plaćena porudžbina #${shortOrderId(order.id)} - ${order.customerName}`,
         text: renderPharmacyText(order),
         html: renderPharmacyHtml(order),
       })
@@ -193,7 +193,7 @@ function renderCustomerText(order: OrderEmailData) {
   return [
     `Postovani/a ${order.customerName},`,
     "",
-    `Vasa porudzbina #${shortOrderId(order.id)} je uspesno primljena.`,
+    `Vaša porudžbina #${shortOrderId(order.id)} je uspešno primljena.`,
     `Ocekivano vreme dostave: ${getDeliveryDays()}.`,
     paymentText(order.paymentMethod),
     "",
@@ -216,13 +216,13 @@ function renderCustomerText(order: OrderEmailData) {
 
 function renderPharmacyText(order: OrderEmailData) {
   return [
-    `Nova porudzbina #${shortOrderId(order.id)}`,
+    `Nova porudžbina #${shortOrderId(order.id)}`,
     "",
     `Kupac: ${order.customerName}`,
     `Telefon: ${order.phone}`,
     `Email: ${order.email ?? "-"}`,
     `Adresa: ${order.address}, ${order.city}${order.postalCode ? ` ${order.postalCode}` : ""}`,
-    `Placanje: ${paymentLabel(order.paymentMethod)}`,
+    `Plaćanje: ${paymentLabel(order.paymentMethod)}`,
     order.note ? `Napomena: ${order.note}` : "Napomena: -",
     "",
     "Stavke:",
@@ -238,9 +238,9 @@ function renderPaymentConfirmationText(order: OrderEmailData, payment: PaymentCo
   return [
     `Postovani/a ${order.customerName},`,
     "",
-    "Transakcija je uspesna. Racun vase platne kartice je zaduzen.",
+    "Transakcija je uspešna. Račun vaše platne kartice je zadužen.",
     "",
-    `Broj porudzbine: ${order.id}`,
+    `Broj porudžbine: ${order.id}`,
     `ID transakcije: ${payment.transactionId}`,
     `Vreme transakcije: ${payment.transactionDate}`,
     `Status transakcije: ${payment.result}`,
@@ -268,8 +268,8 @@ function renderPaymentConfirmationText(order: OrderEmailData, payment: PaymentCo
 
 function renderCustomerHtml(order: OrderEmailData) {
   return renderOrderHtml({
-    title: "Porudzbina je uspesno primljena",
-    intro: `Postovani/a ${escapeHtml(order.customerName)}, hvala na porudzbini. Ocekivano vreme dostave je ${escapeHtml(getDeliveryDays())}.`,
+    title: "Porudžbina je uspešno primljena",
+    intro: `Poštovani/a ${escapeHtml(order.customerName)}, hvala na porudžbini. Očekivano vreme dostave je ${escapeHtml(getDeliveryDays())}.`,
     order,
     showCustomer: false,
   });
@@ -277,8 +277,8 @@ function renderCustomerHtml(order: OrderEmailData) {
 
 function renderPharmacyHtml(order: OrderEmailData) {
   return renderOrderHtml({
-    title: `Nova porudzbina #${shortOrderId(order.id)}`,
-    intro: "Stigla je nova webshop porudzbina.",
+    title: `Nova porudžbina #${shortOrderId(order.id)}`,
+    intro: "Stigla je nova webshop porudžbina.",
     order,
     showCustomer: true,
   });
@@ -287,8 +287,8 @@ function renderPharmacyHtml(order: OrderEmailData) {
 function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentConfirmationData) {
   const transactionDetails = `
     <div style="margin:0 0 20px;padding:14px;border:1px solid #ece6dd;background:#fbf8f4;">
-      <strong>Transakcija je uspesna. Racun vase platne kartice je zaduzen.</strong><br>
-      Broj porudzbine: ${escapeHtml(order.id)}<br>
+      <strong>Transakcija je uspešna. Račun vaše platne kartice je zadužen.</strong><br>
+      Broj porudžbine: ${escapeHtml(order.id)}<br>
       ID transakcije: ${escapeHtml(payment.transactionId)}<br>
       Vreme transakcije: ${escapeHtml(payment.transactionDate)}<br>
       Status: ${escapeHtml(payment.result)}<br>
@@ -301,8 +301,8 @@ function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentCo
     </div>`;
 
   return renderOrderHtml({
-    title: `Potvrda placanja #${shortOrderId(order.id)}`,
-    intro: `Postovani/a ${escapeHtml(order.customerName)}, uspesno ste izvrsili placanje.`,
+    title: `Potvrda plaćanja #${shortOrderId(order.id)}`,
+    intro: `Poštovani/a ${escapeHtml(order.customerName)}, uspešno ste izvršili plaćanje.`,
     order,
     showCustomer: true,
     extraHtml: transactionDetails,
@@ -377,14 +377,14 @@ function renderOrderHtml({
 
 function paymentText(paymentMethod: OrderEmailData["paymentMethod"]) {
   if (paymentMethod === "kartica") {
-    return "Placanje karticom je evidentirano. Porudzbina se obradjuje nakon potvrde placanja.";
+    return "Plaćanje karticom je evidentirano. Porudžbina se obrađuje nakon potvrde plaćanja.";
   }
 
-  return "Placanje pouzecem prilikom preuzimanja/dostave.";
+  return "Plaćanje pouzećem prilikom preuzimanja/dostave.";
 }
 
 function paymentLabel(paymentMethod: OrderEmailData["paymentMethod"]) {
-  return paymentMethod === "kartica" ? "Karticno placanje" : "Placanje pouzecem";
+  return paymentMethod === "kartica" ? "Kartično plaćanje" : "Plaćanje pouzećem";
 }
 
 function formatPrice(value: number) {
