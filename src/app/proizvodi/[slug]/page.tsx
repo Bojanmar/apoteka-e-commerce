@@ -106,7 +106,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   width={520}
                   height={520}
                   priority
-                  className="relative max-h-[390px] w-full object-contain mix-blend-multiply"
+                  className="relative max-h-[390px] w-full object-contain mix-blend-darken"
                 />
               ) : (
                 <div className="h-72 w-52 rounded-[2rem] border border-white/80 bg-white/75 shadow-sm backdrop-blur" />

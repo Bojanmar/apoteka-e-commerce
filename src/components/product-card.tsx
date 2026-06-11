@@ -44,7 +44,7 @@ export function ProductCard({
               alt={product.name}
               fill
               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-contain p-12 mix-blend-multiply transition duration-500 ease-out group-hover:scale-[1.035] sm:p-10 md:p-14"
+              className="object-contain p-12 mix-blend-darken transition duration-500 ease-out group-hover:scale-[1.035] sm:p-10 md:p-14"
             />
           ) : (
             <div className={`absolute left-1/2 top-1/2 h-28 w-20 -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-gradient-to-br shadow-sm ${product.imageTone}`} />
