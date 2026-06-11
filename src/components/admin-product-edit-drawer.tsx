@@ -112,6 +112,23 @@ export function AdminProductEditDrawer({
               />
             </Field>
 
+            <div className="grid min-w-0 gap-4 md:grid-cols-3">
+              <Field label="Proizvođač za webshop">
+                <input
+                  name="customManufacturer"
+                  defaultValue={metadata?.custom_manufacturer ?? ""}
+                  placeholder={product.manufacturer ?? "Nije unet u Phabisu"}
+                  className="admin-input"
+                />
+              </Field>
+              <Field label="Phabis proizvođač">
+                <input value={product.manufacturer ?? ""} readOnly className="admin-input opacity-70" />
+              </Field>
+              <Field label="Zemlja porekla / uvoznik">
+                <input value={[product.country_origin, product.importer].filter(Boolean).join(" / ")} readOnly className="admin-input opacity-70" />
+              </Field>
+            </div>
+
             <div className="grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.6fr]">
               <Field label="Webshop kategorija">
                 <select name="featuredSection" defaultValue={activeCategory} className="admin-input">

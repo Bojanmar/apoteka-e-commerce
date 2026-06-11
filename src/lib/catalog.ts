@@ -18,6 +18,8 @@ type ProductRow = {
   description: string | null;
   category: string | null;
   manufacturer: string | null;
+  country_origin: string | null;
+  importer: string | null;
   price: number;
   stock: number;
   image_url: string | null;
@@ -31,6 +33,7 @@ type MetadataRow = {
   product_id: string;
   custom_title: string | null;
   custom_description: string | null;
+  custom_manufacturer: string | null;
   seo_title: string | null;
   seo_description: string | null;
   custom_image_url: string | null;
@@ -81,6 +84,7 @@ type AdminProductJoinedRow = ProductRow & {
   metadata_product_id: string | null;
   custom_title: string | null;
   custom_description: string | null;
+  custom_manufacturer: string | null;
   seo_title: string | null;
   seo_description: string | null;
   custom_image_url: string | null;
@@ -133,7 +137,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     id: row.id,
     slug: row.slug,
     name: title,
-    brand: row.id === KALBIOTIK_PRODUCT_ID ? "Kalbiotik SB" : row.manufacturer || "Apotekar",
+    brand: row.id === KALBIOTIK_PRODUCT_ID ? "Kalbiotik SB" : metadata?.custom_manufacturer || row.manufacturer || "Apotekar",
     category,
     description,
     price,
@@ -193,6 +197,8 @@ function getMockAdminProducts(): AdminProduct[] {
     description: product.description,
     category: product.category,
     manufacturer: product.brand,
+    country_origin: null,
+    importer: null,
     price: product.price,
     stock: product.available ? 10 : 0,
     image_url: product.image ?? null,
@@ -251,6 +257,8 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
     description: row.description,
     category: row.category,
     manufacturer: row.manufacturer,
+    country_origin: row.country_origin,
+    importer: row.importer,
     price: row.price,
     stock: row.stock,
     image_url: row.image_url,
@@ -263,6 +271,7 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
           product_id: row.metadata_product_id,
           custom_title: row.custom_title,
           custom_description: row.custom_description,
+          custom_manufacturer: row.custom_manufacturer,
           seo_title: row.seo_title,
           seo_description: row.seo_description,
           custom_image_url: row.custom_image_url,
@@ -321,6 +330,7 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
             m.product_id as metadata_product_id,
             m.custom_title,
             m.custom_description,
+            m.custom_manufacturer,
             m.seo_title,
             m.seo_description,
             m.custom_image_url,
@@ -483,6 +493,7 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
           m.product_id as metadata_product_id,
           m.custom_title,
           m.custom_description,
+          m.custom_manufacturer,
           m.seo_title,
           m.seo_description,
           m.custom_image_url,

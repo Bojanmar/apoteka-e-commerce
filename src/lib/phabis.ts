@@ -9,6 +9,7 @@ const MAX_SYNC_BATCH_SIZE = 10000;
 const RX_ARTICLE_TYPE_CODE = 2856;
 const NELEK_ARTICLE_TYPE_CODE = 2858;
 const ACTIVE_STATUS_CODE = 851;
+const MANUFACTURER_PARTNER_TYPE_CODE = 531;
 
 type PhabisCategory = {
   CategoryCode?: string | null;
@@ -67,6 +68,14 @@ type PhabisLeaflet = {
   PharmacyPhabisId?: number | null;
 };
 
+type PhabisSupplier = {
+  PhabisProductId: number;
+  Supplier?: string | null;
+  Fk_ST_8?: number | null;
+  CountryOrigin?: string | null;
+  Importer?: string | null;
+};
+
 type ProductUpsertRow = {
   phabis_id: string;
   sku: string;
@@ -76,6 +85,8 @@ type ProductUpsertRow = {
   description: string | null;
   category: string | null;
   manufacturer: string | null;
+  country_origin: string | null;
+  importer: string | null;
   price: number;
   stock: number;
   image_url: string | null;
@@ -96,6 +107,9 @@ type ExistingProductSnapshot = {
   barcode: string | null;
   price: number;
   unit_price: string | null;
+  manufacturer: string | null;
+  country_origin: string | null;
+  importer: string | null;
 };
 
 type LeafletMetadataUpsertRow = {
@@ -485,7 +499,8 @@ function createProductRows(
   syncedAt: string,
   config = getPhabisConfig(),
   existingProductsByPhabisId = new Map<string, ExistingProductSnapshot>(),
-  wordpressCategoryByPhabisId = new Map<string, string>()
+  wordpressCategoryByPhabisId = new Map<string, string>(),
+  supplierByProductId = new Map<string, PhabisSupplier>()
 ) {
   return products
     .filter((product) => product.ProductPhabisId)
@@ -494,6 +509,7 @@ function createProductRows(
       const price = pricesByProduct.get(phabisId);
       const stock = stockByProduct.get(phabisId);
       const existing = existingProductsByPhabisId.get(phabisId);
+      const supplier = supplierByProductId.get(phabisId);
       const barcodes = barcodesByProduct.get(phabisId) ?? [];
       const name = normalizeText(product.ProductName || product.ProductShortName || `Phabis artikal ${phabisId}`);
       const sku = normalizeText(product.ProductPhabisCode || product.PluCode || phabisId);
@@ -513,7 +529,9 @@ function createProductRows(
         name,
         description: normalizeText(product.ProductDescription || product.ProductShortName || name) || null,
         category,
-        manufacturer: normalizeText(product.BrandName) || null,
+        manufacturer: normalizeText(supplier?.Supplier || product.BrandName) || existing?.manufacturer || null,
+        country_origin: normalizeText(supplier?.CountryOrigin) || existing?.country_origin || null,
+        importer: normalizeText(supplier?.Importer) || existing?.importer || null,
         price: numberOrNull(price?.ProductPrice ?? stock?.ProductPrice) ?? existing?.price ?? 0,
         stock: numberOrNull(stock?.CurrentStock ?? stock?.Stock) ?? 0,
         image_url: null,
@@ -558,7 +576,7 @@ async function fetchExistingProductSnapshots(phabisIds: string[]) {
   for (const batch of chunk(Array.from(new Set(phabisIds)), 500)) {
     const { data, error } = await supabase
       .from("products")
-      .select("phabis_id, barcode, price, unit_price")
+      .select("phabis_id, barcode, price, unit_price, manufacturer, country_origin, importer")
       .in("phabis_id", batch);
 
     if (error) throw new Error(`Existing products lookup failed: ${formatApiError(error)}`);
@@ -566,6 +584,15 @@ async function fetchExistingProductSnapshots(phabisIds: string[]) {
   }
 
   return new Map(rows.map((row) => [String(row.phabis_id), row]));
+}
+
+async function fetchManufacturers(sessionToken: string) {
+  const rows = await phabisFetch<PhabisSupplier[]>(authPath("Supplier", sessionToken));
+  return new Map(
+    rows
+      .filter((row) => numberOrNull(row.Fk_ST_8) === MANUFACTURER_PARTNER_TYPE_CODE)
+      .map((row) => [String(row.PhabisProductId), row])
+  );
 }
 
 async function fetchWordpressCategoryOverrides(phabisIds: string[]) {
@@ -772,9 +799,10 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   if (batchSize) {
     const batchOffset = Math.max(Math.floor(options.batchOffset ?? 0), 0);
     const candidates = await getProductImportBatch(sessionToken, batchOffset, batchSize, config);
-    const [categoriesRaw, leaflets] = await Promise.all([
+    const [categoriesRaw, leaflets, supplierByProductId] = await Promise.all([
       phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
       phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
+      fetchManufacturers(sessionToken),
     ]);
 
     if (!config.pharmacyId) {
@@ -802,7 +830,8 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
       syncedAt,
       config,
       existingProductsByPhabisId,
-      wordpressCategoryByPhabisId
+      wordpressCategoryByPhabisId,
+      supplierByProductId
     );
 
     const removedNonPhabisCount = batchOffset === 0 ? await removeNonPhabisProducts() : 0;
@@ -837,11 +866,12 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
   }
 
   const candidates = await getProductImportCandidates(sessionToken, config);
-  const [categoriesRaw, barcodes, prices, leaflets] = await Promise.all([
+  const [categoriesRaw, barcodes, prices, leaflets, supplierByProductId] = await Promise.all([
     phabisFetch<PhabisCategory[]>(authPath("Category", sessionToken)),
     getAllPages<PhabisBarcode>("Barcode", sessionToken, config.pageLimit, "", config.maxProducts ? Math.max(candidates.scannedCount * 3, config.maxProducts * 3) : undefined),
     fetchPrices(sessionToken, config.pageLimit, config.maxProducts ? Math.max(candidates.scannedCount, config.maxProducts) : undefined, config),
     phabisFetch<PhabisLeaflet[]>(authPath("Leaflets", sessionToken)).catch(() => []),
+    fetchManufacturers(sessionToken),
   ]);
 
   if (!config.pharmacyId) {
@@ -874,7 +904,8 @@ export async function syncPhabisCatalog(options: PhabisSyncOptions = {}): Promis
     syncedAt,
     config,
     new Map(),
-    wordpressCategoryByPhabisId
+    wordpressCategoryByPhabisId,
+    supplierByProductId
   );
 
   const removedNonPhabisCount = await removeNonPhabisProducts();

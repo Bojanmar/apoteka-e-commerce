@@ -26,6 +26,8 @@ create table if not exists products (
   description text,
   category text,
   manufacturer text,
+  country_origin text,
+  importer text,
   price numeric(12,2) not null default 0,
   stock numeric(12,3) not null default 0,
   image_url text,
@@ -56,6 +58,8 @@ alter table products add column if not exists phabis_status_code integer;
 alter table products add column if not exists phabis_article_type_code integer;
 alter table products add column if not exists medical_device boolean;
 alter table products add column if not exists assortment text;
+alter table products add column if not exists country_origin text;
+alter table products add column if not exists importer text;
 alter table products add column if not exists source text not null default 'phabis';
 alter table products add column if not exists wp_id text unique;
 alter table products add column if not exists wp_permalink text;
@@ -107,6 +111,7 @@ create table if not exists product_ecommerce_metadata (
   product_id uuid primary key references products(id) on delete cascade,
   custom_title text,
   custom_description text,
+  custom_manufacturer text,
   seo_title text,
   seo_description text,
   custom_image_url text,
@@ -124,6 +129,7 @@ create table if not exists product_ecommerce_metadata (
 
 alter table product_ecommerce_metadata
   alter column sale_price type numeric(12,2) using sale_price::numeric;
+alter table product_ecommerce_metadata add column if not exists custom_manufacturer text;
 
 create table if not exists wordpress_phabis_mappings (
   wp_id text primary key,
