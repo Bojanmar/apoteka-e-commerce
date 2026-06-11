@@ -36,12 +36,13 @@ function isSystemCategory(name: string | undefined) {
   return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
 }
 
-function productsHref(params: { q?: string; category?: string; subcategory?: string; filter?: string; sort?: string; view?: string; page?: number }) {
+function productsHref(params: { q?: string; category?: string; subcategory?: string; manufacturer?: string; filter?: string; sort?: string; view?: string; page?: number }) {
   const searchParams = new URLSearchParams();
 
   if (params.q) searchParams.set("q", params.q);
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
+  if (params.manufacturer) searchParams.set("manufacturer", params.manufacturer);
   if (params.filter) searchParams.set("filter", params.filter);
   if (params.sort) searchParams.set("sort", params.sort);
   if (params.view) searchParams.set("view", params.view);
@@ -52,7 +53,7 @@ function productsHref(params: { q?: string; category?: string; subcategory?: str
 }
 
 type ProductsPageProps = {
-  searchParams?: Promise<{ q?: string; filter?: string; category?: string; subcategory?: string; sort?: string; view?: string; page?: string }>;
+  searchParams?: Promise<{ q?: string; filter?: string; category?: string; subcategory?: string; manufacturer?: string; sort?: string; view?: string; page?: string }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -62,10 +63,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const requestedCategory = normalizeCategoryParam(params?.category);
   const activeCategory = activeFilter === "akcija" || isSystemCategory(requestedCategory) ? undefined : requestedCategory;
   const activeSubcategory = params?.subcategory;
+  const activeManufacturer = params?.manufacturer?.trim() || undefined;
   const activeSort = params?.sort === "price-asc" || params?.sort === "price-desc" || params?.sort === "new" ? params.sort : undefined;
   const activeView = params?.view === "4" ? "4" : "8";
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
   const groupedCategories = catalogCategories.filter((category) => !isSystemCategory(category.name));
+  const manufacturerCounts = new Map<string, number>();
+  for (const product of products) {
+    if (!product.brand || product.brand === "Apotekar") continue;
+    manufacturerCounts.set(product.brand, (manufacturerCounts.get(product.brand) ?? 0) + 1);
+  }
+  const manufacturers = Array.from(manufacturerCounts, ([name, count]) => ({ name, count })).sort((a, b) =>
+    a.name.localeCompare(b.name, "sr-RS")
+  );
   const primaryFilters = [
     { label: "Akcije", key: "akcija", type: "filter", priority: true },
     { label: "Svi proizvodi", key: "all", type: "all" },
@@ -82,6 +92,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       if (!searchable.includes(activeQuery)) return false;
     }
     if (activeCategory && product.category !== activeCategory) return false;
+    if (activeManufacturer && product.brand !== activeManufacturer) return false;
     if (activeFilter === "akcija") return Boolean(product.discount);
     if (activeFilter === "dostupno") return product.available;
     if (activeFilter === "popularno") return index < 4 || product.tags.includes("imunitet");
@@ -120,7 +131,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     const isAll = filter.type === "all";
                     const isFilter = filter.type === "filter";
                     const active = isAll
-                      ? !activeCategory && !activeSubcategory && !activeFilter
+                      ? !activeCategory && !activeSubcategory && !activeManufacturer && !activeFilter
                       : isFilter
                         ? activeFilter === filter.key
                         : false;
@@ -130,6 +141,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                           q: params?.q,
                           category: activeCategory,
                           subcategory: activeSubcategory,
+                          manufacturer: activeManufacturer,
                           filter: active ? undefined : filter.key,
                           sort: activeSort,
                           view: activeView,
@@ -167,6 +179,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                           const href = productsHref({
                             q: params?.q,
                             category: active ? undefined : category.name,
+                            manufacturer: activeManufacturer,
                             filter: undefined,
                             sort: activeSort,
                             view: activeView,
@@ -197,13 +210,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A746B]">
                   {filteredProducts.length} {filteredProducts.length === 1 ? "proizvod" : "proizvoda"}
                 </p>
-                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={catalogCategories} />
+                <MobileFilterDrawer activeCategory={activeCategory} activeFilter={activeFilter} activeManufacturer={activeManufacturer} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={catalogCategories} manufacturers={manufacturers} />
                 <div className="hidden items-center gap-4 text-[12px] font-normal uppercase leading-tight tracking-[0.16em] text-[#1F2A44] sm:flex">
                   <span>Prikaz</span>
                   {["4", "8"].map((view) => (
                     <Link
                       key={view}
-                      href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view, page: 1 })}
+                      href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter, sort: activeSort, view, page: 1 })}
                       className={cn("text-[#1F2A44] opacity-55 transition hover:opacity-100", activeView === view && "opacity-100")}
                     >
                       {view}
@@ -226,7 +239,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <span key={page} className="inline-flex items-center gap-5">
                   {index > 0 && page - paginationPages[index - 1] > 1 ? <span className="opacity-35">...</span> : null}
                   <Link
-                    href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view: activeView, page })}
+                    href={productsHref({ q: params?.q, category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter, sort: activeSort, view: activeView, page })}
                     className={cn("opacity-45 transition hover:opacity-100", activePage === page && "opacity-100")}
                     aria-current={activePage === page ? "page" : undefined}
                   >

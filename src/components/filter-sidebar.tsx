@@ -10,6 +10,11 @@ type FilterCategory = {
   subcategories?: string[];
 };
 
+type FilterManufacturer = {
+  name: string;
+  count: number;
+};
+
 function toTitleCase(value: string) {
   return value
     .toLocaleLowerCase("sr-RS")
@@ -23,11 +28,12 @@ function isSystemCategory(name: string) {
   return normalized === "AKCIJA" || normalized === "AKCIJE" || normalized === "NELEK" || normalized === "UNCATEGORIZED";
 }
 
-function productsHref(params: { category?: string; subcategory?: string; filter?: string; sort?: string; view?: string }) {
+function productsHref(params: { category?: string; subcategory?: string; manufacturer?: string; filter?: string; sort?: string; view?: string }) {
   const searchParams = new URLSearchParams();
 
   if (params.category) searchParams.set("category", params.category);
   if (params.subcategory) searchParams.set("subcategory", params.subcategory);
+  if (params.manufacturer) searchParams.set("manufacturer", params.manufacturer);
   if (params.filter) searchParams.set("filter", params.filter);
   if (params.sort) searchParams.set("sort", params.sort);
   if (params.view) searchParams.set("view", params.view);
@@ -39,17 +45,21 @@ function productsHref(params: { category?: string; subcategory?: string; filter?
 export function FilterSidebar({
   activeCategory,
   activeFilter,
+  activeManufacturer,
   activeSort,
   activeSubcategory,
   activeView,
   categories,
+  manufacturers,
 }: {
   activeCategory?: string;
   activeFilter?: string;
+  activeManufacturer?: string;
   activeSort?: string;
   activeSubcategory?: string;
   activeView?: string;
   categories?: FilterCategory[];
+  manufacturers?: FilterManufacturer[];
 }) {
   const visibleCategories = (categories ?? []).filter((category) => !isSystemCategory(category.name));
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
@@ -72,7 +82,7 @@ export function FilterSidebar({
               return (
                 <Link
                   key={option.label}
-                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: option.value, view })}
+                  href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter, sort: option.value, view })}
                   className={cn("rounded-[6px] px-2 py-1 transition duration-200 ease-out hover:bg-[#FDFCF8]/80 hover:text-[#6F8F72] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100", active && "font-medium text-[#6F8F72]")}
                 >
                   {option.label}
@@ -86,22 +96,22 @@ export function FilterSidebar({
           <div className="grid gap-3">
             <FilterOption
               label="Akcija"
-              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "akcija" ? undefined : "akcija", sort: activeSort, view })}
+              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter === "akcija" ? undefined : "akcija", sort: activeSort, view })}
               active={activeFilter === "akcija"}
             />
             <FilterOption
               label="Novo"
-              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "novo" ? undefined : "novo", sort: activeSort, view })}
+              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter === "novo" ? undefined : "novo", sort: activeSort, view })}
               active={activeFilter === "novo"}
             />
             <FilterOption
               label="Na stanju"
-              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "dostupno" ? undefined : "dostupno", sort: activeSort, view })}
+              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter === "dostupno" ? undefined : "dostupno", sort: activeSort, view })}
               active={activeFilter === "dostupno"}
             />
             <FilterOption
               label="Preporuka farmaceuta"
-              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter === "preporuka" ? undefined : "preporuka", sort: activeSort, view })}
+              href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter === "preporuka" ? undefined : "preporuka", sort: activeSort, view })}
               active={activeFilter === "preporuka"}
             />
           </div>
@@ -116,6 +126,7 @@ export function FilterSidebar({
                 count={category.count}
                 href={productsHref({
                   category: activeCategory === category.name ? undefined : category.name,
+                  manufacturer: activeManufacturer,
                   filter: activeFilter,
                   sort: activeSort,
                   view,
@@ -126,8 +137,29 @@ export function FilterSidebar({
           </div>
         </FilterSection>
 
+        <FilterSection index="04" title="Proizvođači">
+          <div className="grid max-h-[420px] gap-3 overflow-y-auto pr-2">
+            {(manufacturers ?? []).map((manufacturer) => (
+              <FilterOption
+                key={manufacturer.name}
+                label={manufacturer.name}
+                count={manufacturer.count}
+                href={productsHref({
+                  category: activeCategory,
+                  subcategory: activeSubcategory,
+                  manufacturer: activeManufacturer === manufacturer.name ? undefined : manufacturer.name,
+                  filter: activeFilter,
+                  sort: activeSort,
+                  view,
+                })}
+                active={activeManufacturer === manufacturer.name}
+              />
+            ))}
+          </div>
+        </FilterSection>
+
         {activeCategoryEntry?.subcategories?.length ? (
-          <FilterSection index="04" title="Podkategorije">
+          <FilterSection index="05" title="Podkategorije">
             <div className="grid gap-3">
               {activeCategoryEntry.subcategories.map((subcategory) => (
                 <FilterOption
@@ -136,6 +168,7 @@ export function FilterSidebar({
                   href={productsHref({
                     category: activeCategoryEntry.name,
                     subcategory: activeSubcategory === subcategory ? undefined : subcategory,
+                    manufacturer: activeManufacturer,
                     filter: activeFilter,
                     sort: activeSort,
                     view,
@@ -149,7 +182,7 @@ export function FilterSidebar({
       </div>
 
       <Link
-        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, filter: activeFilter, sort: activeSort, view })}
+        href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter, sort: activeSort, view })}
         className="mt-11 inline-flex h-11 w-full items-center justify-center rounded-[6px] border border-[#1F2A44] bg-[#FDFCF8]/55 text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#1F2A44] hover:text-white active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:mt-12"
       >
         Prikazi rezultate

@@ -9,20 +9,29 @@ type FilterCategory = {
   count: number;
 };
 
+type FilterManufacturer = {
+  name: string;
+  count: number;
+};
+
 export function MobileFilterDrawer({
   activeCategory,
   activeFilter,
+  activeManufacturer,
   activeSort,
   activeSubcategory,
   activeView,
   categories,
+  manufacturers,
 }: {
   activeCategory?: string;
   activeFilter?: string;
+  activeManufacturer?: string;
   activeSort?: string;
   activeSubcategory?: string;
   activeView?: string;
   categories?: FilterCategory[];
+  manufacturers?: FilterManufacturer[];
 }) {
   return (
     <Sheet>
@@ -33,7 +42,7 @@ export function MobileFilterDrawer({
       <SheetContent side="right" className="w-[92vw] max-w-[560px] overflow-y-auto border-l border-[#D7C9B7]/80 bg-[#FBF8F1] px-6 py-10 shadow-[0_24px_80px_rgba(31,42,68,0.16)] sm:px-10 sm:py-12">
         <SheetTitle className="sr-only">Filteri proizvoda</SheetTitle>
         <div className="pb-4">
-          <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={categories} />
+          <FilterSidebar activeCategory={activeCategory} activeFilter={activeFilter} activeManufacturer={activeManufacturer} activeSort={activeSort} activeSubcategory={activeSubcategory} activeView={activeView} categories={categories} manufacturers={manufacturers} />
         </div>
       </SheetContent>
     </Sheet>
