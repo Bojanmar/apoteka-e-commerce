@@ -51,6 +51,7 @@ export function FilterSidebar({
   activeView,
   categories,
   manufacturers,
+  onApply,
 }: {
   activeCategory?: string;
   activeFilter?: string;
@@ -60,6 +61,7 @@ export function FilterSidebar({
   activeView?: string;
   categories?: FilterCategory[];
   manufacturers?: FilterManufacturer[];
+  onApply?: () => void;
 }) {
   const visibleCategories = (categories ?? []).filter((category) => !isSystemCategory(category.name));
   const activeCategoryEntry = visibleCategories.find((category) => category.name === activeCategory);
@@ -183,6 +185,7 @@ export function FilterSidebar({
 
       <Link
         href={productsHref({ category: activeCategory, subcategory: activeSubcategory, manufacturer: activeManufacturer, filter: activeFilter, sort: activeSort, view })}
+        onClick={onApply}
         className="mt-11 inline-flex h-11 w-full items-center justify-center rounded-[6px] border border-[#1F2A44] bg-[#FDFCF8]/55 text-[12px] uppercase tracking-[0.16em] text-[#1F2A44] transition duration-200 ease-out hover:bg-[#1F2A44] hover:text-white active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:mt-12"
       >
         Prikazi rezultate
