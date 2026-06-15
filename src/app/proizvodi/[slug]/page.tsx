@@ -115,6 +115,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             <aside className="flex h-full flex-col">
               <div className="flex flex-wrap gap-2">
+                {product.discount ? <Badge className="rounded-[6px] bg-[#1F2A44] text-white shadow-none">{product.discount}</Badge> : null}
                 <Badge className="rounded-none bg-[#EEF1E8] text-[#6F8F72] shadow-none">{product.category}</Badge>
                 <Badge variant="outline" className="rounded-none border-[#ECE6DD]">{product.available ? "Dostupno" : "Trenutno nedostupno"}</Badge>
               </div>

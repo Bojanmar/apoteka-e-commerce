@@ -30,16 +30,14 @@ export function ProductCard({
     >
       <Link href={`/proizvodi/${product.slug}`} className={isListing ? "block overflow-hidden bg-[#F1EBE1]" : "block overflow-hidden bg-transparent"}>
         <div className="relative aspect-[4/5]">
-          {!product.discount ? (
-            <span className="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B]">
-              {product.tags[0] ?? product.category}
-            </span>
-          ) : null}
           {product.discount ? (
             <span className="absolute left-4 top-4 z-10 grid min-h-11 min-w-[122px] place-items-center rounded-[6px] bg-[#1F2A44] px-3 py-2 text-center text-[10px] font-medium uppercase leading-tight tracking-[0.08em] text-white">
               {formatDiscount(product.discount)}
             </span>
           ) : null}
+          <span className={`absolute left-4 z-10 text-[10px] uppercase tracking-[0.24em] text-[#6D665B] ${product.discount ? "top-[76px]" : "top-4"}`}>
+            {product.tags[0] ?? product.category}
+          </span>
           {product.image ? (
             <Image
               src={product.image}
