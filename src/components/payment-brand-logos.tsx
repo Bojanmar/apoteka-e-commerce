@@ -13,11 +13,14 @@ export function PaymentBrandLogos({
       <PaymentLink href="https://www.raiffeisenbank.rs/" label="Raiffeisen Bank, Visa, Mastercard i DinaCard">
         <Image src="/payments/payspot-card-brands.png" alt="Raiffeisen Bank, Visa, Mastercard i DinaCard" width={332} height={42} className="h-auto w-[240px] max-w-full" />
       </PaymentLink>
+      <PaymentLink href="https://www.mastercard.rs/sr-rs/korisnici/pronadji-karticu.html" label="Maestro">
+        <Image src="/payments/maestro.png" alt="Maestro" width={189} height={54} className="h-auto w-[112px]" />
+      </PaymentLink>
       <PaymentLink href="https://payspot.rs/" label="PaySpot">
         <Image src="/payments/payspot-logo.svg" alt="PaySpot" width={1205} height={448} className="h-8 w-auto" />
       </PaymentLink>
       <PaymentLink href="https://ips.nbs.rs/" label="IPS Skeniraj">
-        <span className="inline-flex h-8 items-center border border-[#D8D1C6] bg-white px-3 text-xs font-bold tracking-[0.08em] text-[#1F2A44]">IPS</span>
+        <Image src="/payments/ips.png" alt="IPS Skeniraj" width={95} height={95} className="h-8 w-8 object-contain" />
       </PaymentLink>
       <PaymentLink href="https://www.apple.com/apple-pay/" label="Apple Pay">
         <Image src="/payments/apple-pay-mark.svg" alt="Apple Pay" width={100} height={40} className="h-8 w-auto" />
