@@ -648,21 +648,9 @@ async function upsertProducts(rows: ProductUpsertRow[]) {
 }
 
 async function removeNonPhabisProducts() {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) throw new Error("Supabase admin nije konfigurisan.");
-
-  const { data: rows, error: selectError } = await supabase.from("products").select("id").is("phabis_id", null);
-  if (selectError) throw selectError;
-
-  const ids = (rows ?? []).map((row) => String(row.id));
-  if (!ids.length) return 0;
-
-  await supabase.from("order_items").update({ product_id: null }).in("product_id", ids);
-
-  const { error: deleteError } = await supabase.from("products").delete().is("phabis_id", null);
-  if (deleteError) throw deleteError;
-
-  return ids.length;
+  // Non-Phabis products can be referenced by order history or another catalog
+  // source. A Phabis sync must not delete them.
+  return 0;
 }
 
 async function deactivatePhabisProducts(phabisIds: string[]) {

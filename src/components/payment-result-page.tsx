@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Clock3, CreditCard, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, ShieldCheck, XCircle } from "lucide-react";
 import { ClearCartOnMount } from "@/components/clear-cart-on-mount";
 import { PageShell } from "@/components/page-shell";
 import { getMerchantInfo } from "@/lib/merchant-info";
@@ -21,6 +21,7 @@ export async function PaymentResultPage({
 }) {
   const data = orderId ? await getPublicOrderWithItems(orderId, token) : null;
   const transaction = data && orderId ? await getPaymentTransaction(orderId) : null;
+  const isIps = transaction?.payment_type === "ips";
   const merchant = getMerchantInfo();
   const isPaid = data?.order.status === "paid";
   const isFailed = data?.order.status === "payment_failed";
@@ -38,11 +39,13 @@ export async function PaymentResultPage({
   const description = !data
     ? "Link za pregled rezultata nije važeći ili je nepotpun."
     : isPaid
-      ? "Transakcija je uspešna. Račun vaše platne kartice je zadužen. Potvrda plaćanja je poslata na email."
+      ? isIps
+        ? "IPS plaćanje je uspešno izvršeno. Potvrda plaćanja je poslata na email."
+        : "Transakcija je uspešna. Račun vaše platne kartice je zadužen. Potvrda plaćanja je poslata na email."
       : isFailed
         ? "Transakcija je neuspešna. Račun vaše platne kartice nije zadužen. Možete ponovo pokušati plaćanje."
         : requestedOutcome === "cancelled"
-          ? "Napustili ste PaySpot stranicu pre završetka plaćanja. Račun platne kartice nije zadužen."
+          ? "Napustili ste proces pre završetka plaćanja."
           : "Payspot jos nije dostavio konacnu potvrdu. Osvezite stranicu za nekoliko trenutaka.";
   const Icon = isPaid ? CheckCircle2 : isPending ? Clock3 : XCircle;
 
@@ -56,7 +59,7 @@ export async function PaymentResultPage({
               <Icon className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Kartično plaćanje</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Online plaćanje</p>
               <h1 className="mt-3 text-4xl font-light tracking-[-0.05em] text-[#1F2A44]">{title}</h1>
               <p className="mt-4 text-sm leading-7 text-[#6D665B]">{description}</p>
               {data ? (
@@ -116,8 +119,8 @@ export async function PaymentResultPage({
           </div>
 
           <p className="mt-7 flex items-start gap-2 text-xs leading-6 text-[#7A746B]">
-            <CreditCard className="mt-1 h-4 w-4 shrink-0" />
-            Poverljivi podaci platne kartice unose se na zaštićenoj PaySpot stranici i nisu dostupni našem sistemu.
+            <ShieldCheck className="mt-1 h-4 w-4 shrink-0" />
+            Kartični podaci unose se na zaštićenoj stranici banke i nisu dostupni našem sistemu. IPS se potvrđuje u aplikaciji mobilnog bankarstva.
           </p>
         </div>
       </section>

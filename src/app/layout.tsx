@@ -18,14 +18,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.title,
-    template: "%s | Apoteka Kalitea",
+    template: "%s | Apoteka Kalitea Plus",
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [
     "online apoteka",
     "apoteka online",
-    "Apoteka Kalitea",
+    "Apoteka Kalitea Plus",
     "lekovi",
     "suplementi",
     "vitamini",

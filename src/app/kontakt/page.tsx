@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { locations } from "@/data/locations";
 import { sendContactMessage } from "@/app/kontakt/actions";
+import { getMerchantInfo } from "@/lib/merchant-info";
 
 export const metadata: Metadata = {
   title: "Kontakt i lokacije",
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const params = await searchParams;
+  const merchant = getMerchantInfo();
 
   return (
     <PageShell>
@@ -32,6 +34,13 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B] md:text-base">
             Za pitanja o porudžbini, dostupnosti proizvoda ili savet farmaceuta, pošaljite nam poruku ili nas posetite u jednoj od apoteka.
           </p>
+          <div className="mt-6 grid max-w-3xl gap-2 border border-[#ECE6DD] bg-[#FDFCF8] p-5 text-sm text-[#586173] sm:grid-cols-2">
+            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6F8F72] sm:col-span-2">Podaci o firmi</h2>
+            <p><strong className="text-[#1F2A44]">Naziv:</strong> {merchant.legalName}</p>
+            <p><strong className="text-[#1F2A44]">Matični broj:</strong> {merchant.registrationNumber}</p>
+            <p><strong className="text-[#1F2A44]">PIB:</strong> {merchant.pib}</p>
+            <p><strong className="text-[#1F2A44]">Email:</strong> <a className="underline" href={`mailto:${merchant.email}`}>{merchant.email}</a></p>
+          </div>
 
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
             {locations.map((location) => (

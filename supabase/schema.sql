@@ -200,6 +200,7 @@ create table if not exists payment_transactions (
   order_id uuid not null references orders(id) on delete cascade,
   provider text not null default 'payspot',
   provider_order_id text not null,
+  payment_type text not null default 'card',
   transaction_id text,
   shop_id text,
   terminal_id text,
@@ -221,6 +222,7 @@ create table if not exists payment_transactions (
 
 alter table payment_transactions
   alter column amount type numeric(12,2) using amount::numeric;
+alter table payment_transactions add column if not exists payment_type text not null default 'card';
 
 create table if not exists sync_logs (
   id uuid primary key default gen_random_uuid(),
@@ -352,6 +354,12 @@ begin
 
   if not exists (select 1 from pg_constraint where conname = 'payment_transactions_amount_non_negative') then
     alter table payment_transactions add constraint payment_transactions_amount_non_negative check (amount >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'payment_transactions_payment_type_allowed') then
+    alter table payment_transactions add constraint payment_transactions_payment_type_allowed check (
+      payment_type in ('card', 'ips', 'emoney')
+    );
   end if;
 
   if not exists (select 1 from pg_constraint where conname = 'sync_logs_status_allowed') then

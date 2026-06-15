@@ -1,4 +1,6 @@
 import { LegalPage } from "@/components/legal-page";
+import Link from "next/link";
+import { getMerchantInfo } from "@/lib/merchant-info";
 
 export const metadata = {
   title: "Reklamacije i povraćaj | Kalitea plus",
@@ -9,6 +11,7 @@ export const metadata = {
 };
 
 export default function ReturnsPage() {
+  const merchant = getMerchantInfo();
   return (
     <LegalPage
       eyebrow="Podrska"
@@ -40,7 +43,7 @@ export default function ReturnsPage() {
           title: "Odustanak od kupovine",
           paragraphs: [
             "Kupac može podneti izjavu o odustanku u skladu sa važećim propisima, uz uvažavanje zakonskih izuzetaka za robu koja zbog svoje prirode, zdravlja ili higijenskih razloga nije podobna za vraćanje.",
-            "Obrazac za odustanak dostupan je na posebnoj stranici sajta i moze se poslati na kontakt email trgovca.",
+            <>Preuzmite <Link href="/obrazac-za-odustanak" className="font-medium text-[#1F2A44] underline">obrazac za odustanak</Link> i pošaljite ga na <a href={`mailto:${merchant.email}`} className="font-medium text-[#1F2A44] underline">{merchant.email}</a>.</>,
           ],
         },
         {

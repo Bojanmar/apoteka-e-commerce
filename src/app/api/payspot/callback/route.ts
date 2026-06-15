@@ -2,8 +2,10 @@ import { sendPaymentConfirmationEmails } from "@/lib/order-email";
 import { getOrderWithItemsByPayspotOrderId } from "@/lib/orders";
 import {
   formatPayspotAmount,
+  getPayspotCallbackPaymentType,
+  isPayspotPaymentSuccessful,
   normalizePayspotCallback,
-  verifyPayspotCardCallback,
+  verifyPayspotCallback,
 } from "@/lib/payspot";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -34,9 +36,10 @@ export async function POST(request: Request) {
   }
 
   const callback = normalizePayspotCallback(raw);
-  const isHashValid = verifyPayspotCardCallback(callback);
+  const paymentType = getPayspotCallbackPaymentType(callback);
+  const isHashValid = verifyPayspotCallback(callback);
 
-  if (!isHashValid) {
+  if (!paymentType || !isHashValid) {
     console.warn("Rejected Payspot callback with invalid hash", { orderID: callback.orderID });
     return Response.json({ success: false }, { status: 401 });
   }
@@ -63,7 +66,7 @@ export async function POST(request: Request) {
     return Response.json({ success: false }, { status: 400 });
   }
 
-  const isSuccessful = callback.result === "000";
+  const isSuccessful = isPayspotPaymentSuccessful(callback, paymentType);
   if (data.order.status === "paid" && !isSuccessful) {
     return Response.json({ success: true });
   }
@@ -75,6 +78,7 @@ export async function POST(request: Request) {
         order_id: data.order.id,
         provider: "payspot",
         provider_order_id: callback.orderID,
+        payment_type: paymentType,
         transaction_id: callback.transactionID ?? null,
         shop_id: callback.shopID ?? null,
         terminal_id: callback.terminalID ?? process.env.PAYSPOT_TERMINAL_ID?.trim() ?? null,
@@ -117,6 +121,7 @@ export async function POST(request: Request) {
     if (claimed) {
       try {
         await sendPaymentConfirmationEmails(data.emailOrder, {
+          paymentType,
           transactionId: callback.transactionID ?? "-",
           authorizationNumber: callback.authNumber ?? "-",
           transactionDate: callback.transactionDate ?? new Date().toISOString(),

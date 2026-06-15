@@ -116,15 +116,15 @@ export function CheckoutForm({ error }: { error?: string }) {
             defaultChecked
           />
           <PaymentOption
-            label="Kartično plaćanje"
+            label="Online plaćanje"
             description={
               payspotEnabled
-                ? "Nakon potvrde porudžbine bićete preusmereni na PaySpot za sigurnu uplatu."
-                : "Plaćanje karticom će biti dostupno nakon PaySpot integracije."
+                ? "Kartica, IPS Skeniraj, Apple Pay ili Google Pay. Plaćanje se završava na sigurnoj stranici banke ili u aplikaciji mobilnog bankarstva."
+                : "Online plaćanje biće dostupno nakon aktivacije."
             }
             value="kartica"
             icon={CreditCard}
-            badge={payspotEnabled ? "PaySpot" : "Uskoro"}
+            badge={payspotEnabled ? "Kartica / IPS" : "Uskoro"}
             disabled={!payspotEnabled}
           />
         </div>

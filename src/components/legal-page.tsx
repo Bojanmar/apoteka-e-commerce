@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 type LegalSection = {
   title: string;
-  paragraphs: string[];
+  paragraphs: ReactNode[];
 };
 
 export function LegalPage({
@@ -12,12 +12,14 @@ export function LegalPage({
   intro,
   action,
   sections,
+  showMedicalDisclaimer = true,
 }: {
   eyebrow: string;
   title: string;
   intro: string;
   action?: ReactNode;
   sections: LegalSection[];
+  showMedicalDisclaimer?: boolean;
 }) {
   return (
     <PageShell>
@@ -33,18 +35,20 @@ export function LegalPage({
               <article key={section.title} className="px-4 py-6 md:px-6">
                 <h2 className="text-xl font-medium tracking-[-0.03em] text-[#1F2A44]">{section.title}</h2>
                 <div className="mt-4 grid gap-3 text-sm leading-7 text-[#6D665B]">
-                  {section.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
+                  {section.paragraphs.map((paragraph, index) => (
+                    <p key={`${section.title}-${index}`}>{paragraph}</p>
                   ))}
                 </div>
               </article>
             ))}
           </div>
 
-          <p className="mt-6 text-xs leading-6 text-[#7A746B]">
-            Informacije na sajtu nisu zamena za savet lekara ili farmaceuta. Za pitanja o terapiji, kontraindikacijama i
-            pravilnoj upotrebi proizvoda obratite se farmaceutu ili lekaru.
-          </p>
+          {showMedicalDisclaimer ? (
+            <p className="mt-6 text-xs leading-6 text-[#7A746B]">
+              Informacije na sajtu nisu zamena za savet lekara ili farmaceuta. Za pitanja o terapiji, kontraindikacijama i
+              pravilnoj upotrebi proizvoda obratite se farmaceutu ili lekaru.
+            </p>
+          ) : null}
         </div>
       </section>
     </PageShell>

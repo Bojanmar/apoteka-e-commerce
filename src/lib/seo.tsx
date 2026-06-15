@@ -1,8 +1,8 @@
 export const siteConfig = {
-  name: "Apoteka Kalitea",
-  title: "Apoteka Online Srbija - Lekovi i Suplementi | Apoteka Kalitea",
+  name: "Apoteka Kalitea Plus",
+  title: "Apoteka Online Srbija - Lekovi i Suplementi | Apoteka Kalitea Plus",
   description:
-    "Online apoteka Kalitea za vitamine, suplemente, dermokozmetiku, negu, proizvode za mame i bebe i sigurnu porudžbinu uz podršku farmaceuta.",
+    "Online apoteka Kalitea Plus za vitamine, suplemente, dermokozmetiku, negu, proizvode za mame i bebe i sigurnu porudžbinu uz podršku farmaceuta.",
   url: getSiteUrl(),
   phone: "+381 23 815 105",
   email: "apotekaronline@gmail.com",

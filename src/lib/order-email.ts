@@ -25,6 +25,7 @@ export type OrderEmailData = {
 };
 
 export type PaymentConfirmationData = {
+  paymentType: "card" | "ips";
   transactionId: string;
   authorizationNumber: string;
   transactionDate: string;
@@ -40,7 +41,7 @@ const formatter = new Intl.NumberFormat("sr-RS", {
 
 const DEFAULT_SMTP_HOST = "smtp.gmail.com";
 const DEFAULT_SMTP_PORT = 465;
-const DEFAULT_SENDER_NAME = "Apoteka Kalitea";
+const DEFAULT_SENDER_NAME = "Apoteka Kalitea Plus";
 
 export function isOrderEmailConfigured() {
   return Boolean(getSmtpConfig());
@@ -238,7 +239,9 @@ function renderPaymentConfirmationText(order: OrderEmailData, payment: PaymentCo
   return [
     `Postovani/a ${order.customerName},`,
     "",
-    "Transakcija je uspešna. Račun vaše platne kartice je zadužen.",
+    payment.paymentType === "ips"
+      ? "IPS plaćanje je uspešno izvršeno."
+      : "Transakcija je uspešna. Račun vaše platne kartice je zadužen.",
     "",
     `Broj porudžbine: ${order.id}`,
     `ID transakcije: ${payment.transactionId}`,
@@ -287,7 +290,7 @@ function renderPharmacyHtml(order: OrderEmailData) {
 function renderPaymentConfirmationHtml(order: OrderEmailData, payment: PaymentConfirmationData) {
   const transactionDetails = `
     <div style="margin:0 0 20px;padding:14px;border:1px solid #ece6dd;background:#fbf8f4;">
-      <strong>Transakcija je uspešna. Račun vaše platne kartice je zadužen.</strong><br>
+      <strong>${payment.paymentType === "ips" ? "IPS plaćanje je uspešno izvršeno." : "Transakcija je uspešna. Račun vaše platne kartice je zadužen."}</strong><br>
       Broj porudžbine: ${escapeHtml(order.id)}<br>
       ID transakcije: ${escapeHtml(payment.transactionId)}<br>
       Vreme transakcije: ${escapeHtml(payment.transactionDate)}<br>
@@ -384,7 +387,7 @@ function paymentText(paymentMethod: OrderEmailData["paymentMethod"]) {
 }
 
 function paymentLabel(paymentMethod: OrderEmailData["paymentMethod"]) {
-  return paymentMethod === "kartica" ? "Kartično plaćanje" : "Plaćanje pouzećem";
+  return paymentMethod === "kartica" ? "Online plaćanje" : "Plaćanje pouzećem";
 }
 
 function formatPrice(value: number) {

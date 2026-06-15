@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       title: product.name,
       description,
       url: `/proizvodi/${product.slug}`,
-      images: product.image ? [{ url: absoluteUrl(product.image), alt: product.name }] : [{ url: "/logo-transparent.png", alt: "Apoteka Kalitea" }],
+      images: product.image ? [{ url: absoluteUrl(product.image), alt: product.name }] : [{ url: "/logo-transparent.png", alt: "Apoteka Kalitea Plus" }],
     },
     twitter: {
       card: "summary_large_image",

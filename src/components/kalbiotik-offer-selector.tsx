@@ -32,24 +32,24 @@ const options: OfferOption[] = [
     capsules: 10,
     packs: 1,
     total: 590,
-    bullets: ["1 pakovanje Kalbiotik SB 10 kapsula", "Praktican izbor za probu"],
+    bullets: ["1 pakovanje Kalbiotik SB 10 kapsula", "Praktičan izbor za probu"],
   },
   {
     id: "3-packs",
-    label: "Mesecna terapija",
+    label: "Mesečna terapija",
     capsules: 30,
     packs: 3,
     total: 1590,
-    badge: "Najcesci izbor",
-    bullets: ["3 pakovanja Kalbiotik SB 10 kapsula", "Rutina za 30 dana", "Usteda 180 RSD"],
+    badge: "Najčešći izbor",
+    bullets: ["3 pakovanja Kalbiotik SB 10 kapsula", "Rutina za 30 dana", "Ušteda 180 RSD"],
   },
   {
     id: "6-packs",
-    label: "Sest pakovanja",
+    label: "Šest pakovanja",
     capsules: 60,
     packs: 6,
     total: 2790,
-    bullets: ["6 pakovanja Kalbiotik SB 10 kapsula", "Plan za 60 dana", "Usteda 750 RSD"],
+    bullets: ["6 pakovanja Kalbiotik SB 10 kapsula", "Plan za 60 dana", "Ušteda 750 RSD"],
   },
 ];
 
@@ -161,18 +161,28 @@ export function KalbiotikOfferSelector({ product, className }: { product: Kalbio
       </div>
 
       <div className="mt-4 grid gap-4 bg-[#FDFCF8] p-4 ring-1 ring-[#E2D8C9] md:grid-cols-[1fr_auto] md:items-center">
-        <p className="text-sm leading-6 text-[#5F5A52]">
-          Izabrano: <span className="font-medium text-[#1F2A44]">{selected.label}</span>, {formatter.format(total)} RSD,
-          {` ${formatter.format(pricePerCapsule)} RSD po kapsuli`}.
-        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#5F5A52]">
+          <span>
+            Izabrano: <strong className="font-medium text-[#1F2A44]">{selected.label}</strong>
+          </span>
+          <span className="border-l border-[#D8D1C6] pl-5">
+            <strong className="font-medium text-[#1F2A44]">{selected.capsules}</strong> kapsula
+          </span>
+          <span className="border-l border-[#D8D1C6] pl-5">
+            <strong className="font-medium text-[#1F2A44]">{formatter.format(pricePerCapsule)} RSD</strong> po kapsuli
+          </span>
+          <span className="border-l border-[#D8D1C6] pl-5">
+            Ukupno: <strong className="font-medium text-[#1F2A44]">{formatter.format(total)} RSD</strong>
+          </span>
+        </div>
         <button
           type="button"
           onClick={buySelected}
           disabled={!product.available}
-          className="inline-flex h-13 w-full items-center justify-center gap-3 bg-[#1F1F1F] px-6 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#2C3446] disabled:cursor-not-allowed disabled:opacity-55 md:h-14 md:w-[230px] md:text-[13px]"
+          className="inline-flex h-13 w-full items-center justify-center gap-3 whitespace-nowrap bg-[#1F1F1F] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#2C3446] disabled:cursor-not-allowed disabled:opacity-55 md:h-14 md:w-[260px] md:px-6 md:text-[12px]"
         >
           <ShoppingCart className="h-5 w-5" />
-          Kupi Kalbiotik
+          Kupi Kalbiotik SB
         </button>
       </div>
 

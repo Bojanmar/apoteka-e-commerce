@@ -37,10 +37,24 @@ export default function PrivacyPage() {
           ],
         },
         {
+          title: "Pravni osnov i rok čuvanja",
+          paragraphs: [
+            "Podaci potrebni za obradu porudžbine obrađuju se radi izvršenja ugovora, ispunjavanja zakonskih obaveza trgovca i zaštite legitimnih interesa u vezi sa sigurnošću i rešavanjem zahteva kupaca.",
+            "Podaci se čuvaju samo koliko je potrebno za navedene svrhe i u rokovima propisanim računovodstvenim, poreskim i drugim važećim propisima.",
+          ],
+        },
+        {
           title: "Podaci kartice i treca lica",
           paragraphs: [
             "Podaci platne kartice unose se na zaštićenoj stranici pružaoca platnih usluga i nisu dostupni niti se čuvaju u sistemu trgovca.",
             "Podaci kupca mogu biti prosleđeni samo partnerima potrebnim za plaćanje, obradu i dostavu porudžbine, kao i nadležnim organima kada postoji zakonska obaveza.",
+          ],
+        },
+        {
+          title: "Prava lica na koje se podaci odnose",
+          paragraphs: [
+            "Kupac može zatražiti pristup, ispravku, brisanje ili ograničenje obrade podataka, kao i uložiti prigovor kada su za to ispunjeni zakonski uslovi.",
+            "Zahtev se može poslati na kontakt email trgovca. Kupac takođe ima pravo da se obrati Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.",
           ],
         },
       ]}

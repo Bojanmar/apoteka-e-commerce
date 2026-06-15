@@ -90,7 +90,7 @@ export async function getPaymentTransaction(orderId: string) {
   const { data, error } = await supabase
     .from("payment_transactions")
     .select(
-      "transaction_id, shop_id, terminal_id, authorization_number, amount, currency, result, transaction_status, transaction_date, masked_pan, card_brand"
+      "payment_type, transaction_id, shop_id, terminal_id, authorization_number, amount, currency, result, transaction_status, transaction_date, masked_pan, card_brand"
     )
     .eq("order_id", orderId)
     .eq("provider", "payspot")

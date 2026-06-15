@@ -10,4 +10,5 @@ phoebis doc/
 wp_old/
 docs/
 *.tsbuildinfo
+*.heic
 .~lock.*#

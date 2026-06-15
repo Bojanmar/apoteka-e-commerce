@@ -84,9 +84,6 @@ function HeroSection() {
             Kalbiotik SB za dane
             <span className="block text-[#1F2A44]">kada stomaku treba rutina.</span>
           </h1>
-          <p className="mt-4 max-w-[590px] text-sm leading-6 text-[#6D665B]">
-            Probiotska kultura i inulin u jasnom izboru paketa, uz podršku Kalitea farmaceuta i sigurnu online porudžbinu.
-          </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               href="/kalbiotik-probiotik"

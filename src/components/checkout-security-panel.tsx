@@ -11,7 +11,7 @@ export function CheckoutSecurityPanel() {
         <div>
           <p className="text-[12px] font-semibold text-[#1F2A44]">Sigurna kupovina</p>
           <p className="mt-1 text-[11px] leading-5 text-[#7A746B]">
-            Kartični podaci unose se isključivo na zaštićenoj PaySpot stranici.
+            Kartični podaci unose se na zaštićenoj stranici banke. IPS plaćanje potvrđujete u aplikaciji mobilnog bankarstva.
           </p>
         </div>
       </div>

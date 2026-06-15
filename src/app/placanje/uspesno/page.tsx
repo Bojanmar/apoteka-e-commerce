@@ -1,7 +1,7 @@
 import { PaymentResultPage } from "@/components/payment-result-page";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ishod kartičnog plaćanja", robots: { index: false, follow: false } };
+export const metadata = { title: "Ishod online plaćanja", robots: { index: false, follow: false } };
 
 export default async function PaymentSuccessPage({ searchParams }: { searchParams: Promise<{ order?: string; token?: string }> }) {
   const { order, token } = await searchParams;

@@ -47,9 +47,9 @@ export default async function PayspotSubmitPage({
             className="mx-auto h-12 w-auto"
           />
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6F8F72]">Sigurno plaćanje</p>
-          <h1 className="mt-4 text-3xl font-light tracking-[-0.05em] text-[#1F2A44]">Preusmeravamo vas na Payspot.</h1>
+          <h1 className="mt-4 text-3xl font-light tracking-[-0.05em] text-[#1F2A44]">Preusmeravamo vas na sigurno plaćanje.</h1>
           <p className="mt-4 text-sm leading-7 text-[#6D665B]">
-            Podatke platne kartice unosite isključivo na zaštićenoj PaySpot stranici. Ti podaci nisu dostupni našem sistemu.
+            Izaberite karticu, IPS Skeniraj ili dostupni digitalni novčanik. Kartično plaćanje završava se na zaštićenoj stranici banke, a IPS u aplikaciji mobilnog bankarstva.
           </p>
           <PaymentBrandLogos showSecurity className="mt-6 justify-center" />
 
@@ -62,7 +62,7 @@ export default async function PayspotSubmitPage({
               type="submit"
               className="inline-flex h-12 w-full cursor-pointer items-center justify-center bg-[#1F2A44] px-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white"
             >
-              Nastavi na Payspot
+              Nastavi na plaćanje
             </button>
             <PayspotAutoSubmit formId="payspot-submit" />
           </form>

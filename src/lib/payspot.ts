@@ -14,12 +14,16 @@ export type PayspotCallbackData = {
   transactionID?: string;
   result: string;
   transactionDate?: string;
+  paySpotOrderID?: string;
+  rnd?: string;
   hash: string;
   maskedPan?: string;
   expiryDate?: string;
   cardBrand?: string;
   terminalID?: string;
 };
+
+export type PayspotPaymentType = "card" | "ips";
 
 export function isPayspotConfigured() {
   return Boolean(
@@ -73,11 +77,21 @@ export function getPayspotSubmitFields(order: {
   };
 }
 
-export function verifyPayspotCardCallback(data: PayspotCallbackData) {
-  const secret = process.env.PAYSPOT_CALLBACK_SECRET?.trim();
-  if (!secret || !data.hash || !data.orderID || !data.shopID || !data.amount || !data.result) return false;
+export function getPayspotCallbackPaymentType(data: PayspotCallbackData): PayspotPaymentType | null {
+  if (data.paySpotOrderID && data.rnd) return "ips";
+  if (data.shopID) return "card";
+  return null;
+}
 
-  const expected = createPayspotHash([data.orderID, data.shopID, data.amount, data.result, secret]);
+export function verifyPayspotCallback(data: PayspotCallbackData) {
+  const secret = process.env.PAYSPOT_CALLBACK_SECRET?.trim();
+  const paymentType = getPayspotCallbackPaymentType(data);
+  if (!secret || !paymentType || !data.hash || !data.orderID || !data.amount || !data.result) return false;
+
+  const expected =
+    paymentType === "ips"
+      ? createPayspotHash([data.rnd!, data.paySpotOrderID!, data.orderID, secret])
+      : createPayspotHash([data.orderID, data.shopID!, data.amount, data.result, secret]);
   const expectedBuffer = Buffer.from(expected);
   const receivedBuffer = Buffer.from(data.hash);
 
@@ -94,12 +108,18 @@ export function normalizePayspotCallback(input: Record<string, unknown>): Payspo
     transactionID: optionalString(input.transactionID ?? input.transactionId),
     result: stringValue(input.result),
     transactionDate: optionalString(input.transactionDate),
+    paySpotOrderID: optionalString(input.paySpotOrderID ?? input.payspotOrderID ?? input.paySpotOrderId),
+    rnd: optionalString(input.rnd),
     hash: stringValue(input.hash),
     maskedPan: optionalString(input.maskedPan),
     expiryDate: optionalString(input.expiryDate),
     cardBrand: optionalString(input.cardBrand),
     terminalID: optionalString(input.terminalID ?? input.terminalId),
   };
+}
+
+export function isPayspotPaymentSuccessful(data: PayspotCallbackData, paymentType: PayspotPaymentType) {
+  return paymentType === "ips" ? data.result === "00" : data.result === "000" || data.result === "00";
 }
 
 export function formatPayspotAmount(value: number | string) {

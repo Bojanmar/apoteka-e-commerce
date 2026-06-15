@@ -17,7 +17,7 @@ export default function DeliveryPaymentPage() {
     <LegalPage
       eyebrow="Dostava"
       title="Dostava i plaćanje"
-      intro="Dostupno je plaćanje pouzećem i sigurno kartično plaćanje putem PaySpota."
+      intro="Dostupno je plaćanje pouzećem i online plaćanje karticom, metodom IPS Skeniraj ili dostupnim digitalnim novčanikom."
       action={<PaymentBrandLogos showSecurity />}
       sections={[
         {
@@ -36,9 +36,10 @@ export default function DeliveryPaymentPage() {
           ],
         },
         {
-          title: "Kartično plaćanje",
+          title: "Online plaćanje",
           paragraphs: [
-            "Kartično plaćanje se obavlja preusmeravanjem na zaštićenu PaySpot stranicu. Podaci platne kartice nisu dostupni našem sistemu.",
+            "Kartično plaćanje obrađuju PaySpot i Raiffeisen banka. Kartični podaci unose se na zaštićenoj stranici banke i nisu dostupni našem sistemu.",
+            "IPS Skeniraj plaćanje vrši se skeniranjem IPS QR koda i potvrdom u aplikaciji mobilnog bankarstva.",
             "Sva plaćanja se izvršavaju u dinarima (RSD). Nakon uspešnog plaćanja kupac dobija potvrdu na sajtu i email adresu.",
           ],
         },

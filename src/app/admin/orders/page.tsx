@@ -60,6 +60,7 @@ type OrderRow = {
 
 type PaymentRow = {
   order_id: string;
+  payment_type: string | null;
   transaction_id: string | null;
   authorization_number: string | null;
   result: string;
@@ -117,7 +118,7 @@ async function getOrders(filters: { q: string; status: string; payment: string }
     ordersQuery,
     supabase
       .from("payment_transactions")
-      .select("order_id, transaction_id, authorization_number, result, transaction_date, masked_pan, card_brand"),
+      .select("order_id, payment_type, transaction_id, authorization_number, result, transaction_date, masked_pan, card_brand"),
     supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "paid"),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "payment_pending"),
@@ -161,9 +162,9 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OrderStatCard label="Ukupno porudžbina" value={stats.total} href="/admin/orders" />
-        <OrderStatCard label="Plaćene karticom" value={stats.paid} href="/admin/orders?status=paid" tone="success" />
+        <OrderStatCard label="Online plaćene" value={stats.paid} href="/admin/orders?status=paid" tone="success" />
         <OrderStatCard label="Nisu plaćene" value={stats.unpaid} href="/admin/orders?status=unpaid" tone="danger" />
-        <OrderStatCard label="Čekaju kartično plaćanje" value={stats.pending} href="/admin/orders?status=payment_pending" tone="warning" />
+        <OrderStatCard label="Čekaju online plaćanje" value={stats.pending} href="/admin/orders?status=payment_pending" tone="warning" />
       </div>
 
       <div className="mt-6 border border-[#ECE6DD] bg-[#FDFCF8] p-4">
@@ -186,7 +187,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           <FilterLabel label="Način plaćanja">
             <select name="payment" defaultValue={filters.payment} className="h-11 w-full border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
               <option value="all">Svi načini</option>
-              <option value="kartica">Kartica</option>
+              <option value="kartica">Online plaćanje</option>
               <option value="pouzecem">Pouzećem</option>
             </select>
           </FilterLabel>
@@ -229,11 +230,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   {order.note ? <p className="mt-1 text-[#7A746B]">Napomena: {order.note}</p> : null}
                 </td>
                 <td className="px-4 py-4 text-xs text-[#6D665B]">
-                  <p>{order.payment_method === "kartica" ? "Kartica" : "Pouzećem"}</p>
+                  <p>{order.payment_method === "kartica" ? "Online plaćanje" : "Pouzećem"}</p>
                   <p>Dostava: {order.delivery_price} RSD</p>
                   {payments.get(order.id) ? (
                     <>
-                      <p className="mt-2 break-all">Transakcija: {payments.get(order.id)?.transaction_id || "-"}</p>
+                      <p className="mt-2">Metod: {payments.get(order.id)?.payment_type === "ips" ? "IPS Skeniraj" : "Kartica"}</p>
+                      <p className="break-all">Transakcija: {payments.get(order.id)?.transaction_id || "-"}</p>
                       <p>Autorizacija: {payments.get(order.id)?.authorization_number || "-"}</p>
                       <p>Rezultat: {payments.get(order.id)?.result}</p>
                       <p>{[payments.get(order.id)?.card_brand, payments.get(order.id)?.masked_pan].filter(Boolean).join(" ")}</p>
