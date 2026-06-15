@@ -46,6 +46,8 @@ export function AdminProductEditDrawer({
   const activeCategory = metadata?.featured_section || "";
   const [imageUrl, setImageUrl] = useState(metadata?.custom_image_url ?? "");
   const [imageQuery, setImageQuery] = useState("");
+  const [useWebshopPriceOverride, setUseWebshopPriceOverride] = useState(metadata?.webshop_price !== null && metadata?.webshop_price !== undefined);
+  const [webshopPrice, setWebshopPrice] = useState(metadata?.webshop_price ? String(metadata.webshop_price) : "");
   const [salePrice, setSalePrice] = useState(metadata?.sale_price ? String(metadata.sale_price) : "");
   const filteredImages = useMemo(() => {
     const query = imageQuery.trim().toLowerCase();
@@ -64,10 +66,13 @@ export function AdminProductEditDrawer({
       .slice(0, 60);
   }, [imageQuery, oldSiteImages]);
   const displayedImages = filteredImages.length ? filteredImages : oldSiteImages.slice(0, 60);
+  const numericWebshopPrice = Number(webshopPrice.replace(",", "."));
+  const regularWebshopPrice =
+    useWebshopPriceOverride && Number.isFinite(numericWebshopPrice) && numericWebshopPrice > 0 ? numericWebshopPrice : product.price;
   const numericSalePrice = Number(salePrice.replace(",", "."));
   const saleSavings =
-    Number.isFinite(numericSalePrice) && numericSalePrice > 0 && numericSalePrice < product.price
-      ? product.price - numericSalePrice
+    Number.isFinite(numericSalePrice) && numericSalePrice > 0 && numericSalePrice < regularWebshopPrice
+      ? regularWebshopPrice - numericSalePrice
       : 0;
 
   return (
@@ -94,14 +99,9 @@ export function AdminProductEditDrawer({
           <input type="hidden" name="visibilityMode" value="webshop" />
 
           <div className="grid min-w-0 gap-4">
-            <div className="grid min-w-0 gap-4 md:grid-cols-2">
-              <Field label="Naziv za webshop">
-                <input name="customTitle" defaultValue={metadata?.custom_title ?? ""} placeholder={product.name} className="admin-input" />
-              </Field>
-              <Field label="Bedz / oznaka">
-                <input name="badge" defaultValue={metadata?.badge ?? ""} placeholder="npr. -15%" className="admin-input" />
-              </Field>
-            </div>
+            <Field label="Naziv za webshop">
+              <input name="customTitle" defaultValue={metadata?.custom_title ?? ""} placeholder={product.name} className="admin-input" />
+            </Field>
 
             <Field label="Opis za webshop">
               <textarea
@@ -183,6 +183,30 @@ export function AdminProductEditDrawer({
                   <p className="mt-1 text-lg">{priceFormatter.format(product.price)} RSD</p>
                 </div>
                 <div className="grid min-w-0 gap-3">
+                  <label className="flex items-start gap-2 border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-3 text-sm text-[#1F2A44]">
+                    <input
+                      name="useWebshopPriceOverride"
+                      type="checkbox"
+                      checked={useWebshopPriceOverride}
+                      onChange={(event) => setUseWebshopPriceOverride(event.target.checked)}
+                    />
+                    <span>
+                      Koristi ručnu webshop cenu
+                      <span className="mt-1 block text-xs leading-5 text-[#6D665B]">
+                        Isključite ovo pravilo da webshop odmah ponovo koristi aktuelnu Phabis cenu.
+                      </span>
+                    </span>
+                  </label>
+                  <Field label="Ručna webshop cena">
+                    <input
+                      name="webshopPrice"
+                      value={webshopPrice}
+                      onChange={(event) => setWebshopPrice(event.target.value)}
+                      placeholder={`Phabis cena: ${product.price}`}
+                      disabled={!useWebshopPriceOverride}
+                      className="admin-input"
+                    />
+                  </Field>
                   <Field label="Webshop akcijska cena">
                     <input
                       name="salePrice"
@@ -198,7 +222,7 @@ export function AdminProductEditDrawer({
                   </div>
                   <label className="flex items-center gap-2 text-sm text-[#1F2A44]">
                     <input name="isOnSale" type="checkbox" defaultChecked={metadata?.is_on_sale} />
-                    Akcija uključena
+                    Akcija uključena (oznaka se računa automatski)
                   </label>
                 </div>
               </div>

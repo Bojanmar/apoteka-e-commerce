@@ -221,6 +221,10 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <td className="px-4 py-4 text-sm text-[#1F2A44]">
                   <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">Phabis cena</p>
                   <p className="mt-1 text-base">{formatter.format(product.price)} RSD</p>
+                  <p className="mt-1 text-xs text-[#6D665B]">
+                    Webshop cena: {formatter.format(product.metadata?.webshop_price ?? product.price)} RSD{" "}
+                    ({product.metadata?.webshop_price !== null && product.metadata?.webshop_price !== undefined ? "ručni override" : "iz Phabisa"})
+                  </p>
                   {product.unit_price ? <p className="mt-1 text-xs text-[#6D665B]">{product.unit_price}</p> : null}
                   <p className="mt-1 text-xs text-[#6D665B]">Stanje: {product.stock}</p>
                   <p className="mt-1 text-xs text-[#6D665B]">{product.is_active ? "Aktivan" : "Neaktivan"}</p>

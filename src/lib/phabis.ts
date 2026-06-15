@@ -114,9 +114,9 @@ type ExistingProductSnapshot = {
 
 type LeafletMetadataUpsertRow = {
   product_id: string;
-  badge: string;
   is_on_sale: boolean;
   sale_price: number;
+  sale_source: "phabis";
   sale_start_date: string | null;
   sale_end_date: string | null;
   updated_at: string;
@@ -746,6 +746,19 @@ async function upsertLeaflets(leaflets: PhabisLeaflet[], config = getPhabisConfi
   if (productsError) throw productsError;
 
   const productUuidByPhabisId = new Map((products ?? []).map((row) => [String(row.phabis_id), String(row.id)]));
+  const productIds = Array.from(productUuidByPhabisId.values());
+  if (!productIds.length) return 0;
+
+  const { data: metadata, error: metadataError } = await supabase
+    .from("product_ecommerce_metadata")
+    .select("product_id, sale_source")
+    .in("product_id", productIds);
+
+  if (metadataError) throw metadataError;
+
+  const manuallyManagedProductIds = new Set(
+    (metadata ?? []).filter((row) => row.sale_source === "manual").map((row) => String(row.product_id))
+  );
   const latestByProductId = new Map<string, PhabisLeaflet>();
 
   for (const leaflet of filtered) {
@@ -755,13 +768,13 @@ async function upsertLeaflets(leaflets: PhabisLeaflet[], config = getPhabisConfi
   const metadataRows = Array.from(latestByProductId.entries())
     .map<LeafletMetadataUpsertRow | null>(([phabisId, leaflet]) => {
       const productId = productUuidByPhabisId.get(phabisId);
-      if (!productId || !leaflet.Price) return null;
+      if (!productId || !leaflet.Price || manuallyManagedProductIds.has(productId)) return null;
 
       return {
         product_id: productId,
-        badge: normalizeText(leaflet.LeafletType || leaflet.LeafletName) || "Akcija",
         is_on_sale: true,
         sale_price: leaflet.Price,
+        sale_source: "phabis",
         sale_start_date: leaflet.LeafletDateFrom ?? null,
         sale_end_date: leaflet.LeafletDateTo ?? null,
         updated_at: new Date().toISOString(),

@@ -42,8 +42,10 @@ type MetadataRow = {
   featured_section: string | null;
   sort_order: number | null;
   is_hidden: boolean;
+  webshop_price: number | null;
   is_on_sale: boolean;
   sale_price: number | null;
+  sale_source: string | null;
   sale_start_date: string | null;
   sale_end_date: string | null;
 };
@@ -93,8 +95,10 @@ type AdminProductJoinedRow = ProductRow & {
   featured_section: string | null;
   sort_order: number | null;
   is_hidden: boolean | null;
+  webshop_price: number | null;
   is_on_sale: boolean | null;
   sale_price: number | null;
+  sale_source: string | null;
   sale_start_date: string | null;
   sale_end_date: string | null;
 };
@@ -122,7 +126,7 @@ function isCatalogSystemCategory(value: string | null | undefined) {
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
   const salePrice = Number(metadata?.sale_price ?? 0);
-  const regularPrice = row.id === KALBIOTIK_PRODUCT_ID ? 590 : Number(row.price);
+  const regularPrice = row.id === KALBIOTIK_PRODUCT_ID ? 590 : Number(metadata?.webshop_price ?? row.price);
   const hasSale = isSaleActive(metadata) && salePrice < regularPrice;
   const title = metadata?.custom_title || row.name;
   const category =
@@ -143,7 +147,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     price,
     unitPrice: row.unit_price || undefined,
     oldPrice: hasSale ? regularPrice : undefined,
-    discount: metadata?.badge || (saleSavings > 0 ? `Ušteda ${Math.round(saleSavings)} RSD` : undefined),
+    discount: saleSavings > 0 ? `Ušteda ${Math.round(saleSavings)} RSD` : undefined,
     available: row.is_active && row.stock > 0,
     imageTone: "from-emerald-50 to-teal-100",
     image: metadata?.custom_image_url || row.image_url || undefined,
@@ -280,8 +284,10 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
           featured_section: row.featured_section,
           sort_order: row.sort_order,
           is_hidden: Boolean(row.is_hidden),
+          webshop_price: row.webshop_price,
           is_on_sale: Boolean(row.is_on_sale),
           sale_price: row.sale_price,
+          sale_source: row.sale_source,
           sale_start_date: row.sale_start_date,
           sale_end_date: row.sale_end_date,
         }
@@ -339,8 +345,10 @@ export async function getAdminProductsResult(options?: AdminProductsQuery): Prom
             m.featured_section,
             m.sort_order,
             m.is_hidden,
+            m.webshop_price,
             m.is_on_sale,
             m.sale_price,
+            m.sale_source,
             m.sale_start_date,
             m.sale_end_date
           from products p
@@ -502,8 +510,10 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
           m.featured_section,
           m.sort_order,
           m.is_hidden,
+          m.webshop_price,
           m.is_on_sale,
           m.sale_price,
+          m.sale_source,
           m.sale_start_date,
           m.sale_end_date
         from products p
@@ -511,7 +521,7 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
         where
           (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
-          and p.price > 0
+          and coalesce(m.webshop_price, p.price) > 0
           and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
@@ -529,8 +539,8 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
     fetchSupabaseTable<ProductRow>(
       "products",
       activeSource === "wordpress"
-        ? "select=*&source=eq.wordpress&is_active=eq.true&price=gt.0&order=name.asc"
-        : "select=*&source=eq.phabis&is_active=eq.true&price=gt.0&phabis_article_type_code=eq.2858&order=name.asc"
+        ? "select=*&source=eq.wordpress&is_active=eq.true&order=name.asc"
+        : "select=*&source=eq.phabis&is_active=eq.true&phabis_article_type_code=eq.2858&order=name.asc"
     ),
     fetchSupabaseTable<MetadataRow>("product_ecommerce_metadata", "select=*"),
   ]);
@@ -550,7 +560,7 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
     .filter((product) => {
       const matchesSource = product.source === activeSource;
       const isSellableSource = activeSource === "wordpress" || product.phabis_article_type_code === 2858;
-      return matchesSource && product.is_active && product.price > 0 && isSellableSource && product.metadata?.is_hidden === false;
+      return matchesSource && product.is_active && Number(product.metadata?.webshop_price ?? product.price) > 0 && isSellableSource && product.metadata?.is_hidden === false;
     })
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
     .map(mapRowToProduct);
@@ -574,7 +584,7 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
         where
           (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
-          and p.price > 0
+          and coalesce(m.webshop_price, p.price) > 0
           and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
           and p.category is not null

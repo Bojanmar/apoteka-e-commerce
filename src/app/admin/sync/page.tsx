@@ -66,6 +66,10 @@ export default async function AdminSyncPage({ searchParams }: { searchParams: Ad
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6D665B]">
             Sinhronizuje artikle, cene, lager, barkodove i aktivne liflete iz Phabis dataApi servisa.
           </p>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-[#6D665B]">
+            Ručni sync možete pokrenuti u svakom trenutku. Phabis je podrazumevani izvor cene. Ručna webshop cena ostaje
+            aktivna samo dok je uključeno pravilo za override; kada ga isključite, webshop odmah ponovo koristi Phabis cenu.
+          </p>
         </div>
         <AdminSyncButton disabled={!canSync} />
       </div>

@@ -21,10 +21,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/akcije", destination: "/proizvodi?filter=akcija", permanent: true },
+      { source: "/akciok", destination: "/proizvodi?filter=akcija", permanent: true },
+      { source: "/apoteka-kalitea", destination: "/kontakt", permanent: true },
       { source: "/mesecne-akcije", destination: "/proizvodi?filter=akcija", permanent: true },
       { source: "/betty-akcije", destination: "/proizvodi?filter=akcija", permanent: true },
       { source: "/super-petak", destination: "/proizvodi?filter=akcija", permanent: true },
       { source: "/nase-apoteke", destination: "/kontakt", permanent: true },
+      { source: "/shop", destination: "/proizvodi", permanent: true },
       { source: "/uslovi-koriscenja", destination: "/uslovi-kupovine", permanent: true },
       { source: "/pravo-na-odustajanje", destination: "/reklamacije-i-povracaj", permanent: true },
       { source: "/proizvod/:slug*", destination: "/proizvodi", permanent: true },

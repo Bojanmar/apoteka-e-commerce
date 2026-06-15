@@ -30,6 +30,7 @@ type MetadataRow = {
   product_id: string;
   custom_title: string | null;
   is_hidden: boolean;
+  webshop_price: number | null;
   is_on_sale: boolean;
   sale_price: number | null;
   sale_start_date: string | null;
@@ -73,7 +74,7 @@ export async function createOrder(formData: FormData) {
       .in("id", productIds),
     supabase
       .from("product_ecommerce_metadata")
-      .select("product_id, custom_title, is_hidden, is_on_sale, sale_price, sale_start_date, sale_end_date")
+      .select("product_id, custom_title, is_hidden, webshop_price, is_on_sale, sale_price, sale_start_date, sale_end_date")
       .in("product_id", productIds),
     supabase.from("catalog_settings").select("active_source").eq("key", "catalog").maybeSingle(),
   ]);
@@ -236,14 +237,16 @@ function parseCartItems(value: string): SubmittedCartItem[] {
 }
 
 function getCheckoutPrice(product: ProductRow, metadata?: MetadataRow) {
-  if (!metadata?.is_on_sale || !metadata.sale_price) return Number(product.price);
+  const regularPrice = Number(metadata?.webshop_price ?? product.price);
+  if (!metadata?.is_on_sale || !metadata.sale_price) return regularPrice;
 
   const now = Date.now();
   const starts = metadata.sale_start_date ? Date.parse(metadata.sale_start_date) : null;
   const ends = metadata.sale_end_date ? Date.parse(metadata.sale_end_date) : null;
   const isActive = (!starts || starts <= now) && (!ends || ends >= now);
 
-  return isActive ? Number(metadata.sale_price) : Number(product.price);
+  const salePrice = Number(metadata.sale_price);
+  return isActive && salePrice < regularPrice ? salePrice : regularPrice;
 }
 
 function sanitizeText(value: FormDataEntryValue | null, maxLength: number) {

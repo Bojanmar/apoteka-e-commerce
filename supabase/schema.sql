@@ -120,8 +120,10 @@ create table if not exists product_ecommerce_metadata (
   featured_section text,
   sort_order integer not null default 0,
   is_hidden boolean not null default true,
+  webshop_price numeric(12,2),
   is_on_sale boolean not null default false,
   sale_price numeric(12,2),
+  sale_source text,
   sale_start_date timestamptz,
   sale_end_date timestamptz,
   updated_at timestamptz not null default now()
@@ -130,6 +132,12 @@ create table if not exists product_ecommerce_metadata (
 alter table product_ecommerce_metadata
   alter column sale_price type numeric(12,2) using sale_price::numeric;
 alter table product_ecommerce_metadata add column if not exists custom_manufacturer text;
+alter table product_ecommerce_metadata add column if not exists webshop_price numeric(12,2);
+alter table product_ecommerce_metadata add column if not exists sale_source text;
+
+update product_ecommerce_metadata
+set sale_source = 'manual'
+where sale_source is null and is_on_sale = true;
 
 create table if not exists wordpress_phabis_mappings (
   wp_id text primary key,
@@ -320,6 +328,16 @@ begin
 
   if not exists (select 1 from pg_constraint where conname = 'product_metadata_sale_price_non_negative') then
     alter table product_ecommerce_metadata add constraint product_metadata_sale_price_non_negative check (sale_price is null or sale_price >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'product_metadata_webshop_price_non_negative') then
+    alter table product_ecommerce_metadata add constraint product_metadata_webshop_price_non_negative check (webshop_price is null or webshop_price >= 0);
+  end if;
+
+  if not exists (select 1 from pg_constraint where conname = 'product_metadata_sale_source_allowed') then
+    alter table product_ecommerce_metadata add constraint product_metadata_sale_source_allowed check (
+      sale_source is null or sale_source in ('manual', 'phabis')
+    );
   end if;
 
   if not exists (select 1 from pg_constraint where conname = 'product_metadata_sale_dates_order') then
