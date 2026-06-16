@@ -17,7 +17,7 @@ export function PaymentBrandLogos({
   return (
     <div
       className={`inline-flex max-w-full flex-wrap items-center border border-[#CFCFCF] bg-white ${stripClass} ${className}`}
-      aria-label="Podrzani nacini placanja"
+      aria-label="Podržani načini plaćanja"
     >
       <PaymentLink href="https://www.mastercard.rs/sr-rs/korisnici/podrska/sigurnost-i-bezbednost/identity-check.html" label="Mastercard Identity Check">
         <Image src="/payments/mastercard-id-check.png" alt="Mastercard Identity Check" width={189} height={54} className={smallMarkClass} />
