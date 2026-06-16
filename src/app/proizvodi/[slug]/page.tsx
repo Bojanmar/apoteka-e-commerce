@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { getCatalogProductBySlug, getCatalogProducts } from "@/lib/catalog";
 import { absoluteUrl, JsonLd, truncateMeta } from "@/lib/seo";
+import { getDeliveryPrice } from "@/lib/order-settings";
 
 const formatter = new Intl.NumberFormat("sr-RS");
+const MAX_SCHEMA_DESCRIPTION_LENGTH = 5000;
 
 export const dynamic = "force-dynamic";
 
@@ -67,10 +69,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   }
 
   const productJsonLd = {
+    ...getProductIdentifiers(product),
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.description,
+    description: getSchemaDescription(product),
     image: product.image ? absoluteUrl(product.image) : absoluteUrl("/logo-transparent.png"),
     brand: {
       "@type": "Brand",
@@ -83,6 +86,42 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: absoluteUrl(`/proizvodi/${product.slug}`),
       itemCondition: "https://schema.org/NewCondition",
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "RS",
+        },
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: getDeliveryPrice(),
+          currency: "RSD",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 1,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 3,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "RS",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+        url: absoluteUrl("/reklamacije-i-povracaj"),
+      },
     },
   };
 
@@ -189,6 +228,29 @@ function TrustLine({ icon: Icon, text }: { icon: typeof Truck; text: string }) {
       {text}
     </span>
   );
+}
+
+function getSchemaDescription(product: { name: string; description: string }) {
+  const normalized = product.description.replace(/\s+/g, " ").trim();
+  const description = normalized || `${product.name} u online apoteci Kalitea Plus.`;
+  return description.length <= MAX_SCHEMA_DESCRIPTION_LENGTH
+    ? description
+    : `${description.slice(0, MAX_SCHEMA_DESCRIPTION_LENGTH - 1).trim()}...`;
+}
+
+function getProductIdentifiers(product: { sku?: string; barcode?: string }) {
+  const identifiers: Record<string, string> = {};
+  const barcode = product.barcode?.replace(/\D/g, "");
+
+  if (product.sku) identifiers.sku = product.sku;
+  if (!barcode) return identifiers;
+
+  if (barcode.length === 8) identifiers.gtin8 = barcode;
+  if (barcode.length === 12) identifiers.gtin12 = barcode;
+  if (barcode.length === 13) identifiers.gtin13 = barcode;
+  if (barcode.length === 14) identifiers.gtin14 = barcode;
+
+  return identifiers;
 }
 
 function InfoSection({ title, text, open = false, warning = false }: { title: string; text: string; open?: boolean; warning?: boolean }) {

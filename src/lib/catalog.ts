@@ -139,6 +139,8 @@ function mapRowToProduct(row: AdminProduct): Product {
 
   return {
     id: row.id,
+    sku: row.sku || row.phabis_id || undefined,
+    barcode: row.barcode || undefined,
     slug: row.slug,
     name: title,
     brand: row.id === KALBIOTIK_PRODUCT_ID ? "Kalbiotik SB" : metadata?.custom_manufacturer || row.manufacturer || "Apotekar",

@@ -13,7 +13,7 @@ import type { Product } from "@/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Online apoteka Srbija - lekovi, vitamini i suplementi",
+  title: "Apoteka Kalitea Plus - online apoteka Srbija",
   description: siteConfig.description,
   alternates: {
     canonical: "/",

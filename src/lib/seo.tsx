@@ -1,5 +1,6 @@
 export const siteConfig = {
   name: "Apoteka Kalitea Plus",
+  alternateNames: ["Kalitea Plus", "Online apoteka Kalitea Plus"],
   title: "Apoteka Online Srbija - Lekovi i Suplementi | Apoteka Kalitea Plus",
   description:
     "Online apoteka Kalitea Plus za vitamine, suplemente, dermokozmetiku, negu, proizvode za mame i bebe i sigurnu porudžbinu uz podršku farmaceuta.",
@@ -66,6 +67,7 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     "@id": `${siteConfig.url}/#website`,
     name: siteConfig.name,
+    alternateName: siteConfig.alternateNames,
     url: siteConfig.url,
     potentialAction: {
       "@type": "SearchAction",

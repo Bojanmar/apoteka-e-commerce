@@ -13,6 +13,8 @@ export type Category = {
 
 export type Product = {
   id: string;
+  sku?: string;
+  barcode?: string;
   slug: string;
   name: string;
   brand: string;
