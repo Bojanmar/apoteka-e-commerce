@@ -29,7 +29,7 @@ export function PaymentBrandLogos({
         <Image src="/payments/payspot-card-brands.png" alt="Raiffeisen Bank, Visa, Mastercard i DinaCard" width={332} height={42} className={cardBrandsClass} />
       </PaymentLink>
       <PaymentLink href="https://payspot.rs/" label="PaySpot">
-        <Image src="/payments/payspot-logo.svg" alt="PaySpot" width={1205} height={448} className={payspotClass} />
+        <Image src="/payments/payspot-official.svg" alt="PaySpot" width={1205} height={448} className={payspotClass} />
       </PaymentLink>
       <PaymentLink href="https://www.mastercard.rs/sr-rs/korisnici/pronadji-karticu.html" label="Maestro">
         <Image src="/payments/maestro.png" alt="Maestro" width={189} height={54} className={smallMarkClass} />

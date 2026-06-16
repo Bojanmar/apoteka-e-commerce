@@ -40,7 +40,7 @@ export default async function PayspotSubmitPage({
       <section className="bg-[#FBF8F4] px-4 py-16 md:px-6 md:py-24">
         <div className="mx-auto max-w-xl border border-[#ECE6DD] bg-[#FDFCF8] p-7 text-center shadow-[0_18px_52px_rgba(76,61,43,0.06)] md:p-10">
           <Image
-            src="/payments/payspot-logo.svg"
+            src="/payments/payspot-official.svg"
             alt="Payspot"
             width={1205}
             height={448}
