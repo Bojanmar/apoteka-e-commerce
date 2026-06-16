@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
 import { PaymentBrandLogos } from "@/components/payment-brand-logos";
+import { getMerchantInfo } from "@/lib/merchant-info";
 
 const shoppingLinks = [
   { label: "Svi proizvodi", href: "/proizvodi" },
   { label: "Kalbiotik SB", href: "/kalbiotik-probiotik" },
-  { label: "Dostava i plaćanje", href: "/dostava-i-placanje" },
+  { label: "Dostava i placanje", href: "/dostava-i-placanje" },
   { label: "Uslovi kupovine", href: "/uslovi-kupovine" },
 ];
 
@@ -18,6 +19,8 @@ const informationLinks = [
 ];
 
 export function Footer() {
+  const merchant = getMerchantInfo();
+
   return (
     <footer className="border-t border-[#E7D7B9] bg-[radial-gradient(circle_at_85%_0%,rgba(184,137,47,0.07),transparent_34%),linear-gradient(180deg,#FDFCF8_0%,#FBF8F3_100%)]">
       <div className="mx-auto grid max-w-[1480px] gap-8 px-4 py-9 md:px-6 md:py-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -26,7 +29,7 @@ export function Footer() {
             <Image src="/logo-transparent.png" alt="Kalitea plus logo" width={240} height={137} className="h-full w-full object-contain object-left" />
           </span>
           <p className="mt-4 max-w-lg text-sm leading-7 text-[#586173]">
-            Jasne informacije, sigurna porudžbina i podrška farmaceuta kada vam je potrebna.
+            Jasne informacije, sigurna porudzbina i podrska farmaceuta kada vam je potrebna.
           </p>
           <Link
             href="/kontakt"
@@ -41,9 +44,25 @@ export function Footer() {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Kontakt</p>
             <div className="mt-4 grid gap-3 text-sm text-[#586173]">
-              <span className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8892F]" /> Košut Lajoša 14a, Nova Crnja</span>
-              <a href="tel:+38123815105" className="flex items-center gap-3 transition hover:text-[#1F2A44]"><Phone className="h-4 w-4 text-[#B8892F]" /> +381 23 815 105</a>
-              <a href="mailto:apotekaronline@gmail.com" className="flex items-center gap-3 transition hover:text-[#1F2A44]"><Mail className="h-4 w-4 text-[#B8892F]" /> apotekaronline@gmail.com</a>
+              <span className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8892F]" />
+                Kosut Lajosa 14a, Nova Crnja
+              </span>
+              <a href="tel:+38123815105" className="flex items-center gap-3 transition hover:text-[#1F2A44]">
+                <Phone className="h-4 w-4 text-[#B8892F]" />
+                +381 23 815 105
+              </a>
+              <a href="mailto:apotekaronline@gmail.com" className="flex items-center gap-3 transition hover:text-[#1F2A44]">
+                <Mail className="h-4 w-4 text-[#B8892F]" />
+                apotekaronline@gmail.com
+              </a>
+              <span className="pt-2 text-xs leading-5 text-[#6D665B]">
+                <strong className="font-medium text-[#1F2A44]">{merchant.legalName}</strong>
+                <br />
+                PIB: {merchant.pib}
+                <br />
+                Maticni broj: {merchant.registrationNumber}
+              </span>
             </div>
           </div>
           <div>

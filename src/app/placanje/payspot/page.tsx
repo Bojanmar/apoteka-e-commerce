@@ -51,7 +51,7 @@ export default async function PayspotSubmitPage({
           <p className="mt-4 text-sm leading-7 text-[#6D665B]">
             Izaberite karticu, IPS Skeniraj ili dostupni digitalni novčanik. Kartično plaćanje završava se na zaštićenoj stranici banke, a IPS u aplikaciji mobilnog bankarstva.
           </p>
-          <PaymentBrandLogos showSecurity className="mt-6 justify-center" />
+          <PaymentBrandLogos className="mt-6 justify-center" />
 
           <form method="post" action={submit.action} className="mt-7">
             {Object.entries(submit.fields).map(([name, value]) => (

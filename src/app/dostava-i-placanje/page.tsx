@@ -18,7 +18,7 @@ export default function DeliveryPaymentPage() {
       eyebrow="Dostava"
       title="Dostava i plaćanje"
       intro="Dostupno je plaćanje pouzećem i online plaćanje karticom, metodom IPS Skeniraj ili dostupnim digitalnim novčanikom."
-      action={<PaymentBrandLogos showSecurity />}
+      action={<PaymentBrandLogos />}
       sections={[
         {
           title: "Dostava",

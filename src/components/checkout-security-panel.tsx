@@ -16,7 +16,7 @@ export function CheckoutSecurityPanel() {
         </div>
       </div>
       <div className="mt-4 border-y border-[#ECE6DD] py-4">
-        <PaymentBrandLogos showSecurity className="justify-center gap-x-3 gap-y-3 opacity-75 grayscale-[20%]" />
+        <PaymentBrandLogos compact className="justify-center" />
       </div>
       <p className="mt-4 flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#7A746B]">
         <LockKeyhole className="h-3.5 w-3.5 text-[#B8892F]" />
