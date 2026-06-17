@@ -19,10 +19,10 @@ export default function CartPage() {
       <section className="bg-[#FBF8F4] px-5 pb-20 pt-12 md:px-10 md:pt-16">
         <div className="mx-auto max-w-[1680px]">
           {!items.length ? (
-            <div className="pt-10">
+            <div className="mx-auto max-w-3xl pt-10 text-center">
               <p className="text-[11px] uppercase tracking-[0.28em] text-[#6F8F72]">Korpa</p>
               <h1 className="mt-4 text-5xl font-light tracking-[-0.05em] text-[#1F2A44] md:text-7xl">Korpa je prazna.</h1>
-              <div className="mt-8 max-w-xl">
+              <div className="mx-auto mt-8 max-w-xl">
                 <EmptyState title="Korpa je prazna" description="Dodajte proizvode iz prodavnice i vratite se ovde za brz pregled porudžbine." cta="Pogledaj proizvode" href="/proizvodi" />
               </div>
             </div>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Building2, Hash, LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
 import { PaymentBrandLogos } from "@/components/payment-brand-logos";
 import { getMerchantInfo } from "@/lib/merchant-info";
 
@@ -43,27 +43,34 @@ export function Footer() {
         <div className="grid gap-7 border-t border-[#E7D7B9] pt-7 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Kontakt</p>
-            <div className="mt-4 grid gap-3 text-sm text-[#586173]">
-              <span className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8892F]" />
+            <div className="mt-4 grid gap-3.5 text-[15px] leading-6 text-[#586173]">
+              <span className="flex items-start gap-3.5">
+                <MapPin className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#B8892F]" />
                 Košut Lajoša 14a, Nova Crnja
               </span>
-              <a href="tel:+38123815105" className="flex items-center gap-3 transition hover:text-[#1F2A44]">
-                <Phone className="h-4 w-4 text-[#B8892F]" />
+              <a href="tel:+38123815105" className="flex items-center gap-3.5 transition hover:text-[#1F2A44]">
+                <Phone className="h-4.5 w-4.5 text-[#B8892F]" />
                 +381 23 815 105
               </a>
-              <a href="mailto:apotekaronline@gmail.com" className="flex items-center gap-3 transition hover:text-[#1F2A44]">
-                <Mail className="h-4 w-4 text-[#B8892F]" />
+              <a href="mailto:apotekaronline@gmail.com" className="flex items-center gap-3.5 transition hover:text-[#1F2A44]">
+                <Mail className="h-4.5 w-4.5 text-[#B8892F]" />
                 apotekaronline@gmail.com
               </a>
-              <span className="pt-2 text-xs leading-5 text-[#6D665B]">
-                <strong className="font-medium text-[#1F2A44]">{merchant.legalName}</strong>
-                <br />
-                PIB: {merchant.pib}
-                <br />
-                Matični broj: {merchant.registrationNumber}
-              </span>
-            </div>
+              <div className="mt-1 grid gap-2 border-t border-[#E7D7B9] pt-3 text-xs leading-5 text-[#6D665B]">
+                <span className="flex items-start gap-2.5">
+                  <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8892F]" />
+                  <strong className="font-medium text-[#1F2A44]">{merchant.legalName}</strong>
+                </span>
+                <span className="flex items-center gap-2.5">
+                  <Hash className="h-3.5 w-3.5 shrink-0 text-[#B8892F]" />
+                  PIB: {merchant.pib}
+                </span>
+                <span className="flex items-center gap-2.5">
+                  <Hash className="h-3.5 w-3.5 shrink-0 text-[#B8892F]" />
+                  Matični broj: {merchant.registrationNumber}
+                </span>
+              </div>
+          </div>
           </div>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6F8F72]">Korisne informacije</p>

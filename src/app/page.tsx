@@ -60,11 +60,52 @@ export default async function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[368px] overflow-hidden border-b border-[#D7C9B7] bg-[radial-gradient(circle_at_85%_10%,rgba(111,143,114,0.06),transparent_42%),radial-gradient(circle_at_15%_80%,rgba(31,42,68,0.035),transparent_38%),#FBF8F4] md:bg-[#FDFCF8]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent" />
-      <div className="relative z-10 grid min-w-0 h-full gap-7 py-8 md:py-9 lg:min-h-[368px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+    <section className="relative overflow-hidden border-b border-[#D7C9B7] bg-[#DDEFF4] lg:min-h-[368px] lg:bg-[radial-gradient(circle_at_85%_10%,rgba(111,143,114,0.06),transparent_42%),radial-gradient(circle_at_15%_80%,rgba(31,42,68,0.035),transparent_38%),#FBF8F4]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent lg:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent lg:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent lg:block" />
+      <div className="relative z-10 lg:hidden">
+        <div className="relative min-h-[560px] px-5 pb-8 pt-7">
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_82%_8%,rgba(255,255,255,0.62),transparent_34%),linear-gradient(135deg,#DDEFF4_0%,#F7FAF8_58%,#E8F2EA_100%)]" />
+          <Link
+            href="/kalbiotik-probiotik"
+            className="group absolute -right-20 top-8 h-[220px] w-[390px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
+            aria-label="Kalbiotik SB probiotik"
+          >
+            <Image
+              src="/kalbiotik-box.png"
+              alt="Kalbiotik SB probiotik"
+              fill
+              priority
+              sizes="390px"
+              className="object-contain object-center mix-blend-multiply drop-shadow-[0_18px_22px_rgba(31,42,68,0.16)] transition duration-200 ease-out group-hover:scale-[1.012]"
+            />
+          </Link>
+          <div className="relative z-10 flex min-h-[560px] flex-col justify-end pb-4">
+            <div className="mb-4 flex items-center gap-1.5 text-[#B8892F]" aria-label="Preporuka farmaceuta">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <span key={index} className="text-[24px] leading-none">★</span>
+              ))}
+            </div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#0E6B57]">Kalitea plus preporučuje</p>
+            <h1 className="mt-3 max-w-[330px] text-[43px] font-semibold uppercase leading-[0.94] text-[#1F2A44]">
+              Kalbiotik SB
+              <span className="block text-[#0E6B57]">sinbiotska ravnoteža</span>
+            </h1>
+            <p className="mt-4 max-w-[330px] text-[18px] font-medium leading-6 text-[#1F2A44]">
+              6 milijardi CFU po kapsuli uz inulin za svakodnevnu podršku digestivnom traktu.
+            </p>
+            <Link
+              href="/kalbiotik-probiotik"
+              className="mt-7 inline-flex h-14 w-fit items-center justify-center rounded-full bg-[#0E6B57] px-7 text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_24px_rgba(14,107,87,0.22)] transition hover:bg-[#0B5848] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
+            >
+              Izaberi paket
+              <ArrowUpRight className="ml-3 h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="relative z-10 hidden min-w-0 h-full gap-7 py-8 md:py-9 lg:grid lg:min-h-[368px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
         <div className="flex min-w-0 max-w-[650px] flex-col justify-center">
           <div aria-hidden="true" className="pointer-events-none absolute -left-12 top-1/2 z-0 hidden h-[320px] w-[620px] -translate-y-1/2 opacity-[0.18] mix-blend-multiply md:block">
             <Image
@@ -108,7 +149,7 @@ function HeroSection() {
           </div>
         </div>
 
-        <div className="relative hidden min-h-[320px] items-center justify-center overflow-hidden lg:flex">
+        <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden sm:min-h-[250px] lg:min-h-[320px]">
           <HeroPhotoScene />
         </div>
       </div>
@@ -221,11 +262,11 @@ function EducationSection() {
 
 function HeroPhotoScene() {
   return (
-    <div className="relative h-[320px] w-full max-w-[680px]">
-      <div aria-hidden="true" className="absolute bottom-1 left-1/2 h-24 w-[72%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.12),transparent_66%)] blur-xl" />
+    <div className="relative h-[210px] w-full max-w-[380px] sm:h-[250px] sm:max-w-[480px] lg:h-[320px] lg:max-w-[680px]">
+      <div aria-hidden="true" className="absolute bottom-1 left-1/2 h-20 w-[78%] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(31,42,68,0.12),transparent_66%)] blur-xl lg:h-24 lg:w-[72%]" />
       <Link
         href="/kalbiotik-probiotik"
-        className="group absolute inset-x-0 bottom-2 mx-auto h-[250px] w-[450px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 xl:h-[290px] xl:w-[570px]"
+        className="group absolute inset-x-0 bottom-2 mx-auto h-[166px] w-[310px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35 sm:h-[205px] sm:w-[390px] lg:h-[250px] lg:w-[450px] xl:h-[290px] xl:w-[570px]"
         aria-label="Kalbiotik SB probiotik"
       >
         <Image
@@ -233,7 +274,7 @@ function HeroPhotoScene() {
           alt="Kalbiotik SB probiotik"
           fill
           priority
-          sizes="(min-width: 1280px) 570px, 450px"
+          sizes="(min-width: 1280px) 570px, (min-width: 1024px) 450px, (min-width: 640px) 390px, 310px"
           className="object-contain object-center mix-blend-multiply drop-shadow-[0_22px_24px_rgba(31,42,68,0.18)] transition duration-200 ease-out group-hover:scale-[1.018]"
         />
       </Link>
