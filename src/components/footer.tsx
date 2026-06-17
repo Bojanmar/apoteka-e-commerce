@@ -86,7 +86,7 @@ export function Footer() {
       </div>
 
       <div className="border-y border-[#E7D7B9]/80 bg-[#FDFCF8]/65">
-        <div className="mx-auto grid max-w-[1480px] gap-6 px-4 py-6 md:grid-cols-[1fr_auto] md:items-center md:px-6">
+        <div className="mx-auto grid max-w-[1480px] gap-4 px-4 py-3 md:grid-cols-[1fr_auto] md:items-center md:px-6">
           <nav className="flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#586173]" aria-label="Footer navigacija">
             {shoppingLinks.map((item) => (
               <Link key={item.href} href={item.href} className="transition hover:text-[#1F2A44]">
@@ -98,7 +98,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-4 text-[11px] leading-5 text-[#7A746B] md:px-6">
+      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[11px] leading-5 text-[#7A746B] md:px-6">
         <p>Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
         <p>
           Sajt i web shop izradio{" "}
