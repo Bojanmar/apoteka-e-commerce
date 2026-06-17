@@ -21,7 +21,7 @@ export function PaymentBrandLogos({
 
   return (
     <div
-      className={`inline-flex max-w-full flex-wrap items-center ${stripClass} ${className}`}
+      className={`inline-flex max-w-full flex-wrap items-end ${stripClass} ${className}`}
       aria-label="Podrzani nacini placanja"
     >
       <span className={`inline-flex items-center ${groupFrameClass} ${firstGroupClass}`}>
