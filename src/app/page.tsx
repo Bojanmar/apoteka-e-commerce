@@ -70,7 +70,7 @@ function HeroSection() {
           <p className="absolute left-5 top-5 z-20 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0E6B57]">Kalitea plus preporučuje</p>
           <Link
             href="/kalbiotik-probiotik"
-            className="group absolute -right-24 top-12 h-[390px] w-[690px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
+            className="group absolute left-1/2 top-20 h-[260px] w-[380px] -translate-x-1/2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
             aria-label="Kalbiotik SB probiotik"
           >
             <Image
@@ -78,11 +78,11 @@ function HeroSection() {
               alt="Kalbiotik SB probiotik"
               fill
               priority
-              sizes="690px"
+              sizes="380px"
               className="object-contain object-center mix-blend-multiply drop-shadow-[0_18px_22px_rgba(31,42,68,0.16)] transition duration-200 ease-out group-hover:scale-[1.012]"
             />
           </Link>
-          <div className="relative z-10 flex min-h-[500px] flex-col justify-end pb-4">
+          <div className="absolute left-5 top-[360px] z-20">
             <Link
               href="/kalbiotik-probiotik"
               className="inline-flex h-[52px] w-fit items-center justify-center rounded-full bg-[#1F2A44] px-7 text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_24px_rgba(31,42,68,0.24)] transition hover:bg-[#24324A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"

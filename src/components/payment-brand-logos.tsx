@@ -8,7 +8,8 @@ export function PaymentBrandLogos({
   compact?: boolean;
   className?: string;
 }) {
-  const stripClass = compact ? "gap-x-3 gap-y-2 px-2 py-1.5" : "gap-x-3 gap-y-2 px-3 py-2";
+  const stripClass = compact ? "gap-x-2 gap-y-2" : "gap-x-2.5 gap-y-2";
+  const groupFrameClass = compact ? "border border-[#CFCFCF] bg-white px-2 py-1.5" : "border border-[#CFCFCF] bg-white px-3 py-2";
   const firstGroupClass = compact ? "gap-x-1" : "gap-x-1.5";
   const secondGroupClass = compact ? "gap-x-1.5" : "gap-x-2";
   const firstCardMarkClass = compact ? "h-[18px] w-auto object-contain" : "h-5 w-auto object-contain";
@@ -20,10 +21,10 @@ export function PaymentBrandLogos({
 
   return (
     <div
-      className={`inline-flex max-w-full flex-wrap items-center border border-[#CFCFCF] bg-white ${stripClass} ${className}`}
+      className={`inline-flex max-w-full flex-wrap items-center ${stripClass} ${className}`}
       aria-label="Podrzani nacini placanja"
     >
-      <span className={`inline-flex items-center ${firstGroupClass}`}>
+      <span className={`inline-flex items-center ${groupFrameClass} ${firstGroupClass}`}>
         <PaymentLink href="https://www.mastercard.rs/" label="Mastercard">
           <Image src="/payments/mastercard.png" alt="Mastercard" width={45} height={34} className={firstCardMarkClass} />
         </PaymentLink>
@@ -47,7 +48,7 @@ export function PaymentBrandLogos({
         </PaymentLink>
       </span>
 
-      <span className={`inline-flex items-center ${secondGroupClass}`}>
+      <span className={`inline-flex items-center ${groupFrameClass} ${secondGroupClass}`}>
         <PaymentLink href="https://payspot.rs/" label="PaySpot">
           <Image src="/payments/payspot-official.svg" alt="PaySpot" width={1205} height={448} className={payspotClass} />
         </PaymentLink>
