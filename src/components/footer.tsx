@@ -81,6 +81,9 @@ export function Footer() {
                 </Link>
               ))}
             </nav>
+            <p className="mt-5 max-w-xs text-xs leading-5 text-[#7A746B]">
+              Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.
+            </p>
           </div>
         </div>
       </div>
@@ -99,7 +102,6 @@ export function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-1.5 text-[11px] leading-4 text-[#7A746B] md:px-6">
-        <p>Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
         <p>
           Sajt i web shop izradio{" "}
           <a href="https://www.fivetries.com" target="_blank" rel="noreferrer" className="font-medium text-[#1F2A44] transition hover:text-[#B8892F]">
