@@ -60,7 +60,7 @@ export default async function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-[#D7C9B7] bg-[#DDEFF4] lg:min-h-[368px] lg:bg-[radial-gradient(circle_at_85%_10%,rgba(111,143,114,0.06),transparent_42%),radial-gradient(circle_at_15%_80%,rgba(31,42,68,0.035),transparent_38%),#FBF8F4]">
+    <section className="relative overflow-hidden border-b border-[#D7C9B7] bg-[#FBF8F4] lg:min-h-[368px] lg:bg-[radial-gradient(circle_at_85%_10%,rgba(111,143,114,0.06),transparent_42%),radial-gradient(circle_at_15%_80%,rgba(31,42,68,0.035),transparent_38%),#FBF8F4]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-24 bg-gradient-to-r from-[#FBF8F4] to-transparent lg:block" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent lg:block" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent lg:block" />
