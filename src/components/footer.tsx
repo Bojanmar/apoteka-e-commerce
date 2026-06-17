@@ -98,7 +98,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[11px] leading-5 text-[#7A746B] md:px-6">
+      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-1.5 text-[11px] leading-4 text-[#7A746B] md:px-6">
         <p>Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
         <p>
           Sajt i web shop izradio{" "}
@@ -110,7 +110,7 @@ export function Footer() {
           href="/admin"
           aria-label="Admin pristup"
           title="Admin pristup"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ECE6DD] bg-[#FDFCF8]/80 text-[#B8892F] transition hover:border-[#B8892F] hover:text-[#1F2A44]"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#ECE6DD] bg-[#FDFCF8]/80 text-[#B8892F] transition hover:border-[#B8892F] hover:text-[#1F2A44]"
         >
           <LockKeyhole className="h-3.5 w-3.5" />
         </Link>
