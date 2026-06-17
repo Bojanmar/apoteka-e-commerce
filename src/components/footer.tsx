@@ -98,8 +98,14 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-4 px-4 py-4 text-[11px] leading-5 text-[#7A746B] md:px-6">
+      <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-4 text-[11px] leading-5 text-[#7A746B] md:px-6">
         <p>Informacije na sajtu nisu zamena za savet lekara ili farmaceuta.</p>
+        <p>
+          Sajt i web shop izradio{" "}
+          <a href="https://www.fivetries.com" target="_blank" rel="noreferrer" className="font-medium text-[#1F2A44] transition hover:text-[#B8892F]">
+            www.fivetries.com
+          </a>
+        </p>
         <Link
           href="/admin"
           aria-label="Admin pristup"
