@@ -65,11 +65,12 @@ function HeroSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-24 bg-gradient-to-l from-[#FBF8F4] to-transparent lg:block" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-16 bg-gradient-to-t from-[#FBF8F4] to-transparent lg:block" />
       <div className="relative z-10 lg:hidden">
-        <div className="relative min-h-[560px] px-5 pb-8 pt-7">
+        <div className="relative min-h-[500px] px-5 pb-8 pt-7">
           <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_82%_8%,rgba(255,255,255,0.62),transparent_34%),linear-gradient(135deg,#DDEFF4_0%,#F7FAF8_58%,#E8F2EA_100%)]" />
+          <p className="absolute left-5 top-5 z-20 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0E6B57]">Kalitea plus preporučuje</p>
           <Link
             href="/kalbiotik-probiotik"
-            className="group absolute -right-20 top-8 h-[220px] w-[390px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
+            className="group absolute -right-24 top-12 h-[390px] w-[690px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
             aria-label="Kalbiotik SB probiotik"
           >
             <Image
@@ -77,27 +78,14 @@ function HeroSection() {
               alt="Kalbiotik SB probiotik"
               fill
               priority
-              sizes="390px"
+              sizes="690px"
               className="object-contain object-center mix-blend-multiply drop-shadow-[0_18px_22px_rgba(31,42,68,0.16)] transition duration-200 ease-out group-hover:scale-[1.012]"
             />
           </Link>
-          <div className="relative z-10 flex min-h-[560px] flex-col justify-end pb-4">
-            <div className="mb-4 flex items-center gap-1.5 text-[#B8892F]" aria-label="Preporuka farmaceuta">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <span key={index} className="text-[24px] leading-none">★</span>
-              ))}
-            </div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#0E6B57]">Kalitea plus preporučuje</p>
-            <h1 className="mt-3 max-w-[330px] text-[43px] font-semibold uppercase leading-[0.94] text-[#1F2A44]">
-              Kalbiotik SB
-              <span className="block text-[#0E6B57]">sinbiotska ravnoteža</span>
-            </h1>
-            <p className="mt-4 max-w-[330px] text-[18px] font-medium leading-6 text-[#1F2A44]">
-              6 milijardi CFU po kapsuli uz inulin za svakodnevnu podršku digestivnom traktu.
-            </p>
+          <div className="relative z-10 flex min-h-[500px] flex-col justify-end pb-4">
             <Link
               href="/kalbiotik-probiotik"
-              className="mt-7 inline-flex h-14 w-fit items-center justify-center rounded-full bg-[#0E6B57] px-7 text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_24px_rgba(14,107,87,0.22)] transition hover:bg-[#0B5848] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
+              className="inline-flex h-[52px] w-fit items-center justify-center rounded-full bg-[#1F2A44] px-7 text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_24px_rgba(31,42,68,0.24)] transition hover:bg-[#24324A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
             >
               Izaberi paket
               <ArrowUpRight className="ml-3 h-4 w-4" />

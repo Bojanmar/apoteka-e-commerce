@@ -237,7 +237,7 @@ export function Header({ catalogCategories }: { catalogCategories?: HeaderCatego
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="-ml-1 flex min-w-0 shrink-0 items-center md:-ml-5 md:min-w-[235px]" aria-label="Kalitea plus početna strana">
+        <Link href="/" className="absolute left-1/2 flex min-w-0 shrink-0 -translate-x-1/2 items-center sm:static sm:-ml-1 sm:translate-x-0 md:-ml-5 md:min-w-[235px]" aria-label="Kalitea plus početna strana">
           <span className="relative block h-11 w-[128px] overflow-hidden sm:h-14 sm:w-[180px] md:h-[60px] md:w-[235px]">
             <Image
               src="/logo-transparent.png"

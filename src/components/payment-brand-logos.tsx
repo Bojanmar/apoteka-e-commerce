@@ -8,11 +8,14 @@ export function PaymentBrandLogos({
   compact?: boolean;
   className?: string;
 }) {
-  const stripClass = compact ? "gap-x-3 gap-y-2 px-2 py-1.5" : "gap-x-4 gap-y-2 px-3 py-2";
-  const groupClass = compact ? "gap-x-1.5" : "gap-x-2";
+  const stripClass = compact ? "gap-x-3 gap-y-2 px-2 py-1.5" : "gap-x-3 gap-y-2 px-3 py-2";
+  const firstGroupClass = compact ? "gap-x-1" : "gap-x-1.5";
+  const secondGroupClass = compact ? "gap-x-1.5" : "gap-x-2";
+  const firstCardMarkClass = compact ? "h-[18px] w-auto object-contain" : "h-5 w-auto object-contain";
+  const firstSecurityMarkClass = compact ? "h-[18px] w-auto object-contain" : "h-5 w-auto object-contain";
+  const firstSquareMarkClass = compact ? "h-5 w-5 object-contain" : "h-6 w-6 object-contain";
   const cardMarkClass = compact ? "h-6 w-auto object-contain" : "h-7 w-auto object-contain";
   const payspotClass = compact ? "h-6 w-auto" : "h-7 w-auto";
-  const securityMarkClass = compact ? "h-6 w-auto object-contain" : "h-7 w-auto object-contain";
   const squareMarkClass = compact ? "h-7 w-7 object-contain" : "h-8 w-8 object-contain";
 
   return (
@@ -20,31 +23,31 @@ export function PaymentBrandLogos({
       className={`inline-flex max-w-full flex-wrap items-center border border-[#CFCFCF] bg-white ${stripClass} ${className}`}
       aria-label="Podrzani nacini placanja"
     >
-      <span className={`inline-flex items-center ${groupClass}`}>
+      <span className={`inline-flex items-center ${firstGroupClass}`}>
         <PaymentLink href="https://www.mastercard.rs/" label="Mastercard">
-          <Image src="/payments/mastercard.png" alt="Mastercard" width={45} height={34} className={cardMarkClass} />
+          <Image src="/payments/mastercard.png" alt="Mastercard" width={45} height={34} className={firstCardMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://www.mastercard.rs/sr-rs/korisnici/pronadji-karticu.html" label="Maestro">
-          <Image src="/payments/maestro.png" alt="Maestro" width={189} height={54} className={securityMarkClass} />
+          <Image src="/payments/maestro.png" alt="Maestro" width={189} height={54} className={firstSecurityMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://www.visa.com.rs/" label="Visa">
-          <Image src="/payments/visa.png" alt="Visa" width={78} height={34} className={cardMarkClass} />
+          <Image src="/payments/visa.png" alt="Visa" width={78} height={34} className={firstCardMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://www.dinacard.nbs.rs/" label="DinaCard">
-          <Image src="/payments/dinacard.png" alt="DinaCard" width={56} height={34} className={cardMarkClass} />
+          <Image src="/payments/dinacard.png" alt="DinaCard" width={56} height={34} className={firstCardMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://ips.nbs.rs/" label="IPS Skeniraj">
-          <Image src="/payments/ips.png" alt="IPS Skeniraj" width={95} height={95} className={squareMarkClass} />
+          <Image src="/payments/ips.png" alt="IPS Skeniraj" width={95} height={95} className={firstSquareMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://pay.google.com/" label="Google Pay">
-          <Image src="/payments/google-pay-mark.svg" alt="Google Pay" width={100} height={40} className={securityMarkClass} />
+          <Image src="/payments/google-pay-mark.svg" alt="Google Pay" width={100} height={40} className={firstSecurityMarkClass} />
         </PaymentLink>
         <PaymentLink href="https://www.apple.com/apple-pay/" label="Apple Pay">
-          <Image src="/payments/apple-pay-mark.svg" alt="Apple Pay" width={100} height={40} className={securityMarkClass} />
+          <Image src="/payments/apple-pay-mark.svg" alt="Apple Pay" width={100} height={40} className={firstSecurityMarkClass} />
         </PaymentLink>
       </span>
 
-      <span className={`inline-flex items-center ${groupClass}`}>
+      <span className={`inline-flex items-center ${secondGroupClass}`}>
         <PaymentLink href="https://payspot.rs/" label="PaySpot">
           <Image src="/payments/payspot-official.svg" alt="PaySpot" width={1205} height={448} className={payspotClass} />
         </PaymentLink>

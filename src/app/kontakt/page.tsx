@@ -74,9 +74,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           </div>
 
           <div className="mt-10 border-t border-[#D8D1C6] pt-5">
-            <div className="grid max-w-5xl gap-x-10 gap-y-2 text-xs leading-6 text-[#7A746B] sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid max-w-6xl gap-x-8 gap-y-2 text-xs leading-6 text-[#7A746B] sm:grid-cols-2 lg:grid-cols-[minmax(360px,1.4fr)_auto_auto_auto]">
               <h2 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#6F8F72] sm:col-span-2 lg:col-span-4">Podaci o firmi</h2>
-              <p><strong className="font-medium text-[#1F2A44]">Naziv:</strong> {merchant.legalName}</p>
+              <p className="lg:whitespace-nowrap"><strong className="font-medium text-[#1F2A44]">Naziv:</strong> {merchant.legalName}</p>
               <p><strong className="font-medium text-[#1F2A44]">PIB:</strong> {merchant.pib}</p>
               <p><strong className="font-medium text-[#1F2A44]">Maticni broj:</strong> {merchant.registrationNumber}</p>
               <p><strong className="font-medium text-[#1F2A44]">Email:</strong> <a className="underline decoration-[#D7C9B7] underline-offset-2 transition hover:text-[#1F2A44]" href={`mailto:${merchant.email}`}>{merchant.email}</a></p>
