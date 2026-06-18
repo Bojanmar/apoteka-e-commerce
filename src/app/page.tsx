@@ -38,7 +38,8 @@ const advicePosts = [
 export default async function Home() {
   const [products, catalogCategories] = await Promise.all([getCatalogProducts(), getCatalogCategorySummaries()]);
   const catalogProducts = products.filter((product) => product.price > 0);
-  const bestSellers = catalogProducts.slice(0, 4);
+  const selectedBestSellers = catalogProducts.filter((product) => product.isFeatured);
+  const bestSellers = (selectedBestSellers.length ? selectedBestSellers : catalogProducts).slice(0, 4);
 
   return (
     <PageShell catalogCategories={catalogCategories}>

@@ -325,7 +325,7 @@ export function AdminProductEditDrawer({
               </label>
               <label className="flex items-center gap-2">
                 <input name="isFeatured" type="checkbox" defaultChecked={metadata?.is_featured} />
-                Istaknut proizvod
+                Najprodavaniji proizvod
               </label>
               <span className="text-[#6D665B]">{product.is_active ? "Phabis aktivan" : "Phabis neaktivan"}</span>
             </div>

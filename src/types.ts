@@ -24,6 +24,7 @@ export type Product = {
   oldPrice?: number;
   unitPrice?: string;
   discount?: string;
+  isFeatured?: boolean;
   available: boolean;
   imageTone: string;
   image?: string;

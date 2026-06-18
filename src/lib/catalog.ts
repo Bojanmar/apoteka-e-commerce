@@ -150,6 +150,7 @@ function mapRowToProduct(row: AdminProduct): Product {
     unitPrice: row.unit_price || undefined,
     oldPrice: hasSale ? regularPrice : undefined,
     discount: saleSavings > 0 ? `Ušteda ${Math.round(saleSavings)} RSD` : undefined,
+    isFeatured: Boolean(metadata?.is_featured),
     available: row.is_active && row.stock > 0,
     imageTone: "from-emerald-50 to-teal-100",
     image: metadata?.custom_image_url || row.image_url || undefined,
@@ -527,7 +528,7 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
           (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
           and coalesce(m.webshop_price, p.price) > 0
-          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or m.is_hidden = false or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
         order by coalesce(m.sort_order, 0) asc, p.name asc
       `;
@@ -564,7 +565,7 @@ async function getCatalogProductsUncached(): Promise<Product[]> {
     .map((row) => ({ ...row, metadata: metadataByProductId.get(row.id) }))
     .filter((product) => {
       const matchesSource = product.source === activeSource;
-      const isSellableSource = activeSource === "wordpress" || product.phabis_article_type_code === 2858;
+      const isSellableSource = activeSource === "wordpress" || product.phabis_article_type_code === 2858 || product.metadata?.is_hidden === false;
       return matchesSource && product.is_active && Number(product.metadata?.webshop_price ?? product.price) > 0 && isSellableSource && product.metadata?.is_hidden === false;
     })
     .sort((a, b) => (a.metadata?.sort_order ?? 0) - (b.metadata?.sort_order ?? 0))
@@ -590,7 +591,7 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
           (p.source = ${activeSource} or p.id = ${KALBIOTIK_PRODUCT_ID})
           and p.is_active = true
           and coalesce(m.webshop_price, p.price) > 0
-          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or p.id = ${KALBIOTIK_PRODUCT_ID})
+          and (${activeSource} = 'wordpress' or p.phabis_article_type_code = 2858 or m.is_hidden = false or p.id = ${KALBIOTIK_PRODUCT_ID})
           and m.is_hidden = false
           and p.category is not null
           and p.category <> 'NELEK'
@@ -625,12 +626,12 @@ async function getCatalogCategorySummariesUncached(): Promise<CatalogCategorySum
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sr"));
 }
 
-const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["catalog-products-v4"], {
+const getCachedCatalogProducts = unstable_cache(getCatalogProductsUncached, ["catalog-products-v5"], {
   revalidate: 60,
   tags: [CATALOG_CACHE_TAG],
 });
 
-const getCachedCatalogCategorySummaries = unstable_cache(getCatalogCategorySummariesUncached, ["catalog-category-summaries-v4"], {
+const getCachedCatalogCategorySummaries = unstable_cache(getCatalogCategorySummariesUncached, ["catalog-category-summaries-v5"], {
   revalidate: 60,
   tags: [CATALOG_CACHE_TAG],
 });
