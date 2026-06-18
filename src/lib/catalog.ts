@@ -251,6 +251,9 @@ function filterAdminProducts(products: AdminProduct[], options?: AdminProductsQu
 }
 
 function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
+  const saleStartDate = row.sale_start_date ? new Date(row.sale_start_date).toISOString() : null;
+  const saleEndDate = row.sale_end_date ? new Date(row.sale_end_date).toISOString() : null;
+
   return {
     id: row.id,
     source: row.source,
@@ -290,8 +293,8 @@ function mapJoinedAdminProduct(row: AdminProductJoinedRow): AdminProduct {
           is_on_sale: Boolean(row.is_on_sale),
           sale_price: row.sale_price,
           sale_source: row.sale_source,
-          sale_start_date: row.sale_start_date,
-          sale_end_date: row.sale_end_date,
+          sale_start_date: saleStartDate,
+          sale_end_date: saleEndDate,
         }
       : undefined,
   };

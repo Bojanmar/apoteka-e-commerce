@@ -9,6 +9,7 @@ import type { AdminProduct } from "@/lib/catalog";
 const priceFormatter = new Intl.NumberFormat("sr-RS");
 const MAX_PRODUCT_IMAGE_SIZE = 1.5 * 1024 * 1024;
 const SALE_CATEGORY_NAMES = new Set(["akcija", "akcije"]);
+const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 
 export type OldSiteImage = {
   name: string;
@@ -33,6 +34,13 @@ function imageLabel(name: string) {
     .replace(/\.(jpe?g|png|webp|gif|avif)$/i, "")
     .replace(/^\d+-/, "")
     .replace(/-/g, " ");
+}
+
+function validateProductImage(file: File | undefined) {
+  if (!file) return "";
+  if (file.size > MAX_PRODUCT_IMAGE_SIZE) return "Slika je prevelika. Maksimalna velicina za upload kroz admin panel je 1.5 MB.";
+  if (!ALLOWED_PRODUCT_IMAGE_TYPES.has(file.type)) return "Dozvoljeni formati slika su JPG, PNG, WEBP, GIF i AVIF.";
+  return "";
 }
 
 export function AdminProductEditDrawer({
@@ -117,7 +125,20 @@ export function AdminProductEditDrawer({
           </p>
         </div>
 
-        <form action={formAction} encType="multipart/form-data" className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <form
+          action={formAction}
+          encType="multipart/form-data"
+          onSubmit={(event) => {
+            const fileInput = event.currentTarget.elements.namedItem("productImage") as HTMLInputElement | null;
+            const file = fileInput?.files?.[0];
+            const error = validateProductImage(file);
+
+            setSelectedFileName(file?.name ?? "");
+            setSelectedFileError(error);
+            if (error) event.preventDefault();
+          }}
+          className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+        >
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="visibilityMode" value="webshop" />
 
@@ -204,11 +225,7 @@ export function AdminProductEditDrawer({
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     setSelectedFileName(file?.name ?? "");
-                    setSelectedFileError(
-                      file && file.size > MAX_PRODUCT_IMAGE_SIZE
-                        ? "Slika je prevelika. Maksimalna velicina za upload kroz admin panel je 1.5 MB."
-                        : ""
-                    );
+                    setSelectedFileError(validateProductImage(file));
                   }}
                 />
                 <span className="text-[11px] normal-case leading-4 tracking-normal text-[#6D665B]">JPG, PNG, WEBP, GIF ili AVIF do 1.5 MB.</span>
