@@ -154,7 +154,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             <select name="ecommerce" defaultValue={ecommerce} className="h-11 border border-[#ECE6DD] bg-transparent px-3 text-sm normal-case tracking-normal text-[#1F2A44] outline-none focus:border-[#1F2A44]">
               <option value="all">Sve</option>
               <option value="visible">Prikazani na webshopu</option>
-              <option value="featured">Featured</option>
+              <option value="featured">Istaknuti</option>
               <option value="hidden">Sakriveni</option>
               <option value="sale">Na akciji</option>
             </select>
@@ -232,7 +232,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <td className="px-4 py-4 text-xs leading-6 text-[#6D665B]">
                   <p>Webshop: {product.metadata?.is_hidden ? "Sakriven" : "Prikazan"}</p>
                   <p>Kategorija: {product.metadata?.featured_section || "-"}</p>
-                  <p>Featured: {product.metadata?.is_featured ? "Da" : "Ne"}</p>
+                  <p>Istaknut: {product.metadata?.is_featured ? "Da" : "Ne"}</p>
                   <p>
                     Webshop akcijska cena:{" "}
                     {product.metadata?.is_on_sale && product.metadata.sale_price
