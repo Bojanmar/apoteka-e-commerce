@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useActionState, useMemo, useState, type ReactNode } from "react";
 import { updateProductMetadata } from "@/app/admin/actions";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories } from "@/data/categories";
 import type { AdminProduct } from "@/lib/catalog";
 
 const priceFormatter = new Intl.NumberFormat("sr-RS");
+const MAX_PRODUCT_IMAGE_SIZE = 1.5 * 1024 * 1024;
 
 export type OldSiteImage = {
   name: string;
@@ -37,18 +38,39 @@ export function AdminProductEditDrawer({
   product,
   disabled,
   oldSiteImages,
+  allCategories,
 }: {
   product: AdminProduct;
   disabled: boolean;
   oldSiteImages: OldSiteImage[];
+  allCategories: string[];
 }) {
   const metadata = product.metadata;
   const activeCategory = metadata?.featured_section || "";
+  const [actionState, formAction, isPending] = useActionState(updateProductMetadata, undefined);
   const [imageUrl, setImageUrl] = useState(metadata?.custom_image_url ?? "");
   const [imageQuery, setImageQuery] = useState("");
+  const [selectedFileName, setSelectedFileName] = useState("");
+  const [selectedFileError, setSelectedFileError] = useState("");
+  const [usePhabisPriceAsSale, setUsePhabisPriceAsSale] = useState(
+    Boolean(metadata?.is_on_sale && metadata?.sale_price && Number(metadata.sale_price) === Number(product.price) && metadata?.webshop_price && Number(metadata.webshop_price) > Number(product.price))
+  );
   const [useWebshopPriceOverride, setUseWebshopPriceOverride] = useState(metadata?.webshop_price !== null && metadata?.webshop_price !== undefined);
   const [webshopPrice, setWebshopPrice] = useState(metadata?.webshop_price ? String(metadata.webshop_price) : "");
-  const [salePrice, setSalePrice] = useState(metadata?.sale_price ? String(metadata.sale_price) : "");
+  const [salePrice, setSalePrice] = useState(metadata?.sale_price && !usePhabisPriceAsSale ? String(metadata.sale_price) : "");
+  const categoryOptions = useMemo(
+    () => {
+      const staticCategories = categories.flatMap((category) => [category.name, ...(category.subcategories ?? [])]);
+      return Array.from(
+        new Set(
+          [...allCategories, ...staticCategories, activeCategory, product.category]
+            .map((category) => (category ?? "").trim().replace(/\s+/g, " "))
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "sr"));
+    },
+    [activeCategory, allCategories, product.category]
+  );
   const filteredImages = useMemo(() => {
     const query = imageQuery.trim().toLowerCase();
     if (!query) return oldSiteImages.slice(0, 60);
@@ -69,7 +91,7 @@ export function AdminProductEditDrawer({
   const numericWebshopPrice = Number(webshopPrice.replace(",", "."));
   const regularWebshopPrice =
     useWebshopPriceOverride && Number.isFinite(numericWebshopPrice) && numericWebshopPrice > 0 ? numericWebshopPrice : product.price;
-  const numericSalePrice = Number(salePrice.replace(",", "."));
+  const numericSalePrice = usePhabisPriceAsSale ? product.price : Number(salePrice.replace(",", "."));
   const saleSavings =
     Number.isFinite(numericSalePrice) && numericSalePrice > 0 && numericSalePrice < regularWebshopPrice
       ? regularWebshopPrice - numericSalePrice
@@ -94,7 +116,7 @@ export function AdminProductEditDrawer({
           </p>
         </div>
 
-        <form action={updateProductMetadata} encType="multipart/form-data" className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <form action={formAction} encType="multipart/form-data" className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="visibilityMode" value="webshop" />
 
@@ -131,16 +153,18 @@ export function AdminProductEditDrawer({
 
             <div className="grid min-w-0 gap-4 md:grid-cols-[1.4fr_0.6fr]">
               <Field label="Webshop kategorija">
-                <select name="featuredSection" defaultValue={activeCategory} className="admin-input">
-                  <option value="">Bez webshop kategorije</option>
-                  {categories
-                    .filter((category) => category.name !== "AKCIJE")
-                    .map((category) => (
-                      <option key={category.id} value={category.name}>
-                        {category.name}
-                      </option>
-                    ))}
-                </select>
+                <input
+                  name="featuredSection"
+                  defaultValue={activeCategory}
+                  list={`webshop-categories-${product.id}`}
+                  placeholder="Kucajte ili izaberite kategoriju"
+                  className="admin-input"
+                />
+                <datalist id={`webshop-categories-${product.id}`}>
+                  {categoryOptions.map((category) => (
+                    <option key={category} value={category} />
+                  ))}
+                </datalist>
               </Field>
               <Field label="Redosled prikaza">
                 <input name="sortOrder" type="number" defaultValue={metadata?.sort_order ?? 0} className="admin-input" />
@@ -168,12 +192,33 @@ export function AdminProductEditDrawer({
               </Field>
               <label className="grid cursor-pointer content-end gap-2 text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">
                 Upload slike
-                <span className="grid h-11 place-items-center border border-dashed border-[#D7C9B7] px-3 text-[#6D665B]">
-                  Izaberi sliku
+                <span className="grid min-h-11 place-items-center border border-dashed border-[#D7C9B7] px-3 py-2 text-center text-[#6D665B]">
+                  {selectedFileName || "Izaberi sliku"}
                 </span>
-                <input name="productImage" type="file" accept="image/*" className="sr-only" />
+                <input
+                  name="productImage"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    setSelectedFileName(file?.name ?? "");
+                    setSelectedFileError(
+                      file && file.size > MAX_PRODUCT_IMAGE_SIZE
+                        ? "Slika je prevelika. Maksimalna velicina za upload kroz admin panel je 1.5 MB."
+                        : ""
+                    );
+                  }}
+                />
+                <span className="text-[11px] normal-case leading-4 tracking-normal text-[#6D665B]">JPG, PNG, WEBP, GIF ili AVIF do 1.5 MB.</span>
               </label>
             </div>
+            {selectedFileError ? (
+              <p className="border border-[#D7C9B7] bg-[#FFF8E8] px-3 py-2 text-sm leading-5 text-[#8A4B3B]">{selectedFileError}</p>
+            ) : null}
+            {actionState?.error ? (
+              <p className="border border-[#D7C9B7] bg-[#FFF8E8] px-3 py-2 text-sm leading-5 text-[#8A4B3B]">{actionState.error}</p>
+            ) : null}
 
             <div className="min-w-0 border border-[#ECE6DD] p-4">
               <p className="text-[10px] uppercase tracking-[0.18em] text-[#6F8F72]">Cene</p>
@@ -202,17 +247,36 @@ export function AdminProductEditDrawer({
                       name="webshopPrice"
                       value={webshopPrice}
                       onChange={(event) => setWebshopPrice(event.target.value)}
-                      placeholder={`Phabis cena: ${product.price}`}
+                      placeholder={usePhabisPriceAsSale ? "Unesite redovnu cenu, npr. 1200" : `Phabis cena: ${product.price}`}
                       disabled={!useWebshopPriceOverride}
                       className="admin-input"
                     />
                   </Field>
+                  <label className="flex items-start gap-2 border border-[#ECE6DD] bg-[#FDFCF8] px-3 py-3 text-sm text-[#1F2A44]">
+                    <input
+                      name="usePhabisPriceAsSale"
+                      type="checkbox"
+                      checked={usePhabisPriceAsSale}
+                      onChange={(event) => {
+                        setUsePhabisPriceAsSale(event.target.checked);
+                        if (event.target.checked) setUseWebshopPriceOverride(true);
+                      }}
+                    />
+                    <span>
+                      Phabis cena je akcijska cena
+                      <span className="mt-1 block text-xs leading-5 text-[#6D665B]">
+                        Ako je Phabis cena trenutna akcija, uključite ovo i u polje iznad unesite redovnu cenu.
+                      </span>
+                    </span>
+                  </label>
+                  <input type="hidden" name="phabisSalePrice" value={product.price} />
                   <Field label="Webshop akcijska cena">
                     <input
                       name="salePrice"
                       value={salePrice}
                       onChange={(event) => setSalePrice(event.target.value)}
-                      placeholder="npr. 990"
+                      placeholder={usePhabisPriceAsSale ? `${product.price}` : "npr. 990"}
+                      disabled={usePhabisPriceAsSale}
                       className="admin-input"
                     />
                   </Field>
@@ -249,10 +313,10 @@ export function AdminProductEditDrawer({
             </div>
 
             <button
-              disabled={disabled}
+              disabled={disabled || isPending || Boolean(selectedFileError)}
               className="mt-2 h-12 bg-[#1F2A44] text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#C79A3B] disabled:opacity-40"
             >
-              Sacuvaj izmene
+              {isPending ? "Cuvanje..." : "Sacuvaj izmene"}
             </button>
           </div>
 

@@ -19,7 +19,7 @@ import { getSupabaseAdmin, getSupabaseAdminKey, getSupabaseUrl } from "@/lib/sup
 
 const PRODUCT_IMAGE_BUCKET = "product-images";
 const CATALOG_CACHE_TAG = "catalog";
-const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_PRODUCT_IMAGE_SIZE = 1.5 * 1024 * 1024;
 const ALLOWED_PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const ALLOWED_ORDER_STATUSES = new Set([
   "new",
@@ -92,7 +92,7 @@ async function uploadProductImage(productId: string, file: File) {
 
   if (!supabaseUrl || !key || !file.size) return null;
   if (file.size > MAX_PRODUCT_IMAGE_SIZE) {
-    throw new Error("Slika je veca od dozvoljenih 5 MB.");
+    throw new Error("Slika je prevelika. Maksimalna dozvoljena velicina za upload kroz admin panel je 1.5 MB.");
   }
   if (!ALLOWED_PRODUCT_IMAGE_TYPES.has(file.type)) {
     throw new Error("Dozvoljeni formati slika su JPG, PNG, WEBP, GIF i AVIF.");
@@ -121,6 +121,10 @@ async function uploadProductImage(productId: string, file: File) {
   return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
 }
 
+export type ProductMetadataActionState = {
+  error?: string;
+};
+
 function numberOrNull(value: FormDataEntryValue | null) {
   if (value === null || String(value).trim() === "") return null;
   const parsed = Number(String(value).replace(",", "."));
@@ -128,20 +132,24 @@ function numberOrNull(value: FormDataEntryValue | null) {
   return parsed;
 }
 
-export async function updateProductMetadata(formData: FormData) {
+export async function updateProductMetadata(_previousState: ProductMetadataActionState | undefined, formData: FormData): Promise<ProductMetadataActionState> {
   await requireAdmin();
 
   const sql = getPostgresClient();
   const supabase = getSupabaseAdmin();
   const productId = String(formData.get("productId") ?? "");
 
-  if (!productId) return;
+  if (!productId) return { error: "Nedostaje ID proizvoda. Osvezite admin stranicu i pokusajte ponovo." };
 
   const imageFile = formData.get("productImage");
   let uploadedImageUrl: string | null = null;
 
   if (imageFile instanceof File && imageFile.size > 0) {
-    uploadedImageUrl = await uploadProductImage(productId, imageFile);
+    try {
+      uploadedImageUrl = await uploadProductImage(productId, imageFile);
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "Upload slike nije uspeo." };
+    }
   }
 
   const payload = {
@@ -151,7 +159,7 @@ export async function updateProductMetadata(formData: FormData) {
     customManufacturer: String(formData.get("customManufacturer") ?? "") || null,
     seoTitle: String(formData.get("seoTitle") ?? "") || null,
     seoDescription: String(formData.get("seoDescription") ?? "") || null,
-    customImageUrl: uploadedImageUrl || normalizeCustomImageUrl(String(formData.get("customImageUrl") ?? "")),
+    customImageUrl: uploadedImageUrl,
     isFeatured: formData.get("isFeatured") === "on",
     featuredSection: String(formData.get("featuredSection") ?? "") || null,
     sortOrder: Number(formData.get("sortOrder") ?? 0) || 0,
@@ -161,13 +169,23 @@ export async function updateProductMetadata(formData: FormData) {
         : formData.get("isHidden") === "on",
     isOnSale: formData.get("isOnSale") === "on",
     webshopPrice: formData.get("useWebshopPriceOverride") === "on" ? numberOrNull(formData.get("webshopPrice")) : null,
-    salePrice: numberOrNull(formData.get("salePrice")),
+    salePrice:
+      formData.get("usePhabisPriceAsSale") === "on"
+        ? numberOrNull(formData.get("phabisSalePrice"))
+        : numberOrNull(formData.get("salePrice")),
     saleStartDate: String(formData.get("saleStartDate") ?? "") || null,
     saleEndDate: String(formData.get("saleEndDate") ?? "") || null,
   };
 
+  try {
+    payload.customImageUrl = uploadedImageUrl || normalizeCustomImageUrl(String(formData.get("customImageUrl") ?? ""));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "URL slike nije validan." };
+  }
+
   if (sql) {
-    await sql`
+    try {
+      await sql`
       insert into product_ecommerce_metadata (
         product_id,
         custom_title,
@@ -227,13 +245,16 @@ export async function updateProductMetadata(formData: FormData) {
         sale_end_date = excluded.sale_end_date,
         updated_at = now()
     `;
+    } catch (error) {
+      return { error: `Cuvanje proizvoda nije uspelo: ${error instanceof Error ? error.message : String(error)}` };
+    }
     updateTag(CATALOG_CACHE_TAG);
     redirect("/admin/products");
   }
 
-  if (!supabase) return;
+  if (!supabase) return { error: "Supabase admin konekcija nije podesena." };
 
-  await supabase.from("product_ecommerce_metadata").upsert({
+  const { error } = await supabase.from("product_ecommerce_metadata").upsert({
     product_id: payload.productId,
     custom_title: payload.customTitle,
     custom_description: payload.customDescription,
@@ -253,6 +274,8 @@ export async function updateProductMetadata(formData: FormData) {
     sale_end_date: payload.saleEndDate,
     updated_at: new Date().toISOString(),
   });
+
+  if (error) return { error: `Cuvanje proizvoda nije uspelo: ${error.message}` };
 
   updateTag(CATALOG_CACHE_TAG);
   redirect("/admin/products");

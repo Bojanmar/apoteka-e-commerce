@@ -241,7 +241,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   </p>
                 </td>
                 <td className="px-4 py-4">
-                  <AdminProductEditDrawer product={product} disabled={editsDisabled} oldSiteImages={oldSiteImages} />
+                  <AdminProductEditDrawer product={product} disabled={editsDisabled} oldSiteImages={oldSiteImages} allCategories={categories} />
                 </td>
               </tr>
             ))}
