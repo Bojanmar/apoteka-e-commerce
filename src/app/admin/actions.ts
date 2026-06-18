@@ -210,6 +210,14 @@ export async function updateProductMetadata(_previousState: ProductMetadataActio
     return { error: error instanceof Error ? error.message : "URL slike nije validan." };
   }
 
+  const effectiveRegularPrice = payload.webshopPrice ?? Number(formData.get("phabisSalePrice") ?? 0);
+  if (payload.isOnSale && (!payload.salePrice || payload.salePrice <= 0)) {
+    return { error: "Za akciju morate uneti akcijsku cenu ili ukljuciti opciju da je Phabis cena akcijska cena." };
+  }
+  if (payload.isOnSale && payload.salePrice && effectiveRegularPrice > 0 && payload.salePrice >= effectiveRegularPrice) {
+    return { error: "Akcijska cena mora biti manja od redovne webshop cene da bi se proizvod prikazao u akcijama." };
+  }
+
   if (sql) {
     try {
       await sql`
