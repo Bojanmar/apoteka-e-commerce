@@ -8,6 +8,7 @@ import type { AdminProduct } from "@/lib/catalog";
 
 const priceFormatter = new Intl.NumberFormat("sr-RS");
 const MAX_PRODUCT_IMAGE_SIZE = 1.5 * 1024 * 1024;
+const SALE_CATEGORY_NAMES = new Set(["akcija", "akcije"]);
 
 export type OldSiteImage = {
   name: string;
@@ -65,7 +66,7 @@ export function AdminProductEditDrawer({
         new Set(
           [...allCategories, ...staticCategories, activeCategory, product.category]
             .map((category) => (category ?? "").trim().replace(/\s+/g, " "))
-            .filter(Boolean)
+            .filter((category) => category && !SALE_CATEGORY_NAMES.has(category.toLowerCase()))
         )
       ).sort((a, b) => a.localeCompare(b, "sr"));
     },

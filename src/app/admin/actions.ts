@@ -86,6 +86,14 @@ function normalizeCustomImageUrl(value: string) {
   throw new Error("Custom image URL mora biti lokalna putanja, URL slike iz product-images bucket-a ili URL slike sa apotekar-online.rs.");
 }
 
+function wait(milliseconds: number) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function isRetryableUploadStatus(status: number) {
+  return status === 408 || status === 429 || status >= 500;
+}
+
 async function uploadProductImage(productId: string, file: File) {
   const supabaseUrl = getSupabaseUrl();
   const key = getSupabaseAdminKey();
@@ -102,23 +110,42 @@ async function uploadProductImage(productId: string, file: File) {
   const path = `${productId}/${Date.now()}-${safeName}`;
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   const uploadUrl = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
-  const response = await fetch(uploadUrl, {
-    method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": file.type,
-      "x-upsert": "true",
-    },
-    body: file,
-  });
+  let lastError = "";
 
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Storage upload failed: ${response.status} ${body.slice(0, 240)}`);
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          "Content-Type": file.type,
+          "x-upsert": "true",
+        },
+        body: file,
+      });
+
+      if (response.ok) {
+        return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
+      }
+
+      const body = await response.text();
+      lastError = `${response.status} ${body.slice(0, 180)}`;
+      if (attempt < 2 && isRetryableUploadStatus(response.status)) {
+        await wait(600);
+        continue;
+      }
+      break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (attempt < 2) {
+        await wait(600);
+        continue;
+      }
+    }
   }
 
-  return `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${encodedPath}`;
+  throw new Error(`Upload slike trenutno nije uspeo. Pokusajte ponovo za par sekundi. Detalj: ${lastError}`);
 }
 
 export type ProductMetadataActionState = {
