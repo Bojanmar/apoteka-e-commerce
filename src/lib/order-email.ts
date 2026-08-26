@@ -21,6 +21,7 @@ export type OrderEmailData = {
   subtotal: number;
   total: number;
   note: string | null;
+  marketingConsent?: boolean;
   items: OrderEmailItem[];
 };
 
@@ -224,6 +225,7 @@ function renderPharmacyText(order: OrderEmailData) {
     `Email: ${order.email ?? "-"}`,
     `Adresa: ${order.address}, ${order.city}${order.postalCode ? ` ${order.postalCode}` : ""}`,
     `Plaćanje: ${paymentLabel(order.paymentMethod)}`,
+    `Marketing pristanak: ${order.marketingConsent ? "Da" : "Ne"}`,
     order.note ? `Napomena: ${order.note}` : "Napomena: -",
     "",
     "Stavke:",
@@ -354,6 +356,7 @@ function renderOrderHtml({
                 ${escapeHtml(order.phone)}<br>
                 ${escapeHtml(order.email ?? "-")}<br>
                 ${escapeHtml(order.address)}, ${escapeHtml(order.city)} ${escapeHtml(order.postalCode ?? "")}<br>
+                Marketing pristanak: ${order.marketingConsent ? "Da" : "Ne"}<br>
                 Napomena: ${escapeHtml(order.note ?? "-")}
               </div>`
             : `<p style="margin:0 0 20px;color:#5f5a52;">${escapeHtml(paymentText(order.paymentMethod))}</p>`

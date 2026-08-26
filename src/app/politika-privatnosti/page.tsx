@@ -76,7 +76,8 @@ export default function PrivacyPage() {
           title: "Marketinška komunikacija",
           paragraphs: [
             "AU Kalitea plus može korisnicima ponuditi mogućnost prijave za primanje informacija o proizvodima, akcijama, popustima, promocijama, novitetima i drugim ponudama putem e-maila, SMS poruka, Viber poruka ili drugih odgovarajućih kanala komunikacije.",
-            "Marketinška komunikacija vrši se samo kada za to postoji odgovarajući pravni osnov, odnosno na osnovu pristanka korisnika kada je pristanak potreban.",
+            "Marketinška komunikacija se šalje samo korisnicima koji su prethodno dali izričit pristanak, na primer označavanjem posebnog neobaveznog polja prilikom poručivanja ili drugim jasnim potvrdnim postupkom.",
+            "Polje za pristanak na marketinšku komunikaciju nije unapred označeno i nije uslov za kupovinu, rezervaciju ili korišćenje online prodavnice.",
             "Za ovu svrhu možemo obrađivati ime i prezime, e-mail adresu, broj telefona, podatke o datom pristanku i druge podatke potrebne za odabrani način komunikacije.",
             "Pristanak za primanje marketinških poruka je dobrovoljan i korisnik ga može opozvati u bilo kom trenutku. Opoziv pristanka ne utiče na zakonitost obrade izvršene pre njegovog opoziva.",
             "Za opoziv pristanka možete nam se obratiti na: kalitea.online@gmail.com.",

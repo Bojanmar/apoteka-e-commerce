@@ -55,6 +55,7 @@ type OrderRow = {
   total: number;
   status: string;
   note: string | null;
+  marketing_consent: boolean | null;
   created_at: string;
 };
 
@@ -224,6 +225,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   <p className="font-medium text-[#1F2A44]">{order.customer_name}</p>
                   <p className="mt-1 text-xs text-[#6D665B]">{order.phone}</p>
                   <p className="break-all text-xs text-[#6D665B]">{order.email}</p>
+                  <p className="mt-1 text-xs text-[#6F8F72]">Marketing: {order.marketing_consent ? "Da" : "Ne"}</p>
                 </td>
                 <td className="px-4 py-4 text-xs text-[#6D665B]">
                   {order.address}, {order.city} {order.postal_code}

@@ -97,6 +97,13 @@ export function CartSummary({ checkout = false, deliveryPrice = 400 }: { checkou
               .
             </span>
           </label>
+          <label className="mb-5 flex cursor-pointer items-start gap-3 text-xs leading-5 text-[#586173]">
+            <input name="marketingConsent" form="checkout-form" type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#1F2A44]" />
+            <span>
+              Želim da primam obaveštenja o akcijama, popustima i promotivnom materijalu putem e-maila, SMS-a, Vibera
+              ili drugog kanala komunikacije. Ovaj pristanak nije uslov za kupovinu.
+            </span>
+          </label>
           <button
             type="submit"
             form="checkout-form"

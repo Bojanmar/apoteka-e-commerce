@@ -16,6 +16,7 @@ type OrderRow = {
   total: number;
   status: string;
   note: string | null;
+  marketing_consent: boolean | null;
   access_token_hash: string | null;
   payspot_order_id: string | null;
 };
@@ -55,6 +56,7 @@ export async function getOrderWithItems(orderId: string) {
     subtotal: Number(row.subtotal),
     total: Number(row.total),
     note: row.note,
+    marketingConsent: Boolean(row.marketing_consent),
     items: ((items ?? []) as OrderItemRow[]).map((item) => ({
       name: item.product_name_snapshot,
       sku: item.sku_snapshot,

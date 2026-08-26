@@ -128,32 +128,42 @@ export async function createOrder(formData: FormData) {
   }
 
   const paymentMethod = normalizePaymentMethod(String(formData.get("payment") ?? "pouzecem"));
+  const marketingConsent = formData.get("marketingConsent") === "on";
   const subtotal = validatedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryPrice = getDeliveryPriceForSubtotal(subtotal);
   const total = subtotal + deliveryPrice;
   const orderAccess = createOrderAccessToken();
   const payspotOrderId = paymentMethod === "kartica" ? createPayspotOrderId() : null;
 
-  const { data: order, error } = await supabase
-    .from("orders")
-    .insert({
-      customer_name: customer.name,
-      phone: customer.phone,
-      email: customer.email,
-      address: customer.address,
-      city: customer.city,
-      postal_code: customer.postalCode,
-      payment_method: paymentMethod,
-      delivery_price: deliveryPrice,
-      subtotal,
-      total,
-      status: paymentMethod === "kartica" ? "payment_pending" : "new",
-      note: customer.note,
-      access_token_hash: orderAccess.hash,
-      payspot_order_id: payspotOrderId,
-    })
-    .select("id, payspot_order_id")
-    .single();
+  const orderPayload = {
+    customer_name: customer.name,
+    phone: customer.phone,
+    email: customer.email,
+    address: customer.address,
+    city: customer.city,
+    postal_code: customer.postalCode,
+    payment_method: paymentMethod,
+    delivery_price: deliveryPrice,
+    subtotal,
+    total,
+    status: paymentMethod === "kartica" ? "payment_pending" : "new",
+    note: customer.note,
+    marketing_consent: marketingConsent,
+    access_token_hash: orderAccess.hash,
+    payspot_order_id: payspotOrderId,
+  };
+
+  let { data: order, error } = await supabase.from("orders").insert(orderPayload).select("id, payspot_order_id").single();
+
+  if (error && isMissingMarketingConsentColumn(error)) {
+    const fallbackPayload: Omit<typeof orderPayload, "marketing_consent"> & { marketing_consent?: boolean } = {
+      ...orderPayload,
+    };
+    delete fallbackPayload.marketing_consent;
+    const fallbackResult = await supabase.from("orders").insert(fallbackPayload).select("id, payspot_order_id").single();
+    order = fallbackResult.data;
+    error = fallbackResult.error;
+  }
 
   if (error || !order) {
     console.error("Failed to create order", error);
@@ -191,6 +201,7 @@ export async function createOrder(formData: FormData) {
     subtotal,
     total,
     note: customer.note,
+    marketingConsent,
     items: validatedItems.map((item) => ({
       name: item.metadata?.custom_title || item.product.name,
       sku: item.product.sku ?? item.product.slug,
@@ -284,4 +295,8 @@ function normalizePaymentMethod(value: string): OrderEmailData["paymentMethod"] 
 
 function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function isMissingMarketingConsentColumn(error: { code?: string; message?: string }) {
+  return error.code === "42703" && (error.message ?? "").includes("marketing_consent");
 }

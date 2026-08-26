@@ -162,6 +162,7 @@ create table if not exists orders (
   total numeric(12,2) not null default 0,
   status text not null default 'new',
   note text,
+  marketing_consent boolean not null default false,
   access_token_hash text,
   payspot_order_id text,
   created_at timestamptz not null default now(),
@@ -175,6 +176,7 @@ alter table orders
 
 alter table orders add column if not exists access_token_hash text;
 alter table orders add column if not exists payspot_order_id text;
+alter table orders add column if not exists marketing_consent boolean not null default false;
 
 do $$
 begin
