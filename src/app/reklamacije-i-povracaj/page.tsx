@@ -1,56 +1,101 @@
 import { LegalPage } from "@/components/legal-page";
-import Link from "next/link";
-import { getMerchantInfo } from "@/lib/merchant-info";
 
 export const metadata = {
-  title: "Reklamacije i povraćaj | Kalitea plus",
-  description: "Informacije o reklamacijama i povraćaju proizvoda.",
+  title: "Zahtev za reklamaciju | Kalitea plus",
+  description: "Obrazac i informacije za podnošenje zahteva za reklamaciju.",
   alternates: {
     canonical: "/reklamacije-i-povracaj",
   },
 };
 
 export default function ReturnsPage() {
-  const merchant = getMerchantInfo();
   return (
     <LegalPage
-      eyebrow="Podrska"
-      title="Reklamacije i povraćaj"
-      intro="Za reklamacije, oštećenja pošiljke ili pogrešno isporučene proizvode kupac treba da kontaktira apoteku što pre nakon prijema."
+      eyebrow="Reklamacije"
+      title="Zahtev za reklamaciju"
+      intro="Popunjen zahtev za reklamaciju, zajedno sa računom ili drugim dokazom o kupovini, možete dostaviti elektronskim putem, lično ili poštom."
+      showMedicalDisclaimer={false}
       sections={[
         {
-          title: "Prijava reklamacije",
+          title: "Podaci o prodavcu",
           paragraphs: [
-            "Reklamaciju je potrebno prijaviti putem telefona ili emaila uz broj porudžbine, opis problema i fotografiju ukoliko je relevantna.",
-            "Apoteka proverava prijavu i kontaktira kupca radi daljih koraka.",
+            "AU Kalitea plus, Košut Lajoša 14a, Nova Crnja.",
+            "PIB: 115592494. Matični broj: 26002460. E-mail: kalitea.online@gmail.com.",
           ],
         },
         {
-          title: "Ogranicenja",
+          title: "Podaci o potrošaču",
           paragraphs: [
-            "Zbog prirode apotekarskih proizvoda, povraćaj može biti ograničen za otvorene, upotrebljene ili higijenski osetljive proizvode.",
-            "Svaki zahtev se razmatra u skladu sa važećim propisima i stanjem proizvoda.",
+            "Ime: ____________________________________________________________",
+            "Prezime: ________________________________________________________",
+            "Adresa: _________________________________________________________",
+            "Broj mobilnog telefona: ___________________________________________",
+            "E-mail adresa: ___________________________________________________",
           ],
         },
         {
-          title: "Povraćaj kartičnog plaćanja",
+          title: "Podaci o kupovini",
           paragraphs: [
-            "Kod porudžbine plaćene karticom, odobren povraćaj sredstava izvršava se isključivo na račun kartice kojom je izvršeno originalno plaćanje.",
-            "Rok obrade povraćaja zavisi od banke i kartične organizacije. Trgovac će kupcu dostaviti potvrdu o pokrenutom povraćaju.",
+            "Naziv proizvoda / oznaka artikla:",
+            "Broj online porudžbine (ukoliko postoji): ______________________________",
+            "Datum prijema robe: _______________________________________________",
+            "Broj računa / fiskalnog računa: ______________________________________",
+            "Cena kupljenog proizvoda: _____________________________________ RSD",
           ],
         },
         {
-          title: "Odustanak od kupovine",
+          title: "Opis reklamacije",
+          paragraphs: ["Molimo Vas da što preciznije opišete razlog reklamacije:"],
+        },
+        {
+          title: "Zahtev potrošača",
           paragraphs: [
-            "Kupac može podneti izjavu o odustanku u skladu sa važećim propisima, uz uvažavanje zakonskih izuzetaka za robu koja zbog svoje prirode, zdravlja ili higijenskih razloga nije podobna za vraćanje.",
-            <>Preuzmite <Link href="/obrazac-za-odustanak" className="font-medium text-[#1F2A44] underline">obrazac za odustanak</Link> i pošaljite ga na <a href={`mailto:${merchant.email}`} className="font-medium text-[#1F2A44] underline">{merchant.email}</a>.</>,
+            "U slučaju da reklamacija bude osnovana, molim da se reklamacija reši na sledeći način:",
+            "Otklanjanje nedostatka / opravka proizvoda, kada je primenljivo.",
+            "Zamena proizvoda za nov, ispravan proizvod.",
+            "Odgovarajuće umanjenje cene.",
+            "Raskid ugovora i povraćaj plaćenog iznosa, kada su za to ispunjeni zakonski uslovi.",
+            "Molimo označite željenu opciju.",
           ],
         },
         {
-          title: "Ostecena posiljka",
+          title: "Način dostavljanja odgovora",
           paragraphs: [
-            "Ako je pošiljka vidno oštećena prilikom preuzimanja, kupac treba da sačuva ambalažu i odmah obavesti apoteku.",
-            "Apoteka će pomoći u proveri pošiljke i daljoj komunikaciji sa dostavnom službom.",
+            "Potrošač je saglasan da mu AU Kalitea plus odgovor na izjavljenu reklamaciju dostavi elektronskim putem na navedenu e-mail adresu ili na drugi dogovoreni način.",
+            "Potrošač potvrđuje da su podaci navedeni u ovom Zahtevu tačni i da ih AU Kalitea plus može obrađivati u svrhu prijema, evidentiranja i rešavanja reklamacije, u skladu sa važećim propisima i Politikom privatnosti AU Kalitea plus.",
+          ],
+        },
+        {
+          title: "Informacije za potrošača",
+          paragraphs: [
+            "AU Kalitea plus će potvrditi prijem reklamacije, odnosno saopštiti broj pod kojim je reklamacija zavedena u evidenciji.",
+            "Prodavac će odgovoriti na izjavljenu reklamaciju bez odlaganja, a najkasnije u roku od 8 dana od dana prijema reklamacije.",
+            "Odgovor će sadržati odluku da li se reklamacija prihvata, izjašnjenje o zahtevu potrošača i, ukoliko se reklamacija prihvati, konkretan predlog i rok za rešavanje reklamacije.",
+            "Rok za rešavanje reklamacije ne može biti duži od 15 dana, odnosno 30 dana za tehničku robu, od dana podnošenja reklamacije.",
+            "Ukoliko AU Kalitea plus iz objektivnih razloga nije u mogućnosti da postupi po zahtevu potrošača u dogovorenom roku, potrošač će biti obavešten o produženju roka i novom roku za rešavanje reklamacije, uz njegovu saglasnost, kada je ona potrebna u skladu sa zakonom.",
+            "Produžavanje roka za rešavanje reklamacije moguće je samo jednom.",
+          ],
+        },
+        {
+          title: "Podnošenje reklamacije",
+          paragraphs: [
+            "Popunjen Zahtev za reklamaciju, zajedno sa računom ili drugim dokazom o kupovini, možete dostaviti elektronskim putem na: kalitea.online@gmail.com.",
+            "Zahtev možete dostaviti i lično / poštom na adresu: Apotekarska ustanova „Kalitea plus“, Košut Lajoša 14a, Nova Crnja.",
+            "Ukoliko je radi rešavanja reklamacije potrebno preuzimanje reklamiranog proizvoda, AU Kalitea plus će sa potrošačem dogovoriti način njegovog dostavljanja odnosno preuzimanja.",
+            "Mesto i datum: _________________________________________________",
+            "Potpis potrošača: _______________________________________________",
+          ],
+        },
+        {
+          title: "Popunjava AU Kalitea plus",
+          paragraphs: [
+            "Datum prijema reklamacije: ________________________________________",
+            "Broj reklamacije: ________________________________________________",
+            "Reklamaciju primio/la: ____________________________________________",
+            "Odluka po reklamaciji:",
+            "Datum odgovora potrošaču: _________________________________________",
+            "Način rešavanja reklamacije:",
+            "Datum završetka reklamacionog postupka: ______________________________",
           ],
         },
       ]}

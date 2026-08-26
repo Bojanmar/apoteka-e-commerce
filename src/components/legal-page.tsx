@@ -34,7 +34,7 @@ export function LegalPage({
             {sections.map((section) => (
               <article key={section.title} className="px-4 py-6 md:px-6">
                 <h2 className="text-xl font-medium tracking-[-0.03em] text-[#1F2A44]">{section.title}</h2>
-                <div className="mt-4 grid gap-3 text-sm leading-7 text-[#6D665B]">
+                <div className="mt-4 grid gap-3 break-words text-sm leading-7 text-[#6D665B] [overflow-wrap:anywhere]">
                   {section.paragraphs.map((paragraph, index) => (
                     <p key={`${section.title}-${index}`}>{paragraph}</p>
                   ))}
