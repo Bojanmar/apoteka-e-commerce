@@ -17,7 +17,7 @@ const kalbiotikProduct = {
   name: "Kalbiotik SB 10 kapsula",
   brand: "Kalbiotik SB",
   category: "KALBIOTIK SB",
-  price: 590,
+  price: 395,
   available: true,
   image: productImage,
 };

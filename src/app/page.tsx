@@ -88,7 +88,7 @@ function HeroSection() {
               href="/kalbiotik-probiotik"
               className="inline-flex h-[52px] w-fit items-center justify-center rounded-full bg-[#1F2A44] px-7 text-[13px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_24px_rgba(31,42,68,0.24)] transition hover:bg-[#24324A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F2A44]/30"
             >
-              Izaberi paket
+              Kupi sada
               <ArrowUpRight className="ml-3 h-4 w-4" />
             </Link>
           </div>
@@ -119,7 +119,7 @@ function HeroSection() {
               href="/kalbiotik-probiotik"
               className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[#1F2A44] px-5 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition duration-200 ease-out hover:bg-[#24324A] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F8F72]/35"
             >
-              Izaberi paket
+              Kupi sada
             </Link>
             <Link
               href="/kalbiotik-probiotik"

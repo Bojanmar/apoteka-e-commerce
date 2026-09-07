@@ -46,7 +46,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) setItems(parsed as CartItem[]);
+          if (Array.isArray(parsed)) {
+            setItems(
+              (parsed as CartItem[]).map((item) =>
+                item.id === KALBIOTIK_PRODUCT_ID ? { ...item, price: getKalbiotikUnitPrice(item.quantity) } : item
+              )
+            );
+          }
         } catch {
           window.localStorage.removeItem(storageKey);
         }

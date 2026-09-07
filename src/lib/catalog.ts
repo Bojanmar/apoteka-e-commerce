@@ -126,7 +126,7 @@ function isCatalogSystemCategory(value: string | null | undefined) {
 function mapRowToProduct(row: AdminProduct): Product {
   const metadata = row.metadata;
   const salePrice = Number(metadata?.sale_price ?? 0);
-  const regularPrice = row.id === KALBIOTIK_PRODUCT_ID ? 590 : Number(metadata?.webshop_price ?? row.price);
+  const regularPrice = row.id === KALBIOTIK_PRODUCT_ID ? 395 : Number(metadata?.webshop_price ?? row.price);
   const hasSale = isSaleActive(metadata) && salePrice < regularPrice;
   const title = metadata?.custom_title || row.name;
   const category =
